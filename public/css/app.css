@@ -1,0 +1,39 @@
+:root {
+    --tc-primary: #2563eb;
+    --tc-primary-dark: #1e40af;
+    --tc-accent: #f59e0b;
+    --tc-page-bg: #f8fafc;
+    --tc-text: #172554;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--tc-page-bg);
+    color: var(--tc-text);
+}
+
+a {
+    color: var(--tc-primary);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--tc-primary);
+    --bs-btn-border-color: var(--tc-primary);
+    --bs-btn-hover-bg: var(--tc-primary-dark);
+    --bs-btn-hover-border-color: var(--tc-primary-dark);
+}
+
+.card,
+.form-control,
+.form-select {
+    border-radius: .75rem;
+}
+
+.alert {
+    border-radius: .75rem;
+}
+
+[data-image-preview] {
+    max-width: 100%;
+    height: auto;
+}

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\EnsureTutorApproved;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -13,8 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // TODO: These aliases let routes use permission:<slug> and tutor.approved.
         $middleware->alias([
+            'role' => CheckRole::class,
             'permission' => CheckPermission::class,
             'tutor.approved' => EnsureTutorApproved::class,
         ]);
