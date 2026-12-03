@@ -1,1 +1,13 @@
-# [Có sẵn - Sửa] Nạp sẵn vai trò, quyền hạn, môn học, tài khoản mẫu
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        
+    }
+}

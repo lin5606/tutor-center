@@ -1,38 +1,32 @@
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-auto-dismiss]').forEach((alert) => {
-        window.setTimeout(() => {
-            alert.classList.remove('show');
-            window.setTimeout(() => alert.remove(), 150);
+    document.querySelectorAll('.auto-hide-alert').forEach((el) => {
+        setTimeout(() => {
+            if (window.bootstrap) {
+                bootstrap.Alert.getOrCreateInstance(el).close();
+            }
         }, 4000);
     });
 
-    document.querySelectorAll('input[type="file"][data-preview-target]').forEach((input) => {
-        input.addEventListener('change', () => {
-            const preview = document.querySelector(input.dataset.previewTarget);
-            const file = input.files && input.files[0];
-
-            if (!(preview instanceof HTMLImageElement) || !file) {
-                return;
+    document.querySelectorAll('.img-upload-input').forEach((input) => {
+        input.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            const preview = document.querySelector(input.dataset.preview);
+            if (file && preview) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    preview.src = ev.target.result;
+                    preview.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
             }
-
-            if (preview.dataset.objectUrl) {
-                URL.revokeObjectURL(preview.dataset.objectUrl);
-            }
-
-            const objectUrl = URL.createObjectURL(file);
-            preview.dataset.objectUrl = objectUrl;
-            preview.src = objectUrl;
-            preview.hidden = false;
         });
     });
 
-    document.querySelectorAll('[data-select-all]').forEach((selectAll) => {
-        selectAll.addEventListener('change', () => {
-            const group = selectAll.dataset.selectAll;
-            document.querySelectorAll('[data-permission-group]').forEach((permission) => {
-                if (permission.dataset.permissionGroup === group) {
-                    permission.checked = selectAll.checked;
-                }
+    document.querySelectorAll('.check-all-module').forEach((master) => {
+        master.addEventListener('change', () => {
+            const moduleName = master.dataset.module;
+            document.querySelectorAll(`.perm-item-${moduleName}`).forEach((cb) => {
+                cb.checked = master.checked;
             });
         });
     });

@@ -1,14 +1,35 @@
 <?php
 
-// Route công khai: trang chủ, tìm lớp học và danh sách gia sư.
+use Illuminate\Support\Facades\Route;
 
-// Route đăng ký, đăng nhập và đăng xuất:
-// Khi lưu mật khẩu mới, bắt buộc dùng Hash::make() hoặc cast hashed trên cột mat_khau.
-// Khi đăng nhập, đối chiếu mật khẩu đã băm bằng Hash::check() hoặc Auth::attempt().
-// Tuyệt đối không lưu hoặc so sánh mật khẩu dạng văn bản thuần.
+// ==========================================================
+// 1. PHÂN HỆ CÔNG KHAI (An, Hà lớn, Thanh, Linh, Hà bé)
+// - Trang chủ, Giới thiệu, Lịch sử hình thành, Giá trị cốt lõi, Chính sách, Liên hệ
+// - Danh sách lớp, Chi tiết lớp, Danh sách gia sư, Chi tiết gia sư
+// ==========================================================
 
-// Route phụ huynh: quản lý lớp học và đánh giá.
 
-// Route gia sư: hồ sơ, ứng tuyển và thanh toán.
+// ==========================================================
+// 2. PHÂN HỆ XÁC THỰC (Hà lớn, An)
+// - Đăng ký: bắt buộc băm mật khẩu bằng Hash::make($request->mat_khau) trước khi lưu vào cột mat_khau
+// - Đăng nhập: bắt buộc đối chiếu bằng Hash::check($request->mat_khau, $taiKhoan->mat_khau) hoặc Auth::attempt()
+// - Đăng xuất: phương thức POST /logout
+// ==========================================================
 
-// Route quản trị: tài khoản, phân quyền, hồ sơ gia sư, lớp học và tài chính.
+
+// ==========================================================
+// 3. PHÂN HỆ PHỤ HUYNH (Hà lớn, Hà bé) - middleware(['auth', 'role:Phụ huynh'])
+// - Đăng tìm gia sư, Lớp học của tôi, Đánh giá chất lượng gia sư
+// ==========================================================
+
+
+// ==========================================================
+// 4. PHÂN HỆ GIA SƯ (Thanh) - middleware(['auth', 'role:Gia sư'])
+// - Hồ sơ năng lực, Ứng tuyển và lớp dạy (gắn thêm 'tutor.approved'), Thanh toán và hoàn phí
+// ==========================================================
+
+
+// ==========================================================
+// 5. PHÂN HỆ QUẢN TRỊ VIÊN (Linh, Hà lớn, Hà bé, An) - prefix('admin')->middleware(['auth', 'role:Quản trị viên'])
+// - Dashboard tổng quan, Người dùng và phân quyền, Duyệt hồ sơ gia sư, Quản lý môn học, Duyệt tin và ghép lớp, Thanh toán và hoàn phí
+// ==========================================================
