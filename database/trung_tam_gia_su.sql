@@ -207,4 +207,46 @@ CREATE TABLE danh_gia (
     CONSTRAINT fk_dg_gs FOREIGN KEY (ma_gia_su) REFERENCES tai_khoan(mataikhoan) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- 1. Thêm 3 vai trò mặc định
+INSERT INTO vai_tro (ma_vai_tro, ten_vai_tro) VALUES
+(1, 'Quản trị viên'),
+(2, 'Gia sư'),
+(3, 'Phụ huynh');
+
+-- 2. Thêm danh sách mã quyền theo 8 nhóm chức năng
+INSERT INTO quyen_han (ma_quyen, ten_quyen, nhom_chuc_nang) VALUES
+(1, 'tong_quan.xem', 'tong_quan'),
+(2, 'nguoi_dung.quan_ly', 'nguoi_dung'),
+(3, 'vai_tro.phan_quyen', 'vai_tro'),
+(4, 'mon_hoc.quan_ly', 'mon_hoc'),
+(5, 'gia_su.duyet', 'gia_su'),
+(6, 'lop_hoc.duyet', 'lop_hoc'),
+(7, 'lop_hoc.ghep_lop', 'lop_hoc'),
+(8, 'thanh_toan.xac_nhan', 'thanh_toan'),
+(9, 'hoan_phi.xu_ly', 'hoan_phi');
+
+-- 3. Gán toàn bộ quyền cho Quản trị viên (ma_vai_tro = 1)
+INSERT INTO vai_tro_quyen_han (ma_vai_tro, ma_quyen) VALUES
+(1,1), (1,2), (1,3), (1,4), (1,5), (1,6), (1,7), (1,8), (1,9);
+
+-- 4. Thêm 3 tài khoản mẫu (Mật khẩu đều là: 12345678 đã băm Bcrypt)
+INSERT INTO tai_khoan (mataikhoan, ho_ten, email, mat_khau, so_dien_thoai, trang_thai) VALUES
+(1, 'Hoàng Thị Ngọc Linh (Admin)', 'admin@giasu.vn', '2y12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0901000001', 'hoat_dong'),
+(2, 'Nguyễn Minh Tuấn (Gia sư)', 'giasu@giasu.vn', '2y12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0901000002', 'hoat_dong'),
+(3, 'Trần Thu Hương (Phụ huynh)', 'phuhuynh@giasu.vn', '2y12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0901000003', 'hoat_dong');
+
+-- 5. Gán vai trò tương ứng cho 3 tài khoản
+INSERT INTO tai_khoan_vai_tro (mataikhoan, ma_vai_tro) VALUES
+(1, 1),
+(2, 2),
+(3, 3);
+
+-- 6. Thêm danh mục môn học mẫu
+INSERT INTO mon_hoc (ma_mon_hoc, ten_mon_hoc, mo_ta) VALUES
+(1, 'Toán học', 'Toán tiểu học, THCS, THPT và ôn thi đại học'),
+(2, 'Tiếng Anh', 'Tiếng Anh giao tiếp, ngữ pháp và luyện thi IELTS'),
+(3, 'Vật lý', 'Vật lý THCS và THPT'),
+(4, 'Hóa học', 'Hóa học THCS và THPT'),
+(5, 'Ngữ văn', 'Ngữ văn THCS, THPT và luyện viết');
+
 
