@@ -2,10 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\ClassPublicController;
-
-Route::get('/lop-hoc', [ClassPublicController::class, 'index'])->name('classes.index');
-
 // ==========================================================
 // 1. PHÂN HỆ CÔNG KHAI (An, Hà lớn, Thanh, Linh, Hà bé)
 // - Trang chủ, Giới thiệu, Lịch sử hình thành, Giá trị cốt lõi, Chính sách, Liên hệ
