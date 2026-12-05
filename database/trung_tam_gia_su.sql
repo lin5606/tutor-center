@@ -249,4 +249,73 @@ INSERT INTO mon_hoc (ma_mon_hoc, ten_mon_hoc, mo_ta) VALUES
 (4, 'Hóa học', 'Hóa học THCS và THPT'),
 (5, 'Ngữ văn', 'Ngữ văn THCS, THPT và luyện viết');
 
+-- 0. Thêm 1 tài khoản gia sư thứ hai (để có cả gia sư Đã duyệt và Chờ duyệt)
+INSERT IGNORE INTO tai_khoan (mataikhoan, ho_ten, email, mat_khau, so_dien_thoai, trang_thai) VALUES
+(4, 'Lê Thu Trang (Gia sư)', 'giasu2@giasu.vn', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0901000004', 'hoat_dong');
 
+INSERT IGNORE INTO tai_khoan_vai_tro (mataikhoan, ma_vai_tro) VALUES
+(4, 2);
+
+-- 1. Bảng ho_so_gia_su (1 hồ sơ đã duyệt, 1 hồ sơ chờ duyệt)
+INSERT IGNORE INTO ho_so_gia_su (
+    ma_ho_so, mataikhoan, truong_hoc, chuyen_nganh, nam_tot_nghiep,
+    anh_minh_chung, gioi_thieu, hinh_thuc_day, trang_thai_duyet, ly_do_tu_choi
+) VALUES
+(1, 2, 'Đại học Sư phạm Hà Nội', 'Sư phạm Toán học', 2025, 'documents/the_sv_tuan.jpg', 'Có 3 năm kinh nghiệm ôn thi vào lớp 10 và luyện thi THPT Quốc gia môn Toán, Lý.', 'ca_hai', 'da_duyet', NULL),
+(2, 4, 'Đại học Ngoại ngữ - ĐHQGHN', 'Ngôn ngữ Anh', 2026, 'documents/the_sv_trang.jpg', 'IELTS 7.5, chuyên kèm Tiếng Anh giao tiếp và luyện thi học sinh giỏi.', 'truc_tuyen', 'cho_duyet', NULL);
+
+-- 2. Bảng gia_su_mon_hoc (Gắn môn dạy cho 2 gia sư)
+INSERT IGNORE INTO gia_su_mon_hoc (ma_ho_so, ma_mon_hoc) VALUES
+(1, 1), -- Tuấn dạy Toán
+(1, 3), -- Tuấn dạy Vật lý
+(2, 2), -- Trang dạy Tiếng Anh
+(2, 5); -- Trang dạy Ngữ văn
+
+-- 3. Bảng lop_hoc (Đủ các trạng thái: da_dang, cho_duyet, cho_dong_phi, dang_day, da_huy)
+INSERT IGNORE INTO lop_hoc (
+    ma_lop_hoc, ma_phu_huynh, ma_mon_hoc, ma_gia_su_duoc_giao,
+    tieu_de, khoi_lop, hinh_thuc_day, quan_huyen, dia_chi_rieng_tu,
+    muc_gia, don_vi_gia, yeu_cau_them, trang_thai, ly_do_tu_choi
+) VALUES
+(1, 3, 1, NULL, 'Tìm gia sư Toán lớp 9 ôn thi vào 10', 'Lớp 9', 'truc_tiep', 'Đống Đa', 'Số 12 Chùa Bộc, Đống Đa, Hà Nội', 200000, 'theo_buoi', 'Ưu tiên sinh viên sư phạm, dạy chắc kiến thức hình học.', 'da_dang', NULL),
+(2, 3, 2, NULL, 'Gia sư Tiếng Anh lớp 12 luyện thi Đại học', 'Lớp 12', 'truc_tuyen', NULL, NULL, 250000, 'theo_buoi', 'Học qua Zoom, có giáo trình luyện đề.', 'da_dang', NULL),
+(3, 3, 3, 2, 'Kèm Vật lý lớp 11 mất gốc tại nhà', 'Lớp 11', 'truc_tiep', 'Cầu Giấy', 'Ngõ 68 Xuân Thủy, Cầu Giấy, Hà Nội', 220000, 'theo_buoi', 'Kiên nhẫn, giảng chậm dễ hiểu.', 'cho_dong_phi', NULL),
+(4, 3, 1, 2, 'Gia sư Toán lớp 10 nâng cao', 'Lớp 10', 'truc_tiep', 'Thanh Xuân', 'Số 25 Nguyễn Trãi, Thanh Xuân, Hà Nội', 2400000, 'theo_thang', 'Dạy 3 buổi/tuần, kèm sát bài tập trên lớp.', 'dang_day', NULL),
+(5, 3, 4, 2, 'Tìm gia sư Hóa học lớp 11 (Lớp hủy do đổi lịch)', 'Lớp 11', 'truc_tiep', 'Hai Bà Trưng', 'Số 40 Bạch Mai, Hai Bà Trưng, Hà Nội', 200000, 'theo_buoi', 'Học sinh chuyển lịch học thêm nên hủy lớp.', 'da_huy', NULL),
+(6, 3, 5, NULL, 'Tìm gia sư Ngữ văn lớp 8 rèn kỹ năng viết', 'Lớp 8', 'truc_tiep', 'Ba Đình', 'Số 18 Đội Cấn, Ba Đình, Hà Nội', 180000, 'theo_buoi', 'Cần gia sư nữ, nhiệt tình.', 'cho_duyet', NULL);
+
+-- 4. Bảng lich_hoc (Lịch học cho các lớp)
+INSERT IGNORE INTO lich_hoc (ma_lich_hoc, ma_lop_hoc, thu_trong_tuan, gio_bat_dau, gio_ket_thuc) VALUES
+(1, 1, 'thu_2', '19:00:00', '21:00:00'),
+(2, 1, 'thu_5', '19:00:00', '21:00:00'),
+(3, 2, 'thu_3', '20:00:00', '21:30:00'),
+(4, 2, 'thu_6', '20:00:00', '21:30:00'),
+(5, 3, 'thu_4', '18:30:00', '20:30:00'),
+(6, 4, 'thu_2', '18:00:00', '19:30:00'),
+(7, 4, 'thu_4', '18:00:00', '19:30:00'),
+(8, 4, 'thu_6', '18:00:00', '19:30:00'),
+(9, 6, 'chu_nhat', '09:00:00', '11:00:00');
+
+-- 5. Bảng don_ung_tuyen (Đơn chờ duyệt & đơn đã được chọn)
+INSERT IGNORE INTO don_ung_tuyen (ma_don_ung_tuyen, ma_lop_hoc, ma_gia_su, loi_nhan, trang_thai) VALUES
+(1, 1, 2, 'Em là sinh viên năm cuối Sư phạm Toán, có kinh nghiệm luyện thi vào 10.', 'cho_duyet'),
+(2, 3, 2, 'Em có thể dạy kèm từ cơ bản cho học sinh lớp 11 vào tối thứ 4.', 'duoc_chon'),
+(3, 4, 2, 'Em nhận dạy lớp Toán 10 nâng cao khu vực Thanh Xuân.', 'duoc_chon'),
+(4, 5, 2, 'Em đăng ký nhận dạy lớp Hóa 11 khu vực Hai Bà Trưng.', 'duoc_chon');
+
+-- 6. Bảng thanh_toan (1 giao dịch chờ xác nhận, 2 giao dịch đã xác nhận)
+INSERT IGNORE INTO thanh_toan (
+    ma_thanh_toan, ma_lop_hoc, ma_gia_su, so_tien,
+    phuong_thuc, ma_giao_dich, anh_bien_lai, trang_thai
+) VALUES
+(1, 3, 2, 600000, 'chuyen_khoan', 'VCB20261205001', 'receipts/bien_lai_1.jpg', 'cho_xac_nhan'),
+(2, 4, 2, 800000, 'chuyen_khoan', 'VCB20261201002', 'receipts/bien_lai_2.jpg', 'da_xac_nhan'),
+(3, 5, 2, 500000, 'vi_dien_tu', 'MOMO20261128003', 'receipts/bien_lai_3.jpg', 'da_xac_nhan');
+
+-- 7. Bảng hoan_phi (1 khoản hoàn phí đã hoàn tiền cho lớp bị hủy)
+INSERT IGNORE INTO hoan_phi (ma_hoan_phi, ma_thanh_toan, so_tien_hoan, ly_do_hoan, trang_thai) VALUES
+(1, 3, 500000, 'Phụ huynh hủy lớp trước buổi học đầu tiên do thay đổi lịch học trên trường.', 'da_hoan_tien');
+
+-- 8. Bảng danh_gia (Phụ huynh đánh giá gia sư ở lớp đang dạy)
+INSERT IGNORE INTO danh_gia (ma_danh_gia, ma_lop_hoc, ma_phu_huynh, ma_gia_su, so_sao, nhan_xet) VALUES
+(1, 4, 3, 2, 5, 'Gia sư giảng bài rất dễ hiểu, đúng giờ và nhiệt tình. Con mình tiến bộ rõ rệt sau 1 tháng học.');
