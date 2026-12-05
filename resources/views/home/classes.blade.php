@@ -124,7 +124,7 @@
                                 {{-- Nút xem chi tiết --}}
                                 <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
                                     <small class="text-muted">Mã lớp: #{{ $lop->ma_lop_hoc }}</small>
-                                    <a href="{{ url('/lop-hoc/' . $lop->ma_lop_hoc) }}" class="btn btn-sm btn-outline-primary">
+                                    <a href="{{ route('classes.show', $lop->ma_lop_hoc) }}" class="btn btn-sm btn-outline-primary">
                                         Xem chi tiết
                                     </a>
                                 </div>

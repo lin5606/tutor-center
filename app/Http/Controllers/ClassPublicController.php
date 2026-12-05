@@ -49,4 +49,42 @@ class ClassPublicController extends Controller
 
         return view('home.classes', compact('lopHocs', 'monHocs'));
     }
+
+    public function show(int $id)
+{
+    // Chỉ lấy các cột công khai, TUYỆT ĐỐI KHÔNG select dia_chi_rieng_tu và KHÔNG load phuHuynh
+    $lopHoc = LopHoc::query()
+        ->select([
+            'ma_lop_hoc',
+            'ma_mon_hoc',
+            'tieu_de',
+            'khoi_lop',
+            'hinh_thuc_day',
+            'quan_huyen',
+            'muc_gia',
+            'don_vi_gia',
+            'yeu_cau_them',
+            'trang_thai',
+            'ngay_tao',
+        ])
+        ->with(['monHoc', 'lichHocs'])
+        ->where('ma_lop_hoc', $id)
+        ->where('trang_thai', TrangThaiLopHoc::DaDang->value)
+        ->first();
+
+    // Không tồn tại hoặc lớp không ở trạng thái đang mở (da_dang) -> trả về 404
+    if (!$lopHoc) {
+        abort(404);
+    }
+
+    // Kiểm tra gia sư đang đăng nhập đã từng ứng tuyển lớp này chưa (nếu đã đăng nhập)
+    $daUngTuyen = false;
+    if (auth()->check()) {
+        $daUngTuyen = DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
+            ->where('ma_gia_su', auth()->id())
+            ->exists();
+    }
+
+    return view('home.class_detail', compact('lopHoc', 'daUngTuyen'));
+}
 }
