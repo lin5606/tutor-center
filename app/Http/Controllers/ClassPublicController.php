@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TrangThaiLopHoc;
+use App\Models\DonUngTuyen;
 use App\Models\LopHoc;
 use App\Models\MonHoc;
 use Illuminate\Http\Request;
