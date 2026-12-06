@@ -2,8 +2,6 @@
 @php
     $user = auth()->user();
 
-    $testRole = request('role');
-
     $role = strtolower((string) (
         $testRole
         ?? $user?->vai_tro
@@ -14,18 +12,14 @@
     $isAdmin = in_array($role, ['admin', 'quản trị viên']);
     $isTutor = in_array($role, ['gia_su', 'gia sư']);
     $isParent = in_array($role, ['phu_huynh', 'phụ huynh']);
-
-    $isLoggedIn = $testRole !== null
-        ? $testRole !== 'guest'
-        : auth()->check();
-
+    $isLoggedIn = auth()->check();
     $username = $user?->ten_dang_nhap
         ?? $user?->username
-        ?? 'nguyenhung01';
+        ?? '';
 
     $fullName = $user?->ho_ten
         ?? $user?->name
-        ?? 'Nguyễn Văn Hùng';
+        ?? '';
 
     $roleName = match ($role) {
         'gia_su', 'gia sư' => 'Gia sư',
@@ -34,7 +28,11 @@
         default => 'Khách',
     };
 @endphp
-
+<pre>
+Đã đăng nhập: {{ auth()->check() ? 'Có' : 'Không' }}
+Người dùng: {{ auth()->user()?->name ?? 'null' }}
+Vai trò: {{ auth()->user()?->vai_tro ?? 'null' }}
+</pre>
 {{-- Font chữ --}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -475,12 +473,12 @@
 
                     @if(!$isLoggedIn)
 
-                        <a href="#" class="btn header-btn btn-login">
+                        <a href="{{ route('login') }}" class="btn header-btn btn-login">
                             <i class="bi bi-box-arrow-in-right me-1"></i>
                             Đăng nhập
                         </a>
 
-                        <a href="#" class="btn header-btn btn-register">
+                        <a href="{{ route('register') }}" class="btn header-btn btn-register">
                             <i class="bi bi-person-plus me-1"></i>
                             Đăng ký
                         </a>
@@ -539,7 +537,7 @@
                                 <li><hr class="dropdown-divider"></li>
 
                                 <li>
-                                    <form method="POST" action="#">
+                                    <form method="POST" action="{{ route('logout') }}">
                                         @csrf
                                         <button type="submit"
                                             class="dropdown-item logout-item">
