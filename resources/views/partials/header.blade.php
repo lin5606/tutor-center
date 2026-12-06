@@ -1,6 +1,7 @@
-
 @php
     $user = auth()->user();
+
+    $testRole = request('role');
 
     $role = strtolower((string) (
         $testRole
@@ -12,27 +13,27 @@
     $isAdmin = in_array($role, ['admin', 'quản trị viên']);
     $isTutor = in_array($role, ['gia_su', 'gia sư']);
     $isParent = in_array($role, ['phu_huynh', 'phụ huynh']);
-    $isLoggedIn = auth()->check();
+
+    $isLoggedIn = $testRole !== null
+        ? $testRole !== 'guest'
+        : auth()->check();
+
     $username = $user?->ten_dang_nhap
         ?? $user?->username
-        ?? '';
+        ?? 'nguyenhung01';
 
     $fullName = $user?->ho_ten
         ?? $user?->name
-        ?? '';
+        ?? 'Nguyễn Văn Hùng';
 
-    $roleName = match ($role) {
-        'gia_su', 'gia sư' => 'Gia sư',
-        'phu_huynh', 'phụ huynh' => 'Phụ huynh',
-        'admin', 'quản trị viên' => 'Admin',
+    $roleName = match (true) {
+        $isAdmin => 'Quản trị viên',
+        $isTutor => 'Gia sư',
+        $isParent => 'Phụ huynh',
         default => 'Khách',
     };
 @endphp
-<pre>
-Đã đăng nhập: {{ auth()->check() ? 'Có' : 'Không' }}
-Người dùng: {{ auth()->user()?->name ?? 'null' }}
-Vai trò: {{ auth()->user()?->vai_tro ?? 'null' }}
-</pre>
+
 {{-- Font chữ --}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -327,11 +328,10 @@ Vai trò: {{ auth()->user()?->vai_tro ?? 'null' }}
     <div class="container-fluid px-4">
 
         {{-- Logo --}}
-        <a class="brand-logo" href="/">
+        <a class="brand-logo" href="{{ url('/') }}">
             <div class="brand-icon">
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
-
             <div class="brand-name">
                 EduConnect <span>Gia Sư</span>
             </div>
@@ -339,11 +339,11 @@ Vai trò: {{ auth()->user()?->vai_tro ?? 'null' }}
 
         {{-- Nút thu gọn trên điện thoại --}}
         <button class="navbar-toggler" type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNavbar"
-            aria-controls="mainNavbar"
-            aria-expanded="false"
-            aria-label="Mở menu">
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Mở menu">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -351,61 +351,63 @@ Vai trò: {{ auth()->user()?->vai_tro ?? 'null' }}
 
             {{-- Menu chính --}}
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-2">
-
                 <li class="nav-item">
-                    <a class="nav-link" href="#">
+                    <a class="nav-link" href="{{ Route::has('classes.index') ? route('classes.index') : '#' }}">
                         <i class="bi bi-journal-bookmark"></i>
                         Danh sách lớp
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="#">
+                    <a class="nav-link" href="{{ Route::has('tutors.index') ? route('tutors.index') : '#' }}">
                         <i class="bi bi-people"></i>
                         Danh sách gia sư
                     </a>
                 </li>
 
-                @if($isLoggedIn)
-
-                    @if($isParent)
+                @if ($isLoggedIn)
+                    {{-- Menu Phụ huynh --}}
+                    @if ($isParent)
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{{ Route::has('parent.classes.index') ? route('parent.classes.index') : '#' }}">
                                 <i class="bi bi-book"></i>
                                 Lớp học của tôi
                             </a>
                         </li>
-                    @endif
-
-                    @if($isTutor)
-                        <a href="#" class="nav-link tutor-link">
-                            <i class="bi bi-person-vcard"></i>
-                            Hồ sơ năng lực
-                        </a>
-
-                        <a href="#" class="nav-link tutor-link">
-                            <i class="bi bi-briefcase"></i>
-                            Ứng tuyển và Lớp dạy
-                        </a>
-
-                        <a href="#" class="nav-link tutor-link">
-                            <i class="bi bi-wallet2"></i>
-                            Thanh toán và Hoàn phí
-                        </a>
-                    @endif
-
-                    @if($isParent)
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{{ Route::has('parent.classes.create') ? route('parent.classes.create') : '#' }}">
                                 <i class="bi bi-person-plus"></i>
                                 Đăng tìm gia sư
                             </a>
                         </li>
                     @endif
 
-                    @if($isAdmin)
+                    {{-- Menu Gia sư --}}
+                    @if ($isTutor)
                         <li class="nav-item">
-                            <a href="#" class="nav-link admin-link">
+                            <a class="nav-link tutor-link" href="{{ Route::has('tutor.profile.edit') ? route('tutor.profile.edit') : '#' }}">
+                                <i class="bi bi-person-vcard"></i>
+                                Hồ sơ năng lực
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link tutor-link" href="{{ Route::has('tutor.applications.index') ? route('tutor.applications.index') : '#' }}">
+                                <i class="bi bi-briefcase"></i>
+                                Ứng tuyển và Lớp dạy
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link tutor-link" href="{{ Route::has('tutor.payments.index') ? route('tutor.payments.index') : '#' }}">
+                                <i class="bi bi-wallet2"></i>
+                                Thanh toán và Hoàn phí
+                            </a>
+                        </li>
+                    @endif
+
+                    {{-- Menu Admin --}}
+                    @if ($isAdmin)
+                        <li class="nav-item">
+                            <a class="nav-link admin-link" href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : '#' }}">
                                 <i class="bi bi-shield-lock-fill"></i>
                                 Dashboard
                             </a>
@@ -424,17 +426,17 @@ Vai trò: {{ auth()->user()?->vai_tro ?? 'null' }}
 
                         <ul class="dropdown-menu">
                             <li>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ Route::has('about') ? route('about') : '#'}}">
                                     Giới thiệu chung
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ Route::has('history') ? route('history') : '#' }}">
                                     Lịch sử hình thành
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ Route::has('core_values') ? route('core_values') : '#' }}">
                                     Giá trị cốt lõi
                                 </a>
                             </li>
@@ -464,7 +466,6 @@ Vai trò: {{ auth()->user()?->vai_tro ?? 'null' }}
                             </li>
                         </ul>
                     </li>
-
             </ul>
 
             {{-- Khu vực tài khoản --}}
@@ -473,41 +474,31 @@ Vai trò: {{ auth()->user()?->vai_tro ?? 'null' }}
 
                     @if(!$isLoggedIn)
 
-                        <a href="{{ route('login') }}" class="btn header-btn btn-login">
+                        <a href="#" class="btn header-btn btn-login">
                             <i class="bi bi-box-arrow-in-right me-1"></i>
                             Đăng nhập
                         </a>
 
-                        <a href="{{ route('register') }}" class="btn header-btn btn-register">
+                        <a href="#" class="btn header-btn btn-register">
                             <i class="bi bi-person-plus me-1"></i>
                             Đăng ký
                         </a>
-
                     @else
-
                         <div class="dropdown">
                             <button class="btn header-btn account-toggle dropdown-toggle"
-                                type="button"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false">
-
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
                                 <i class="bi bi-person-circle"></i>
                                 {{ $fullName }}
                             </button>
 
                             <ul class="dropdown-menu dropdown-menu-end">
-
                                 <li class="account-info">
-                                    <div class="account-name">
-                                        {{ $fullName }}
-                                    </div>
-
-                                    <small>{{ $username }}</small>
-
+                                    <div class="account-name">{{ $fullName }}</div>
+                                    <small>{{ $email }}</small>
                                     <div>
-                                        <span class="role-badge">
-                                            {{ $roleName }}
-                                        </span>
+                                        <span class="role-badge">{{ $roleName }}</span>
                                     </div>
                                 </li>
 
@@ -537,21 +528,17 @@ Vai trò: {{ auth()->user()?->vai_tro ?? 'null' }}
                                 <li><hr class="dropdown-divider"></li>
 
                                 <li>
-                                    <form method="POST" action="{{ route('logout') }}">
+                                    <form method="POST" action="#">
                                         @csrf
-                                        <button type="submit"
-                                            class="dropdown-item logout-item">
+                                        <button type="submit" class="dropdown-item logout-item">
                                             <i class="bi bi-box-arrow-right"></i>
                                             Đăng xuất
                                         </button>
                                     </form>
                                 </li>
-
                             </ul>
                         </div>
-
                     @endif
-
                 </div>
             </div>
 
