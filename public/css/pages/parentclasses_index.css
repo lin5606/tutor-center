@@ -1,0 +1,365 @@
+
+/* =========================================
+   TRANG LỚP HỌC CỦA TÔI - PHỤ HUYNH
+========================================= */
+
+/* Toàn bộ trang */
+.parent-classes-page {
+    max-width: 1380px;
+    padding: 30px 15px !important;
+    color: #172033;
+}
+
+/* Nền trang */
+body {
+    background-color: #f7f9fc;
+}
+
+/* Tiêu đề */
+.parent-classes-page h2 {
+    font-size: 34px;
+    font-weight: 750;
+    color: #111827;
+    letter-spacing: -0.8px;
+}
+
+.parent-classes-page p.text-muted {
+    font-size: 16px;
+    color: #64748b !important;
+}
+
+/* Nút đăng tìm gia sư mới */
+.parent-classes-page .btn-warning {
+    background: #f5a000;
+    border: none;
+    border-radius: 11px;
+    padding: 11px 18px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.parent-classes-page .btn-warning:hover {
+    background: #e28f00;
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   CÁC TAB LỌC TRẠNG THÁI
+========================================= */
+
+.parent-classes-page .d-flex.flex-wrap.gap-2.mb-4 {
+    gap: 10px !important;
+    margin-top: 25px;
+    margin-bottom: 25px !important;
+}
+
+.parent-classes-page .d-flex.flex-wrap.gap-2.mb-4 .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 18px;
+    font-size: 15px;
+    font-weight: 500;
+    background: transparent;
+    color: #2878e8;
+    transition: 0.2s;
+}
+
+.parent-classes-page .d-flex.flex-wrap.gap-2.mb-4 .btn:hover {
+    background: #e8f1ff;
+}
+
+.parent-classes-page .d-flex.flex-wrap.gap-2.mb-4 .btn-primary {
+    background: #1473ee !important;
+    color: white !important;
+    box-shadow: 0 3px 8px rgba(20, 115, 238, 0.15);
+}
+
+/* =========================================
+   CARD LỚP HỌC
+========================================= */
+
+.parent-classes-page .card {
+    background: #ffffff;
+    border: 1px solid #e8edf3 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 5px 18px rgba(30, 50, 80, 0.045) !important;
+    transition: all 0.25s ease;
+    overflow: hidden;
+}
+
+.parent-classes-page .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(30, 50, 80, 0.08) !important;
+}
+
+.parent-classes-page .card-body {
+    padding: 25px !important;
+}
+
+/* Mã lớp */
+.parent-classes-page .badge.bg-light {
+    background: #f8fafc !important;
+    color: #334155 !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: 650;
+    border-radius: 7px;
+}
+
+/* Các nhãn trạng thái */
+.parent-classes-page .badge.bg-primary {
+    background: #dbeafe !important;
+    color: #1671df !important;
+}
+
+.parent-classes-page .badge.bg-warning {
+    background: #fff2cc !important;
+    color: #a66a00 !important;
+}
+
+.parent-classes-page .badge.bg-info {
+    background: #cffafe !important;
+    color: #0891b2 !important;
+}
+
+.parent-classes-page .badge.bg-success {
+    background: #d1fae5 !important;
+    color: #168354 !important;
+}
+
+.parent-classes-page .badge.bg-secondary {
+    background: #e9edf2 !important;
+    color: #475569 !important;
+}
+
+.parent-classes-page .badge.bg-danger {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+}
+
+.parent-classes-page .badge.bg-dark {
+    background: #e5e7eb !important;
+    color: #374151 !important;
+}
+
+.parent-classes-page .card-body > div > div:first-child .badge {
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+/* Tên lớp học */
+.parent-classes-page .card h5 {
+    font-size: 21px;
+    font-weight: 700;
+    color: #172033;
+    margin-top: 7px;
+    margin-bottom: 5px;
+}
+
+/* Thông tin môn học, khối lớp, địa điểm */
+.parent-classes-page .card .text-secondary {
+    font-size: 15px;
+    color: #687385 !important;
+    line-height: 1.7;
+}
+
+.parent-classes-page .card .text-danger {
+    color: #e04452 !important;
+    font-weight: 700;
+}
+
+/* Thông tin phụ */
+.parent-classes-page .card .small {
+    color: #8490a0 !important;
+    font-size: 13px;
+}
+
+/* =========================================
+   NÚT SỬA VÀ HỦY
+========================================= */
+
+.parent-classes-page .btn-outline-primary {
+    color: #2878e8;
+    border-color: #80b5f5;
+    background: white;
+}
+
+.parent-classes-page .btn-outline-primary:hover {
+    color: white;
+    background: #2878e8;
+    border-color: #2878e8;
+}
+
+.parent-classes-page .btn-outline-danger {
+    color: #e05260;
+    border-color: #e98c94;
+    background: white;
+}
+
+.parent-classes-page .btn-outline-danger:hover {
+    color: white;
+    background: #e05260;
+    border-color: #e05260;
+}
+
+.parent-classes-page .btn-sm {
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 550;
+    white-space: nowrap;
+}
+
+/* =========================================
+   THÔNG TIN GIA SƯ ĐƯỢC GHÉP
+========================================= */
+
+.parent-classes-page .alert-primary {
+    background: #d9eaff;
+    border: none;
+    border-radius: 10px;
+    color: #2878d9;
+    padding: 11px 16px;
+    font-size: 15px;
+    margin-top: 18px !important;
+}
+
+.parent-classes-page .alert-primary strong {
+    color: #1473df;
+}
+
+/* =========================================
+   FORM CHỈNH SỬA
+========================================= */
+
+.parent-classes-page .card-header {
+    background: white !important;
+    border-bottom: 1px solid #edf0f5;
+    padding: 18px 24px !important;
+}
+
+.parent-classes-page .card-header h5 {
+    color: #1473ee !important;
+    font-size: 19px;
+    margin: 0;
+}
+
+.parent-classes-page .form-label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.parent-classes-page .form-control,
+.parent-classes-page .form-select {
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 14px;
+    color: #334155;
+    background-color: #fff;
+    transition: 0.2s;
+}
+
+.parent-classes-page .form-control:focus,
+.parent-classes-page .form-select:focus {
+    border-color: #3985ef;
+    box-shadow: 0 0 0 3px rgba(57, 133, 239, 0.12);
+}
+
+/* Nút trong form */
+.parent-classes-page .card .btn-primary {
+    background: #1473ee;
+    border-color: #1473ee;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 600;
+}
+
+.parent-classes-page .card .btn-light {
+    border-radius: 8px;
+    padding: 10px 18px;
+}
+
+/* =========================================
+   THÔNG BÁO
+========================================= */
+
+.parent-classes-page .alert-success,
+.parent-classes-page .alert-danger {
+    border: none;
+    border-radius: 10px;
+    padding: 14px 18px;
+}
+
+/* =========================================
+   PHÂN TRANG
+========================================= */
+
+.parent-classes-page .pagination {
+    gap: 5px;
+}
+
+.parent-classes-page .page-link {
+    border: none;
+    border-radius: 7px !important;
+    color: #2878e8;
+    padding: 9px 14px;
+    margin: 0 2px;
+}
+
+.parent-classes-page .page-item.active .page-link {
+    background: #1473ee;
+    color: white;
+}
+
+.parent-classes-page .page-item.disabled .page-link {
+    background: #f1f5f9;
+    color: #a0aaba;
+}
+
+/* =========================================
+   RESPONSIVE - ĐIỆN THOẠI
+========================================= */
+
+@media (max-width: 768px) {
+
+    .parent-classes-page {
+        padding: 20px 12px !important;
+    }
+
+    .parent-classes-page h2 {
+        font-size: 26px;
+    }
+
+    .parent-classes-page .card-body {
+        padding: 18px !important;
+    }
+
+    .parent-classes-page .card h5 {
+        font-size: 18px;
+    }
+
+    .parent-classes-page .d-flex.justify-content-between {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+
+    .parent-classes-page .d-flex.flex-wrap.gap-2.mb-4 {
+        overflow-x: auto;
+        flex-wrap: nowrap !important;
+        padding-bottom: 8px;
+    }
+
+    .parent-classes-page .d-flex.flex-wrap.gap-2.mb-4 .btn {
+        white-space: nowrap;
+    }
+
+    .parent-classes-page .card-body .d-flex.gap-2 {
+        width: 100%;
+    }
+}
