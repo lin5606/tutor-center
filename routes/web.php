@@ -83,6 +83,8 @@ Route::prefix('phu-huynh')
     ->group(function () {
         // Quản lý lớp học của tôi (đặt route tĩnh /tao-moi trước {id})
         Route::get('/lop-hoc', [ParentClassController::class, 'index'])->name('classes.index');
+        Route::get('/lop-hoc/trang-thai/{trangThai}', [ParentClassController::class, 'index'])
+            ->name('classes.filter');
         Route::get('/lop-hoc/tao-moi', [ParentClassController::class, 'create'])->name('classes.create');
         Route::post('/lop-hoc', [ParentClassController::class, 'store'])->name('classes.store');
 
