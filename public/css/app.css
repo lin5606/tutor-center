@@ -384,3 +384,72 @@ body {
     color: #dc3545;
     background: #fff1f2;
 }
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .brand-logo {
+        gap: 0.4rem;
+        margin-right: 0.6rem;
+    }
+
+    .brand-icon {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+        font-size: 1.2rem;
+    }
+
+    .brand-name {
+        font-size: 1.05rem;
+    }
+
+    .main-header .navbar-nav {
+        gap: 0;
+    }
+
+    .main-header .navbar-nav .nav-link {
+        padding-inline: 0.3rem;
+        font-size: 0.88rem;
+    }
+
+    .header-btn {
+        min-height: 40px;
+        padding: 0.4rem 0.55rem;
+        font-size: 0.9rem;
+    }
+
+    .main-header .account-toggle {
+        gap: 0.35rem;
+        padding: 6px 8px;
+    }
+
+    .main-header .account-toggle span {
+        max-width: 6.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1299.98px) {
+    .brand-logo {
+        margin-right: 0.35rem;
+    }
+
+    .brand-name {
+        font-size: 1rem;
+    }
+
+    .main-header .navbar-nav .nav-link {
+        padding-inline: 0.18rem;
+        font-size: 0.78rem;
+    }
+
+    .header-btn {
+        padding-inline: 0.4rem;
+        font-size: 0.82rem;
+    }
+
+    .main-header .account-toggle span {
+        max-width: 4rem;
+    }
+}

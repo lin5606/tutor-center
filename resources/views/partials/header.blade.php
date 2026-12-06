@@ -56,14 +56,14 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ Route::has('classes.index') ? route('classes.index') : '#' }}">
                         <i class="bi bi-journal-bookmark"></i>
-                        Danh sách lớp
+                        Lớp học
                     </a>
                 </li>
 
                 <li class="nav-item">
                     <a class="nav-link" href="{{ Route::has('tutors.index') ? route('tutors.index') : '#' }}">
                         <i class="bi bi-people"></i>
-                        Danh sách gia sư
+                        Gia sư
                     </a>
                 </li>
 
