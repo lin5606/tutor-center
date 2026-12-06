@@ -2,29 +2,12 @@
 
 @section('title', 'Đăng yêu cầu tìm gia sư')
 
+@push('styles')
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+@endpush
+
 @section('content')
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-<style>
-    .brand-card {
-        background-color: #ffffff;
-        border: 1px solid var(--brand-border, #e2e8f0);
-        border-radius: 16px;
-        color: #0f172a;
-    }
-    .btn-brand {
-        background-color: var(--brand-primary, #1d4ed8);
-        border-color: var(--brand-primary, #1d4ed8);
-        color: #ffffff;
-        border-radius: 10px;
-        font-weight: 600;
-    }
-    .btn-brand:hover {
-        background-color: #1e40af;
-        border-color: #1e40af;
-        color: #ffffff;
-    }
-</style>
 
 <div class="container py-4">
     <div class="row justify-content-center">
@@ -244,7 +227,9 @@
         </div>
     </div>
 </template>
+@endsection
 
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const hinhThucSelect = document.getElementById('hinh_thuc_day');
@@ -276,4 +261,4 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
-@endsection
+@endpush

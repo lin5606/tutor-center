@@ -2,21 +2,11 @@
 
 @section('title', 'Chính sách trung tâm')
 
+@push('styles')
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+@endpush
+
 @section('content')
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<style>
-    .policy-banner {
-        background-color: var(--brand-primary, #1d4ed8);
-        color: #ffffff;
-        border-radius: 0 0 24px 24px;
-    }
-    .brand-card {
-        background-color: #ffffff;
-        border: 1px solid var(--brand-border, #e2e8f0);
-        border-radius: 14px;
-        color: #0f172a;
-    }
-</style>
 
 <div class="policy-banner py-5 mb-5">
     <div class="container text-center py-2">
