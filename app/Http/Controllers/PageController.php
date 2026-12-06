@@ -10,4 +10,10 @@ class PageController extends Controller
     {
         return view('home.history');
     }
+
+    //ha lon
+    public function policy()
+    {
+        return view('home.policy');
+    }
 }
