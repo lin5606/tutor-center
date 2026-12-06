@@ -157,12 +157,12 @@
 
                         <ul class="dropdown-menu">
                             <li>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ Route::has('contact') ? route('contact') : '#' }}">
                                     Liên hệ
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ Route::has('policy') ? route('policy') : '#' }}">
                                     Chính sách
                                 </a>
                             </li>
