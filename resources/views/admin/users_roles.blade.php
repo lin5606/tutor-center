@@ -1,6 +1,8 @@
 @extends('layouts.admin')
 
 @section('title', 'Người dùng & Phân quyền RBAC')
+@section('page_title', 'Người dùng và Phân quyền')
+@section('page_icon', 'bi bi-people-fill')
 
 @section('content')
 <style>

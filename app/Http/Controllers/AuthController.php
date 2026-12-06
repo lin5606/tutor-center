@@ -77,6 +77,11 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    public function showSwitchAccountForm()
+    {
+        return view('auth.switch-account');
+    }
+
     // Xử lý đăng nhập
     public function login(Request $request)
     {
@@ -112,9 +117,9 @@ class AuthController extends Controller
         Auth::login($taiKhoan, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        // Điều hướng theo vai trò (dùng intended nếu trước đó bị chặn middleware)
+        // Admin luôn vào dashboard; tài khoản khác trở về URL định truy cập hoặc trang chủ.
         if ($taiKhoan->hasRole('Quản trị viên')) {
-            return redirect()->intended(url('/admin/users-roles'))
+            return redirect()->route('admin.dashboard')
                 ->with('success', 'Đăng nhập quản trị thành công!');
         }
 
@@ -123,4 +128,17 @@ class AuthController extends Controller
     }
 
     // Hàm logout
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        if ($request->boolean('switch')) {
+            return redirect()->route('login');
+        }
+
+        return redirect()->route('home');
+    }
 }

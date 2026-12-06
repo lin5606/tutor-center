@@ -93,6 +93,10 @@
                     Đăng ký ngay
                 </a>
             </p>
+
+            <a href="{{ route('home') }}" class="btn btn-outline-secondary w-100 mt-3">
+                <i class="bi bi-house-door me-2"></i>Về trang chủ với tư cách khách
+            </a>
         </div>
     </div>
 </div>

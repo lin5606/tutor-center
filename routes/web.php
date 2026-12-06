@@ -2,34 +2,223 @@
 
 use Illuminate\Support\Facades\Route;
 
-// ==========================================================
-// 1. PHÂN HỆ CÔNG KHAI (An, Hà lớn, Thanh, Linh, Hà bé)
-// - Trang chủ, Giới thiệu, Lịch sử hình thành, Giá trị cốt lõi, Chính sách, Liên hệ
-// - Danh sách lớp, Chi tiết lớp, Danh sách gia sư, Chi tiết gia sư
-// ==========================================================
+// Controllers Công khai & Xác thực
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ClassPublicController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PageController;
 
+// Controllers Phụ huynh
+use App\Http\Controllers\ParentClassController;
+use App\Http\Controllers\ReviewController;
 
-// ==========================================================
-// 2. PHÂN HỆ XÁC THỰC (Hà lớn, An)
-// - Đăng ký: bắt buộc băm mật khẩu bằng Hash::make($request->mat_khau) trước khi lưu vào cột mat_khau
-// - Đăng nhập: bắt buộc đối chiếu bằng Hash::check($request->mat_khau, $taiKhoan->mat_khau) hoặc Auth::attempt()
-// - Đăng xuất: phương thức POST /logout
-// ==========================================================
+// Controllers Gia sư
+use App\Http\Controllers\TutorApplicationController;
+use App\Http\Controllers\TutorPaymentController;
+use App\Http\Controllers\TutorProfileController;
 
+// Controllers Quản trị viên (Admin)
+use App\Http\Controllers\Admin\ClassManagementController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PaymentRefundController;
+use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\TutorApprovalController;
+use App\Http\Controllers\Admin\UserRoleController;
 
-// ==========================================================
-// 3. PHÂN HỆ PHỤ HUYNH (Hà lớn, Hà bé) - middleware(['auth', 'role:Phụ huynh'])
-// - Đăng tìm gia sư, Lớp học của tôi, Đánh giá chất lượng gia sư
-// ==========================================================
+/*
+|--------------------------------------------------------------------------
+| 1. PHÂN HỆ CÔNG KHAI (Khách, Phụ huynh, Gia sư đều xem được)
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/lien-he', [HomeController::class, 'contact'])->name('contact');
 
+// Các trang giới thiệu & chính sách
+Route::get('/gioi-thieu', [PageController::class, 'about'])->name('about');
+Route::get('/lich-su-hinh-thanh', [PageController::class, 'history'])->name('history');
+Route::get('/gia-tri-cot-loi', [PageController::class, 'coreValues'])->name('core_values');
+Route::get('/chinh-sach', [PageController::class, 'policy'])->name('policy');
 
-// ==========================================================
-// 4. PHÂN HỆ GIA SƯ (Thanh) - middleware(['auth', 'role:Gia sư'])
-// - Hồ sơ năng lực, Ứng tuyển và lớp dạy (gắn thêm 'tutor.approved'), Thanh toán và hoàn phí
-// ==========================================================
+// Danh sách & chi tiết lớp học công khai (ẩn địa chỉ riêng tư)
+Route::get('/lop-hoc', [ClassPublicController::class, 'index'])->name('classes.index');
+Route::get('/lop-hoc/{id}', [ClassPublicController::class, 'show'])
+    ->whereNumber('id')
+    ->name('classes.show');
 
+// Danh sách & chi tiết gia sư đã duyệt
+Route::get('/gia-su', [HomeController::class, 'tutors'])->name('tutors.index');
+Route::get('/gia-su/{id}', [HomeController::class, 'tutorDetail'])
+    ->whereNumber('id')
+    ->name('tutors.show');
 
-// ==========================================================
-// 5. PHÂN HỆ QUẢN TRỊ VIÊN (Linh, Hà lớn, Hà bé, An) - prefix('admin')->middleware(['auth', 'role:Quản trị viên'])
-// - Dashboard tổng quan, Người dùng và phân quyền, Duyệt hồ sơ gia sư, Quản lý môn học, Duyệt tin và ghép lớp, Thanh toán và hoàn phí
-// ==========================================================
+/*
+|--------------------------------------------------------------------------
+| 2. PHÂN HỆ XÁC THỰC (Đăng nhập, Đăng ký, Đăng xuất)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('guest')->group(function () {
+    Route::get('/dang-nhap', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/dang-nhap', [AuthController::class, 'login'])->name('login.post');
+
+    Route::get('/dang-ky', [AuthController::class, 'showRegisterForm'])->name('register');
+    Route::post('/dang-ky', [AuthController::class, 'register'])->name('register.post');
+});
+
+Route::get('/doi-tai-khoan', [AuthController::class, 'showSwitchAccountForm'])
+    ->middleware('auth')
+    ->name('account.switch');
+
+Route::post('/dang-xuat', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| 3. PHÂN HỆ PHỤ HUYNH (Yêu cầu đăng nhập & vai trò Phụ huynh)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('phu-huynh')
+    ->name('parent.')
+    ->middleware(['auth', 'role:Phụ huynh'])
+    ->group(function () {
+        // Quản lý lớp học của tôi (đặt route tĩnh /tao-moi trước {id})
+        Route::get('/lop-hoc', [ParentClassController::class, 'index'])->name('classes.index');
+        Route::get('/lop-hoc/tao-moi', [ParentClassController::class, 'create'])->name('classes.create');
+        Route::post('/lop-hoc', [ParentClassController::class, 'store'])->name('classes.store');
+
+        Route::get('/lop-hoc/{id}/sua', [ParentClassController::class, 'edit'])
+            ->whereNumber('id')
+            ->name('classes.edit');
+        Route::put('/lop-hoc/{id}', [ParentClassController::class, 'update'])
+            ->whereNumber('id')
+            ->name('classes.update');
+        Route::post('/lop-hoc/{id}/huy', [ParentClassController::class, 'cancel'])
+            ->whereNumber('id')
+            ->name('classes.cancel');
+
+        // Đánh giá chất lượng gia sư
+        Route::get('/lop-hoc/{maLopHoc}/danh-gia', [ReviewController::class, 'create'])
+            ->whereNumber('maLopHoc')
+            ->name('reviews.create');
+        Route::post('/lop-hoc/{maLopHoc}/danh-gia', [ReviewController::class, 'store'])
+            ->whereNumber('maLopHoc')
+            ->name('reviews.store');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| 4. PHÂN HỆ GIA SƯ (Yêu cầu đăng nhập & vai trò Gia sư)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('gia-su')
+    ->name('tutor.')
+    ->middleware(['auth', 'role:Gia sư'])
+    ->group(function () {
+        // Hồ sơ năng lực gia sư
+        Route::get('/ho-so', [TutorProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/ho-so', [TutorProfileController::class, 'update'])->name('profile.update');
+
+        // Ứng tuyển & lớp dạy
+        Route::get('/ung-tuyen', [TutorApplicationController::class, 'index'])->name('applications.index');
+        Route::post('/lop-hoc/{id}/ung-tuyen', [TutorApplicationController::class, 'store'])
+            ->whereNumber('id')
+            ->middleware('tutor.approved')
+            ->name('applications.store');
+        Route::post('/ung-tuyen/{id}/rut', [TutorApplicationController::class, 'withdraw'])
+            ->whereNumber('id')
+            ->name('applications.withdraw');
+
+        // Thanh toán phí nhận lớp & xem lịch sử hoàn phí
+        Route::get('/thanh-toan', [TutorPaymentController::class, 'index'])->name('payments.index');
+        Route::post('/thanh-toan/{id}/nop-minh-chung', [TutorPaymentController::class, 'submitProof'])
+            ->whereNumber('id')
+            ->name('payments.submit');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| 5. PHÂN HỆ QUẢN TRỊ VIÊN - ADMIN (RBAC theo role & permission)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'role:Quản trị viên'])
+    ->group(function () {
+        // Dashboard tổng quan
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->middleware('permission:tong_quan.xem')
+            ->name('dashboard');
+
+        // Người dùng & Phân quyền RBAC
+        Route::middleware('permission:quan_ly_nguoi_dung')->group(function () {
+            Route::get('/nguoi-dung', [UserRoleController::class, 'index'])->name('users.index');
+            Route::patch('/nguoi-dung/{id}/trang-thai', [UserRoleController::class, 'toggleStatus'])
+                ->whereNumber('id')
+                ->name('users.toggle_status');
+            Route::put('/nguoi-dung/{id}/vai-tro', [UserRoleController::class, 'syncRoles'])
+                ->whereNumber('id')
+                ->name('users.sync_roles');
+        });
+
+        Route::middleware('permission:quan_ly_vai_tro')->group(function () {
+            Route::post('/vai-tro', [UserRoleController::class, 'storeRole'])->name('roles.store');
+            Route::put('/vai-tro/{id}/quyen-han', [UserRoleController::class, 'syncPermissions'])
+                ->whereNumber('id')
+                ->name('roles.sync_permissions');
+        });
+
+        // Duyệt hồ sơ gia sư
+        Route::middleware('permission:duyet_gia_su')->group(function () {
+            Route::get('/gia-su', [TutorApprovalController::class, 'index'])->name('tutors.index');
+            Route::post('/gia-su/{id}/duyet', [TutorApprovalController::class, 'approve'])
+                ->whereNumber('id')
+                ->name('tutors.approve');
+            Route::post('/gia-su/{id}/tu-choi', [TutorApprovalController::class, 'reject'])
+                ->whereNumber('id')
+                ->name('tutors.reject');
+        });
+
+        // Quản lý môn học
+        Route::middleware('permission:quan_ly_mon_hoc')->group(function () {
+            Route::get('/mon-hoc', [SubjectController::class, 'index'])->name('subjects.index');
+            Route::post('/mon-hoc', [SubjectController::class, 'store'])->name('subjects.store');
+            Route::put('/mon-hoc/{id}', [SubjectController::class, 'update'])
+                ->whereNumber('id')
+                ->name('subjects.update');
+            Route::delete('/mon-hoc/{id}', [SubjectController::class, 'destroy'])
+                ->whereNumber('id')
+                ->name('subjects.destroy');
+        });
+
+        // Duyệt tin & Ghép lớp
+        Route::middleware('permission:quan_ly_lop_hoc')->group(function () {
+            Route::get('/lop-hoc', [ClassManagementController::class, 'index'])->name('classes.index');
+            Route::post('/lop-hoc/{id}/duyet', [ClassManagementController::class, 'approve'])
+                ->whereNumber('id')
+                ->name('classes.approve');
+            Route::post('/lop-hoc/{id}/tu-choi', [ClassManagementController::class, 'reject'])
+                ->whereNumber('id')
+                ->name('classes.reject');
+            Route::post('/lop-hoc/{id}/ghep-lop', [ClassManagementController::class, 'assign'])
+                ->whereNumber('id')
+                ->name('classes.assign');
+            Route::patch('/lop-hoc/{id}/trang-thai', [ClassManagementController::class, 'updateStatus'])
+                ->whereNumber('id')
+                ->name('classes.update_status');
+        });
+
+        // Thanh toán & Hoàn phí
+        Route::middleware('permission:quan_ly_thanh_toan')->group(function () {
+            Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
+            Route::post('/thanh-toan/{id}/xac-nhan', [PaymentRefundController::class, 'confirmPayment'])
+                ->whereNumber('id')
+                ->name('payments.confirm');
+            Route::post('/thanh-toan/{id}/tu-choi', [PaymentRefundController::class, 'rejectPayment'])
+                ->whereNumber('id')
+                ->name('payments.reject');
+            Route::post('/hoan-phi', [PaymentRefundController::class, 'storeRefund'])->name('refunds.store');
+            Route::patch('/hoan-phi/{id}', [PaymentRefundController::class, 'updateRefundStatus'])
+                ->whereNumber('id')
+                ->name('refunds.update');
+        });
+    });

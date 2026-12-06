@@ -26,7 +26,7 @@
     };
 @endphp
 
-<nav class="navbar navbar-expand-lg navbar-light main-header">
+<nav class="navbar navbar-expand-xl navbar-light main-header">
     <div class="container-fluid px-4">
 
         {{-- Logo --}}
@@ -111,24 +111,25 @@
                         <li class="nav-item">
                             <a class="nav-link admin-link" href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : '#' }}">
                                 <i class="bi bi-shield-lock-fill"></i>
-                                Dashboard
+                                Trang Quản trị (Admin Dashboard)
                             </a>
                         </li>
                     @endif
                 @endif
-                {{-- Giới thiệu --}}
+
+                @unless ($isAdmin)
+                    {{-- Giới thiệu --}}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle"
-                        href="#"
-                        role="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false">
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false">
                             Giới thiệu
                         </a>
-
                         <ul class="dropdown-menu">
                             <li>
-                                <a class="dropdown-item" href="{{ Route::has('about') ? route('about') : '#'}}">
+                                <a class="dropdown-item" href="{{ Route::has('about') ? route('about') : '#' }}">
                                     Giới thiệu chung
                                 </a>
                             </li>
@@ -148,13 +149,12 @@
                     {{-- Hỗ trợ --}}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle"
-                        href="#"
-                        role="button"
-                        data-bs-toggle="dropdown"
-                        aria-expanded="false">
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false">
                             Hỗ trợ
                         </a>
-
                         <ul class="dropdown-menu">
                             <li>
                                 <a class="dropdown-item" href="{{ Route::has('contact') ? route('contact') : '#' }}">
@@ -168,6 +168,7 @@
                             </li>
                         </ul>
                     </li>
+                @endunless
             </ul>
 
             {{-- Khu vực tài khoản --}}
@@ -190,7 +191,7 @@
                                     data-bs-toggle="dropdown"
                                     aria-expanded="false">
                                 <i class="bi bi-person-circle"></i>
-                                {{ $fullName }}
+                                <span>{{ $fullName }}</span>
                             </button>
 
                             <ul class="dropdown-menu dropdown-menu-end">
@@ -200,6 +201,29 @@
                                     <div>
                                         <span class="role-badge">{{ $roleName }}</span>
                                     </div>
+                                </li>
+
+                                <li><hr class="dropdown-divider"></li>
+
+                                <li>
+                                    <a class="dropdown-item" href="#">
+                                        <i class="bi bi-person"></i>
+                                        Chi tiết tài khoản
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('account.switch') }}">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                        Chuyển đổi tài khoản
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" href="#">
+                                        <i class="bi bi-key"></i>
+                                        Đổi mật khẩu
+                                    </a>
                                 </li>
 
                                 <li><hr class="dropdown-divider"></li>
