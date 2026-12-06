@@ -352,7 +352,7 @@
         <div class="collapse navbar-collapse" id="mainNavbar">
 
             {{-- Menu chính --}}
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-2">
 
                 <li class="nav-item">
                     <a class="nav-link" href="#">
@@ -414,6 +414,59 @@
                         </li>
                     @endif
                 @endif
+                {{-- Giới thiệu --}}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle"
+                        href="#"
+                        role="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                            Giới thiệu
+                        </a>
+
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    Giới thiệu chung
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    Lịch sử hình thành
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    Giá trị cốt lõi
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    {{-- Hỗ trợ --}}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle"
+                        href="#"
+                        role="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                            Hỗ trợ
+                        </a>
+
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    Liên hệ
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    Chính sách
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
             </ul>
 
             {{-- Khu vực tài khoản --}}
