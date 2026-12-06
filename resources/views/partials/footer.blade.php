@@ -1,117 +1,3 @@
-<style>
-    .site-footer {
-        background: #212529;
-        color: #ffffff;
-        padding: 38px 0 0;
-        margin-top: 40px;
-        border-radius: 0 0 12px 12px;
-        font-family: 'Nunito', sans-serif;
-    }
-
-    .footer-brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        color: #ffffff;
-        text-decoration: none;
-        font-size: 20px;
-        font-weight: 900;
-        margin-bottom: 12px;
-    }
-
-    .footer-brand > i {
-        color: #f5ad24;
-        font-size: 22px;
-    }
-
-    .brand-highlight {
-        color: #f5ad24;
-    }
-
-    .footer-description {
-        color: #89939e;
-        font-size: 14px;
-        line-height: 1.7;
-        max-width: 340px;
-        margin: 0;
-    }
-
-    .footer-title {
-        color: #ffffff;
-        font-size: 16px;
-        font-weight: 800;
-        margin-bottom: 14px;
-    }
-
-    .footer-links {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-
-    .footer-links li {
-        margin-bottom: 8px;
-    }
-
-    .footer-links a {
-        color: #89939e;
-        text-decoration: none;
-        font-size: 14px;
-        transition: 0.2s ease;
-    }
-
-    .footer-links a:hover {
-        color: #f5ad24;
-        padding-left: 3px;
-    }
-
-    .footer-links i {
-        margin-right: 5px;
-    }
-
-    .footer-contact {
-        margin-top: 16px;
-    }
-
-    .footer-contact p {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-        color: #89939e;
-        font-size: 14px;
-        margin-bottom: 8px;
-    }
-
-    .footer-contact i {
-        color: #89939e;
-        margin-top: 2px;
-    }
-
-    .footer-time {
-        padding-left: 0px;
-        font-size: 13px !important;
-    }
-
-    .footer-bottom {
-        border-top: 1px solid #343a40;
-        margin-top: 28px;
-        padding: 16px 0;
-        text-align: center;
-        color: #89939e;
-        font-size: 13px;
-    }
-
-    @media (max-width: 767.98px) {
-        .site-footer {
-            padding-top: 30px;
-        }
-
-        .footer-description {
-            max-width: 100%;
-        }
-    }
-</style>
-
 <footer class="site-footer">
     <div class="container">
         <div class="row g-5">
@@ -135,19 +21,19 @@
 
                 <ul class="footer-links">
                     <li>
-                        <a href="/">
+                        <a href="{{ url('/') }}">
                             <i class="bi bi-house-door"></i>
                             Trang chủ
                         </a>
                     </li>
                     <li>
-                        <a href="#">
+                        <a href="{{ Route::has('classes.index') ? route('classes.index') : '#' }}">
                             <i class="bi bi-journal-bookmark"></i>
                             Danh sách lớp học
                         </a>
                     </li>
                     <li>
-                        <a href="#">
+                        <a href="{{ Route::has('tutors.index') ? route('tutors.index') : '#' }}">
                             <i class="bi bi-people"></i>
                             Danh sách gia sư
                         </a>
@@ -161,13 +47,13 @@
 
                 <ul class="footer-links">
                     <li>
-                        <a href="#">Giới thiệu chung</a>
+                        <a href="{{ Route::has('about') ? route('about') : '#' }}">Giới thiệu chung</a>
                     </li>
                     <li>
-                        <a href="#">Lịch sử hình thành</a>
+                        <a href="{{ Route::has('history') ? route('history') : '#' }}">Lịch sử hình thành</a>
                     </li>
                     <li>
-                        <a href="#">Giá trị cốt lõi</a>
+                        <a href="{{ Route::has('core_values') ? route('core_values') : '#' }}">Giá trị cốt lõi</a>
                     </li>
                 </ul>
             </div>
@@ -178,15 +64,16 @@
 
                 <ul class="footer-links">
                     <li>
-                        <a href="#">Liên hệ với chúng tôi</a>
+                        <a href="{{ Route::has('contact') ? route('contact') : '#' }}">Liên hệ với chúng tôi</a>
                     </li>
                     <li>
-                        <a href="#">Chính sách</a>
+                        <a href="{{ Route::has('policy') ? route('policy') : '#' }}">Chính sách</a>
                     </li>
                 </ul>
             </div>
             {{-- Cột 5: Địa chỉ --}}
             <div class="col-lg-3 col-md-6">
+                <h6 class="footer-title">Địa chỉ</h6>
                 <div class="footer-contact">
                     <p>
                         <i class="bi bi-geo-alt"></i>

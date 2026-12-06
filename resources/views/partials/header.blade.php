@@ -128,17 +128,17 @@
 
                         <ul class="dropdown-menu">
                             <li>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ Route::has('about') ? route('about') : '#'}}">
                                     Giới thiệu chung
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ Route::has('history') ? route('history') : '#' }}">
                                     Lịch sử hình thành
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ Route::has('core_values') ? route('core_values') : '#' }}">
                                     Giá trị cốt lõi
                                 </a>
                             </li>
