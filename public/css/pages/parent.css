@@ -1,0 +1,15 @@
+/* Đánh giá chất lượng gia sư */
+.star-rating {
+    cursor: pointer;
+    user-select: none;
+}
+
+.star-rating .star {
+    color: #d1d5db;
+    transition: color 0.15s ease;
+}
+
+.star-rating .star.active,
+.star-rating .star:hover {
+    color: #f59e0b;
+}
