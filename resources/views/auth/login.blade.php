@@ -2,70 +2,14 @@
 
 @section('title', 'Đăng nhập tài khoản')
 
+@push('styles')
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/pages/auth.css') }}">
+@endpush
+
 @section('content')
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-<style>
-    /* Mở rộng khung mặc định của layouts.auth để hiển thị chuẩn 2 cột */
-    div:has(> .auth-split-wrapper),
-    .card:has(.auth-split-wrapper),
-    .card-body:has(.auth-split-wrapper) {
-        max-width: 940px !important;
-        width: 100% !important;
-        padding: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-        background: transparent !important;
-    }
-    [class*="col-"]:has(.auth-split-wrapper) {
-        width: 100% !important;
-        max-width: 940px !important;
-        flex: 0 0 100% !important;
-    }
-
-    .auth-split-wrapper {
-        background-color: #ffffff;
-        border: 1px solid var(--brand-border, #e2e8f0);
-        border-radius: 18px;
-        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
-        color: #0f172a;
-        padding: 16px;
-    }
-    .auth-left-panel {
-        background-color: var(--brand-primary, #1d4ed8);
-        color: #ffffff;
-        border-radius: 14px;
-        padding: 36px 28px;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-    .btn-brand {
-        background-color: var(--brand-primary, #1d4ed8);
-        border-color: var(--brand-primary, #1d4ed8);
-        color: #ffffff;
-        border-radius: 10px;
-        font-weight: 600;
-    }
-    .btn-brand:hover {
-        background-color: #1e40af;
-        border-color: #1e40af;
-        color: #ffffff;
-    }
-    .auth-input {
-        border: 1px solid var(--brand-border, #e2e8f0);
-        border-radius: 10px;
-        padding: 10px 14px;
-        color: #0f172a;
-    }
-    .auth-input:focus {
-        border-color: var(--brand-primary, #1d4ed8);
-        box-shadow: 0 0 0 0.2rem rgba(29, 78, 216, 0.15);
-    }
-</style>
-
 <div class="auth-split-wrapper">
+    
     <div class="row g-0 align-items-stretch">
         {{-- Cột trái: Nền màu thương hiệu --brand-primary (#1d4ed8) --}}
         <div class="col-md-5">
