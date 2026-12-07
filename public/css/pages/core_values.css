@@ -1,0 +1,284 @@
+/* ==============================
+   CORE VALUES - GIÁ TRỊ CỐT LÕI
+   ============================== */
+
+.core-values {
+    width: 100%;
+    background: #F8FAFC;
+    color: #334155;
+    padding-bottom: 70px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* ===== 1. PHẦN TIÊU ĐỀ ===== */
+
+.core-header {
+    text-align: center;
+    padding: 75px 20px 65px;
+    background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+}
+
+.core-header .subtitle {
+    display: inline-block;
+    color: #2563EB;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+.core-header h1 {
+    color: #1E3A8A;
+    font-size: 42px;
+    font-weight: 800;
+    margin: 0 0 20px;
+    letter-spacing: -1px;
+}
+
+.core-header p {
+    max-width: 720px;
+    margin: 0 auto;
+    color: #475569;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+/* ===== 2. PHẦN GIỚI THIỆU ===== */
+
+.core-intro {
+    max-width: 1100px;
+    margin: 65px auto 55px;
+    padding: 0 25px;
+    text-align: center;
+}
+
+.core-intro h2 {
+    color: #1E3A8A;
+    font-size: 29px;
+    font-weight: 750;
+    margin-bottom: 18px;
+}
+
+.core-intro p {
+    max-width: 850px;
+    margin: 0 auto;
+    color: #64748B;
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+/* Thu gọn khu vực tiêu đề đầu trang */
+.core-header {
+    padding: 30px 25px;
+    margin: 0 auto 35px;
+}
+
+.core-header h1 {
+    font-size: 36px;
+    margin-bottom: 14px;
+}
+
+.core-header h1::after {
+    margin-top: 12px;
+}
+
+.core-header .subtitle {
+    margin-bottom: 12px;
+    padding: 6px 16px;
+}
+
+.core-header p {
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+
+/* ===== 3. LƯỚI GIÁ TRỊ CỐT LÕI ===== */
+
+.core-grid {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 0 25px;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+/* ===== 4. TỪNG THẺ GIÁ TRỊ ===== */
+
+.core-card {
+    position: relative;
+    background: #FFFFFF;
+    padding: 32px 27px;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(30, 64, 175, 0.04);
+
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+/* Đường màu trang trí phía trên */
+
+.core-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 4px;
+    background: #2563EB;
+    transition: width 0.3s ease;
+}
+
+.core-card:hover {
+    transform: translateY(-8px);
+    border-color: #BFDBFE;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.12);
+}
+
+.core-card:hover::before {
+    width: 100%;
+}
+
+/* Icon */
+
+.core-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #EFF6FF;
+    border-radius: 16px;
+
+    font-size: 30px;
+    margin-bottom: 22px;
+
+    transition: all 0.3s ease;
+}
+
+.core-card:hover .core-icon {
+    background: #DBEAFE;
+    transform: scale(1.08);
+}
+
+/* Tiêu đề thẻ */
+
+.core-card h3 {
+    color: #1E40AF;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin: 0 0 15px;
+}
+
+/* Nội dung thẻ */
+
+.core-card p {
+    color: #64748B;
+    font-size: 14.5px;
+    line-height: 1.85;
+    margin: 0;
+}
+
+/* ===== 5. THÔNG ĐIỆP CUỐI TRANG ===== */
+
+.core-message {
+    max-width: 1100px;
+    margin: 75px auto 0;
+    padding: 55px 35px;
+
+    text-align: center;
+    border-radius: 20px;
+
+    background: linear-gradient(135deg, #1E40AF, #2563EB);
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18);
+}
+
+.core-message h2 {
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 750;
+    margin: 0 0 18px;
+}
+
+.core-message p {
+    max-width: 800px;
+    margin: 0 auto;
+    color: #DBEAFE;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+/* ===== 6. RESPONSIVE - TABLET ===== */
+
+@media (max-width: 992px) {
+    .core-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .core-header h1 {
+        font-size: 36px;
+    }
+
+    .core-message {
+        margin-left: 25px;
+        margin-right: 25px;
+    }
+}
+
+/* ===== 7. RESPONSIVE - MOBILE ===== */
+
+@media (max-width: 600px) {
+    .core-header {
+        padding: 55px 20px 45px;
+    }
+
+    .core-header h1 {
+        font-size: 30px;
+    }
+
+    .core-header p {
+        font-size: 14px;
+    }
+
+    .core-intro {
+        margin: 45px auto 35px;
+    }
+
+    .core-intro h2 {
+        font-size: 24px;
+    }
+
+    .core-intro p {
+        font-size: 14px;
+    }
+
+    .core-grid {
+        grid-template-columns: 1fr;
+        padding: 0 18px;
+        gap: 18px;
+    }
+
+    .core-card {
+        padding: 26px 23px;
+    }
+
+    .core-message {
+        margin: 50px 18px 0;
+        padding: 40px 22px;
+    }
+
+    .core-message h2 {
+        font-size: 23px;
+    }
+
+    .core-message p {
+        font-size: 14px;
+    }
+}

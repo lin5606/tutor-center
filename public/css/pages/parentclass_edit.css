@@ -1,0 +1,233 @@
+
+/* ================================
+   TRANG CHỈNH SỬA LỚP HỌC
+================================ */
+
+.parent-classes-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-top: 35px;
+    padding-bottom: 50px;
+    color: #263445;
+}
+
+/* Tiêu đề trang */
+.parent-classes-page h2 {
+    color: #1e293b;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.parent-classes-page .text-muted {
+    color: #8491a3 !important;
+    font-size: 14px;
+}
+
+/* Nút quay lại */
+.parent-classes-page .btn-outline-secondary {
+    border: 1px solid #dce3ec;
+    color: #526174;
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 9px 17px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.parent-classes-page .btn-outline-secondary:hover {
+    background-color: #f1f5f9;
+    border-color: #b8c5d6;
+    color: #263445;
+}
+
+/* Khung form */
+.parent-classes-page .card {
+    border: 1px solid #edf0f5 !important;
+    border-radius: 13px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 18px rgba(30, 50, 80, 0.06) !important;
+}
+
+.parent-classes-page .card-body {
+    padding: 32px !important;
+}
+
+/* Nhãn */
+.parent-classes-page .form-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #344256;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Ô nhập liệu và danh sách */
+.parent-classes-page .form-control,
+.parent-classes-page .form-select {
+    min-height: 45px;
+    padding: 10px 13px;
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #344256;
+    font-size: 14px;
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.parent-classes-page .form-control::placeholder {
+    color: #a4afbd;
+}
+
+.parent-classes-page .form-control:focus,
+.parent-classes-page .form-select:focus {
+    border-color: #4c8df6;
+    box-shadow: 0 0 0 3px rgba(76, 141, 246, 0.12);
+    outline: none;
+}
+
+/* Ô mô tả */
+.parent-classes-page textarea.form-control {
+    min-height: 115px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* Khoảng cách giữa các trường */
+.parent-classes-page .row {
+    margin-bottom: 3px;
+}
+
+.parent-classes-page .mb-3 {
+    margin-bottom: 22px !important;
+}
+
+/* Khu vực lịch học */
+.parent-classes-page .row.mb-2 {
+    padding: 13px;
+    margin: 0 0 12px !important;
+    border: 1px solid #e8edf4;
+    border-radius: 9px;
+    background-color: #f8fafc;
+}
+
+.parent-classes-page .row.mb-2 .form-control,
+.parent-classes-page .row.mb-2 .form-select {
+    background-color: #ffffff;
+}
+
+/* Tiêu đề lịch học */
+.parent-classes-page .mb-3 > .form-label:has(+ .row.mb-2) {
+    font-size: 16px;
+    color: #263445;
+    margin-bottom: 13px;
+}
+
+/* Nút lưu */
+.parent-classes-page .btn-primary {
+    border: none;
+    border-radius: 8px;
+    background-color: #3478e5;
+    color: #ffffff;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 3px 8px rgba(52, 120, 229, 0.18);
+    transition: all 0.2s ease;
+}
+
+.parent-classes-page .btn-primary:hover {
+    background-color: #2465cc;
+    box-shadow: 0 5px 12px rgba(52, 120, 229, 0.25);
+    transform: translateY(-1px);
+}
+
+/* Nút hủy */
+.parent-classes-page .d-flex.justify-content-end {
+    padding-top: 18px;
+    border-top: 1px solid #edf0f5;
+}
+
+/* Thông báo lỗi */
+.parent-classes-page .alert-danger {
+    border: 1px solid #f5c6cb;
+    border-radius: 9px;
+    background-color: #fff5f5;
+    color: #b42332;
+    font-size: 14px;
+}
+
+.parent-classes-page .alert-danger ul {
+    padding-left: 20px;
+}
+
+/* Icon */
+.parent-classes-page .bi {
+    margin-right: 4px;
+}
+
+/* Nút thêm lịch học */
+.btn-add-schedule {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+    padding: 10px 16px;
+    border: 1px dashed #3478e5;
+    border-radius: 8px;
+    background: #f4f8ff;
+    color: #3478e5;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-add-schedule:hover {
+    background: #e8f1ff;
+    border-color: #2465cc;
+    color: #2465cc;
+}
+
+.btn-add-schedule i {
+    font-size: 17px;
+}
+
+
+/* Responsive */
+@media (max-width: 768px) {
+    .parent-classes-page {
+        padding: 20px 12px;
+    }
+
+    .parent-classes-page h2 {
+        font-size: 22px;
+    }
+
+    .parent-classes-page .card-body {
+        padding: 20px !important;
+    }
+
+    .parent-classes-page .d-flex.justify-content-between {
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+
+    .parent-classes-page .d-flex.justify-content-between .btn {
+        white-space: nowrap;
+    }
+
+    .parent-classes-page .row.mb-2 {
+        padding: 12px;
+    }
+
+    .parent-classes-page .row.mb-2 > div {
+        margin-bottom: 9px;
+    }
+
+    .parent-classes-page .row.mb-2 > div:last-child {
+        margin-bottom: 0;
+    }
+}
