@@ -1,3 +1,414 @@
-<div>
-    <!-- Do what you can, with what you have, where you are. - Theodore Roosevelt -->
+
+@extends('layouts.admin')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/pages/admin/paymentRefund.css') }}">
+@endpush
+@section('content')
+<div class="payment-refund-page">
+
+    <div class="page-heading">
+        <div>
+            <h4>Quản lý Thanh toán &amp; Hoàn phí</h4>
+            <p>Theo dõi giao dịch thanh toán và xử lý các yêu cầu hoàn phí</p>
+        </div>
+    </div>
+
+    {{-- THÔNG BÁO --}}
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- TABS --}}
+    <ul class="nav nav-tabs payment-tabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link"
+                    data-bs-toggle="tab"
+                    data-bs-target="#payment-tab"
+                    type="button">
+                <i class="bi bi-wallet2 me-1"></i>
+                Thu phí nhận lớp
+            </button>
+        </li>
+
+        <li class="nav-item">
+            <button class="nav-link active"
+                    data-bs-toggle="tab"
+                    data-bs-target="#refund-tab"
+                    type="button">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                Hoàn phí (Refunds)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        {{-- ================================================= --}}
+        {{-- TAB 1: THANH TOÁN --}}
+        {{-- ================================================= --}}
+        <div class="tab-pane fade" id="payment-tab" role="tabpanel">
+
+            <div class="payment-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h5>Danh sách giao dịch thanh toán</h5>
+                        <p>Kiểm tra biên lai và xác nhận thanh toán nhận lớp</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table payment-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Mã giao dịch</th>
+                                <th>Lớp học</th>
+                                <th>Phụ huynh</th>
+                                <th>Gia sư</th>
+                                <th>Số tiền</th>
+                                <th>Biên lai</th>
+                                <th>Trạng thái</th>
+                                <th>Cập nhật</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse ($danhSachThanhToan as $thanhToan)
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            {{ $thanhToan->ma_giao_dich ?: '#PAY-' . $thanhToan->ma_thanh_toan }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <span class="payment-class-name">
+                                            {{ $thanhToan->tieu_de }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ $thanhToan->ten_phu_huynh }}</td>
+
+                                    <td>{{ $thanhToan->ten_gia_su }}</td>
+
+                                    <td class="payment-amount">
+                                        {{ number_format($thanhToan->so_tien, 0, ',', '.') }} đ
+                                    </td>
+
+                                    <td>
+                                        @if ($thanhToan->anh_bien_lai)
+                                            @php
+                                                $anhBienLai = str_starts_with($thanhToan->anh_bien_lai, 'http')
+                                                    ? $thanhToan->anh_bien_lai
+                                                    : asset('storage/' . $thanhToan->anh_bien_lai);
+                                            @endphp
+
+                                            <a href="{{ $anhBienLai }}"
+                                               target="_blank"
+                                               class="receipt-link">
+                                                <i class="bi bi-image"></i>
+                                                Xem biên lai
+                                            </a>
+                                        @else
+                                            <span class="text-muted">Chưa có</span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if ($thanhToan->trang_thai === 'cho_thanh_toan')
+                                            <span class="status-badge status-gray">Chờ thanh toán</span>
+                                        @elseif ($thanhToan->trang_thai === 'cho_xac_nhan')
+                                            <span class="status-badge status-warning">Chờ xác nhận</span>
+                                        @elseif ($thanhToan->trang_thai === 'da_xac_nhan')
+                                            <span class="status-badge status-success">Đã xác nhận</span>
+                                        @else
+                                            <span class="status-badge status-danger">Thất bại</span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if ($thanhToan->trang_thai === 'cho_xac_nhan')
+                                            <form action="{{ route('admin.payments.confirm', $thanhToan->ma_thanh_toan) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Xác nhận giao dịch thanh toán này?');">
+                                                @csrf
+                                                @method('PATCH')
+
+                                                <button type="submit" class="btn-confirm-payment">
+                                                    <i class="bi bi-check-circle"></i>
+                                                    Xác nhận
+                                                </button>
+                                            </form>
+                                        @elseif ($thanhToan->trang_thai === 'da_xac_nhan')
+                                            <span class="text-success small">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Đã xử lý
+                                            </span>
+                                        @else
+                                            <span class="text-muted small">Chưa xử lý</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="8" class="empty-table">
+                                        <i class="bi bi-receipt"></i>
+                                        <p>Chưa có giao dịch thanh toán nào.</p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+
+        {{-- ================================================= --}}
+        {{-- TAB 2: HOÀN PHÍ --}}
+        {{-- ================================================= --}}
+        <div class="tab-pane fade show active" id="refund-tab" role="tabpanel">
+
+            <div class="refund-layout">
+
+                {{-- FORM TẠO PHIẾU --}}
+                <div class="refund-create-card">
+                    <div class="panel-heading">
+                        <div>
+                            <h5>Tạo phiếu hoàn phí mới</h5>
+                            <p>Nhập thông tin giao dịch cần hoàn tiền</p>
+                        </div>
+                    </div>
+
+                    <form action="{{ route('admin.refunds.store') }}" method="POST">
+                        @csrf
+
+                        <div class="mb-3">
+                            <label for="ma_thanh_toan" class="form-label">
+                                Chọn giao dịch gốc
+                            </label>
+
+                            <select name="ma_thanh_toan"
+                                    id="ma_thanh_toan"
+                                    class="form-select"
+                                    required>
+                                <option value="">-- Chọn giao dịch --</option>
+
+                                @foreach ($giaoDichCoTheHoan as $giaoDich)
+                                    <option value="{{ $giaoDich->ma_thanh_toan }}"
+                                            data-amount="{{ $giaoDich->so_tien_con_lai }}"
+                                            {{ old('ma_thanh_toan') == $giaoDich->ma_thanh_toan ? 'selected' : '' }}>
+                                        {{ $giaoDich->ma_giao_dich ?: '#PAY-' . $giaoDich->ma_thanh_toan }}
+                                        — {{ $giaoDich->ten_phu_huynh }}
+                                        (Còn {{ number_format($giaoDich->so_tien_con_lai, 0, ',', '.') }} đ)
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            @if ($giaoDichCoTheHoan->isEmpty())
+                                <small class="text-muted d-block mt-2">
+                                    Hiện không có giao dịch đã xác nhận còn số tiền có thể hoàn.
+                                </small>
+                            @endif
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="so_tien_hoan" class="form-label">
+                                Số tiền hoàn (VNĐ)
+                            </label>
+
+                            <input type="number"
+                                   name="so_tien_hoan"
+                                   id="so_tien_hoan"
+                                   class="form-control"
+                                   min="1"
+                                   step="1"
+                                   value="{{ old('so_tien_hoan') }}"
+                                   placeholder="Nhập số tiền cần hoàn"
+                                   required>
+
+                            <small class="text-muted" id="refund-limit">
+                                Chọn giao dịch để xem số tiền tối đa có thể hoàn.
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ly_do_hoan" class="form-label">
+                                Lý do hoàn phí
+                            </label>
+
+                            <textarea name="ly_do_hoan"
+                                      id="ly_do_hoan"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Nhập lý do hoàn phí..."
+                                      required>{{ old('ly_do_hoan') }}</textarea>
+                        </div>
+
+                        <button type="submit"
+                                class="btn-create-refund"
+                                {{ $giaoDichCoTheHoan->isEmpty() ? 'disabled' : '' }}>
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Tạo phiếu hoàn phí
+                        </button>
+                    </form>
+                </div>
+
+
+                {{-- DANH SÁCH PHIẾU HOÀN --}}
+                <div class="refund-list-card">
+                    <div class="panel-heading">
+                        <div>
+                            <h5>Danh sách phiếu hoàn phí</h5>
+                            <p>Theo dõi và xử lý các phiếu hoàn tiền</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table refund-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Giao dịch gốc</th>
+                                    <th>Số tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Cập nhật</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @forelse ($danhSachHoanPhi as $phieu)
+                                    <tr>
+                                        <td>
+                                            <strong>#RF-{{ str_pad($phieu->ma_hoan_phi, 2, '0', STR_PAD_LEFT) }}</strong>
+                                        </td>
+
+                                        <td>
+                                            <div class="refund-original">
+                                                {{ $phieu->ma_giao_dich ?: '#PAY-' . $phieu->ma_thanh_toan }}
+                                            </div>
+                                            <small class="text-muted">
+                                                {{ $phieu->ten_phu_huynh }}
+                                            </small>
+                                        </td>
+
+                                        <td class="refund-amount">
+                                            {{ number_format($phieu->so_tien_hoan, 0, ',', '.') }} đ
+                                        </td>
+
+                                        <td>
+                                            @if ($phieu->trang_thai === 'cho_duyet')
+                                                <span class="status-badge status-warning">Chờ duyệt</span>
+                                            @elseif ($phieu->trang_thai === 'da_hoan_tien')
+                                                <span class="status-badge status-success">Hoàn thành</span>
+                                            @else
+                                                <span class="status-badge status-danger">Từ chối</span>
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            @if ($phieu->trang_thai === 'cho_duyet')
+                                                <div class="refund-actions">
+                                                    <form action="{{ route('admin.refunds.approve', $phieu->ma_hoan_phi) }}"
+                                                          method="POST"
+                                                          onsubmit="return confirm('Xác nhận duyệt phiếu hoàn phí này?');">
+                                                        @csrf
+                                                        @method('PATCH')
+
+                                                        <button type="submit" class="btn-approve-refund">
+                                                            Duyệt
+                                                        </button>
+                                                    </form>
+
+                                                    <form action="{{ route('admin.refunds.reject', $phieu->ma_hoan_phi) }}"
+                                                          method="POST"
+                                                          onsubmit="return confirm('Bạn có chắc muốn từ chối phiếu này?');">
+                                                        @csrf
+                                                        @method('PATCH')
+
+                                                        <button type="submit" class="btn-reject-refund">
+                                                            Từ chối
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @else
+                                                <span class="text-muted small">Đã xử lý</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+
+                                    <tr class="refund-reason-row">
+                                        <td colspan="5">
+                                            <span class="reason-label">Lý do:</span>
+                                            {{ $phieu->ly_do_hoan }}
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="empty-table">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                            <p>Chưa có phiếu hoàn phí nào.</p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
 </div>
+
+
+{{-- HIỂN THỊ SỐ TIỀN CÒN CÓ THỂ HOÀN --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectGiaoDich = document.getElementById('ma_thanh_toan');
+    const inputSoTien = document.getElementById('so_tien_hoan');
+    const refundLimit = document.getElementById('refund-limit');
+
+    function capNhatSoTienToiDa() {
+        const option = selectGiaoDich.options[selectGiaoDich.selectedIndex];
+
+        if (!option || !option.dataset.amount) {
+            refundLimit.textContent = 'Chọn giao dịch để xem số tiền tối đa có thể hoàn.';
+            inputSoTien.removeAttribute('max');
+            return;
+        }
+
+        const soTienConLai = Number(option.dataset.amount);
+
+        inputSoTien.max = soTienConLai;
+
+        refundLimit.textContent =
+            'Số tiền tối đa có thể hoàn: ' +
+            soTienConLai.toLocaleString('vi-VN') + ' VNĐ';
+    }
+
+    selectGiaoDich.addEventListener('change', capNhatSoTienToiDa);
+    capNhatSoTienToiDa();
+});
+</script>
+@endsection
