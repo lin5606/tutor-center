@@ -150,7 +150,7 @@ Route::prefix('admin')
             ->name('dashboard');
 
         // Người dùng & Phân quyền RBAC
-        Route::middleware('permission:quan_ly_nguoi_dung')->group(function () {
+        Route::middleware('permission:nguoi_dung.quan_ly')->group(function () {
             Route::get('/nguoi-dung', [UserRoleController::class, 'index'])->name('users.index');
             Route::patch('/nguoi-dung/{id}/trang-thai', [UserRoleController::class, 'toggleStatus'])
                 ->whereNumber('id')
@@ -160,7 +160,7 @@ Route::prefix('admin')
                 ->name('users.sync_roles');
         });
 
-        Route::middleware('permission:quan_ly_vai_tro')->group(function () {
+        Route::middleware('permission:vai_tro.phan_quyen')->group(function () {
             Route::post('/vai-tro', [UserRoleController::class, 'storeRole'])->name('roles.store');
             Route::put('/vai-tro/{id}/quyen-han', [UserRoleController::class, 'syncPermissions'])
                 ->whereNumber('id')
@@ -168,7 +168,7 @@ Route::prefix('admin')
         });
 
         // Duyệt hồ sơ gia sư
-        Route::middleware('permission:duyet_gia_su')->group(function () {
+        Route::middleware('permission:gia_su.duyet')->group(function () {
             Route::get('/gia-su', [TutorApprovalController::class, 'index'])->name('tutors.index');
             Route::post('/gia-su/{id}/duyet', [TutorApprovalController::class, 'approve'])
                 ->whereNumber('id')
@@ -179,7 +179,7 @@ Route::prefix('admin')
         });
 
         // Quản lý môn học
-        Route::middleware('permission:quan_ly_mon_hoc')->group(function () {
+        Route::middleware('permission:mon_hoc.quan_ly')->group(function () {
             Route::get('/mon-hoc', [SubjectController::class, 'index'])->name('subjects.index');
             Route::post('/mon-hoc', [SubjectController::class, 'store'])->name('subjects.store');
             Route::put('/mon-hoc/{id}', [SubjectController::class, 'update'])
@@ -191,7 +191,7 @@ Route::prefix('admin')
         });
 
         // Duyệt tin & Ghép lớp
-        Route::middleware('permission:quan_ly_lop_hoc')->group(function () {
+        Route::middleware('permission:lop_hoc.duyet')->group(function () {
             Route::get('/lop-hoc', [ClassManagementController::class, 'index'])->name('classes.index');
             Route::post('/lop-hoc/{id}/duyet', [ClassManagementController::class, 'approve'])
                 ->whereNumber('id')
@@ -208,7 +208,7 @@ Route::prefix('admin')
         });
 
         // Thanh toán & Hoàn phí
-        Route::middleware('permission:quan_ly_thanh_toan')->group(function () {
+        Route::middleware('permission:thanh_toan.xac_nhan')->group(function () {
             Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
             Route::post('/thanh-toan/{id}/xac-nhan', [PaymentRefundController::class, 'confirmPayment'])
                 ->whereNumber('id')
@@ -222,3 +222,4 @@ Route::prefix('admin')
                 ->name('refunds.update');
         });
     });
+
