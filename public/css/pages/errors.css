@@ -1,0 +1,161 @@
+
+/* ==============================
+   TRANG LỖI 403
+============================== */
+
+.error-page {
+    min-height: 75vh;
+    padding: 65px 15px;
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    font-family: 'Nunito', sans-serif;
+}
+
+.error-page .container {
+    max-width: 760px;
+}
+
+.error-card {
+    padding: 48px 45px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(15, 23, 42, .06);
+}
+
+.error-icon {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1d4ed8;
+    background: #dbeafe;
+    border-radius: 50%;
+    font-size: 38px;
+}
+
+.error-code {
+    color: #1d4ed8;
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.error-card h1 {
+    margin: 12px 0;
+    color: #0f172a;
+    font-size: 25px;
+    font-weight: 900;
+}
+
+.error-card > p {
+    max-width: 520px;
+    margin: 0 auto;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.error-actions {
+    margin-top: 27px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-error-home,
+.btn-error-back {
+    min-width: 155px;
+    padding: 12px 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.btn-error-home {
+    color: #fff;
+    background: #1d4ed8;
+    border: 1px solid #1d4ed8;
+}
+
+.btn-error-home:hover {
+    color: #fff;
+    background: #1e40af;
+}
+
+.btn-error-back {
+    color: #334155;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+}
+
+.btn-error-back:hover {
+    color: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.error-note {
+    margin-top: 30px;
+    padding-top: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    color: #94a3b8;
+    border-top: 1px solid #e2e8f0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.error-note i {
+    flex-shrink: 0;
+    color: #1d4ed8;
+    font-size: 15px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 575.98px) {
+    .error-page {
+        padding: 35px 12px;
+    }
+
+    .error-card {
+        padding: 35px 20px;
+    }
+
+    .error-code {
+        font-size: 62px;
+    }
+
+    .error-card h1 {
+        font-size: 21px;
+    }
+
+    .error-card > p {
+        font-size: 14px;
+    }
+
+    .error-actions {
+        flex-direction: column;
+    }
+
+    .btn-error-home,
+    .btn-error-back {
+        width: 100%;
+    }
+}
