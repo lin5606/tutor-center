@@ -1,131 +1,31 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Http\Mail\ContactMail;
+use Illuminate\Http\Request;
 use App\Enums\TrangThaiDuyetHoSo;
 use App\Models\LopHoc;
 use App\Models\HoSoGiaSu;
 use App\Models\DanhGia;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use App\Models\MonHoc;
 class HomeController extends Controller
 {
     public function index()
     {
-        // // Lấy 6 lớp học mới nhất
-        // $danhSachLop = LopHoc::latest()
-        //     ->take(6)
-        //     ->get();
+        // Lấy 3 lớp học
+        $danhSachLop = LopHoc::where('trang_thai', 'da_dang')
+        ->take(3)
+        ->get();
 
-        // // Lấy 6 gia sư nổi bật
-        // $danhSachGiaSu = HoSoGiaSu::take(6)->get();
+        // Lấy 6 gia sư
+        $danhSachGiaSu = HoSoGiaSu::where('trang_thai_duyet', 'da_duyet')
+        ->take(6)
+        ->get();
 
-        // // Lấy 6 đánh giá mới nhất
-        // $danhSachDanhGia = DanhGia::latest()
-        //     ->take(6)
-        //     ->get();
-        // 3 lớp học mới nhất
-         $danhSachLop = collect([
-            [
-                'ma_lop_hoc' => 1,
-                'tieu_de' => 'Tìm gia sư Toán lớp 9',
-                'khoi_lop' => 'Lớp 9',
-                'hinh_thuc_day' => 'truc_tiep',
-                'quan_huyen' => 'Cầu Giấy',
-                'muc_gia' => 200000,
-                'don_vi_gia' => 'theo_buoi',
-                'monHoc' => [
-                    'ten_mon_hoc' => 'Toán học',
-                ],
-            ],
-            [
-                'ma_lop_hoc' => 2,
-                'tieu_de' => 'Tìm gia sư Tiếng Anh cơ bản',
-                'khoi_lop' => 'Lớp 8',
-                'hinh_thuc_day' => 'truc_tuyen',
-                'quan_huyen' => null,
-                'muc_gia' => 150000,
-                'don_vi_gia' => 'theo_buoi',
-                'monHoc' => [
-                    'ten_mon_hoc' => 'Tiếng Anh',
-                ],
-            ],
-            [
-                'ma_lop_hoc' => 3,
-                'tieu_de' => 'Tìm gia sư Ngữ văn lớp 7',
-                'khoi_lop' => 'Lớp 7',
-                'hinh_thuc_day' => 'truc_tiep',
-                'quan_huyen' => 'Đống Đa',
-                'muc_gia' => 180000,
-                'don_vi_gia' => 'theo_buoi',
-                'monHoc' => [
-                    'ten_mon_hoc' => 'Ngữ văn',
-                ],
-            ],
-        ]);
+        // Lấy 3 đánh giá
+        $danhSachDanhGia = DanhGia::take(3)->get();
 
-        // Dữ liệu mẫu gia sư
-        $danhSachGiaSu = collect([
-            [
-                'ma_ho_so' => 1,
-                'truong_hoc' => 'Đại học Bách khoa Hà Nội',
-                'chuyen_nganh' => 'Toán học',
-                'nam_tot_nghiep' => 2024,
-                'gioi_thieu' => 'Có kinh nghiệm giảng dạy Toán, nhiệt tình và tận tâm.',
-                'taiKhoan' => [
-                    'ho_ten' => 'Nguyễn Minh Tuấn',
-                ],
-            ],
-            [
-                'ma_ho_so' => 2,
-                'truong_hoc' => 'Đại học Ngoại ngữ',
-                'chuyen_nganh' => 'Tiếng Anh',
-                'nam_tot_nghiep' => 2023,
-                'gioi_thieu' => 'Có phương pháp giảng dạy dễ hiểu, chú trọng thực hành.',
-                'taiKhoan' => [
-                    'ho_ten' => 'Trần Minh Anh',
-                ],
-            ],
-            [
-                'ma_ho_so' => 3,
-                'truong_hoc' => 'Đại học Sư phạm Hà Nội',
-                'chuyen_nganh' => 'Ngữ văn',
-                'nam_tot_nghiep' => 2022,
-                'gioi_thieu' => 'Tận tâm, có kinh nghiệm ôn tập và bồi dưỡng học sinh.',
-                'taiKhoan' => [
-                    'ho_ten' => 'Lê Thu Hà',
-                ],
-            ],
-        ]);
-
-        // Dữ liệu mẫu đánh giá
-        $danhSachDanhGia = collect([
-            [
-                'ma_danh_gia' => 1,
-                'so_sao' => 5,
-                'nhan_xet' => 'Gia sư nhiệt tình, giảng bài dễ hiểu và có trách nhiệm.',
-                'phuHuynh' => [
-                    'ho_ten' => 'Trần Thu Hương',
-                ],
-            ],
-            [
-                'ma_danh_gia' => 2,
-                'so_sao' => 5,
-                'nhan_xet' => 'Phương pháp giảng dạy phù hợp, con tôi tiến bộ rõ rệt.',
-                'phuHuynh' => [
-                    'ho_ten' => 'Nguyễn Thị Lan',
-                ],
-            ],
-            [
-                'ma_danh_gia' => 3,
-                'so_sao' => 4,
-                'nhan_xet' => 'Gia sư tận tâm, giải thích kiến thức rất cặn kẽ.',
-                'phuHuynh' => [
-                    'ho_ten' => 'Phạm Minh Trang',
-                ],
-            ],
-        ]);
-        // Truyền dữ liệu sang trang chủ
         return view('home.index', compact(
             'danhSachLop',
             'danhSachGiaSu',
@@ -213,5 +113,33 @@ class HomeController extends Controller
             'giaSu',
             'danhSachDanhGia'
         ));
+    }
+    public function sendContact(Request $request)
+    {
+        $validated = $request->validate([
+            'ho_ten' => 'required|string|max:100',
+            'so_dien_thoai' => 'required|string|max:10',
+            'email' => 'nullable|email|max:255',
+            'doi_tuong' => 'required|in:phu_huynh,gia_su',
+            'yeu_cau' => 'required|string|max:2000',
+        ], [
+            'ho_ten.required' => 'Vui lòng nhập họ tên.',
+            'so_dien_thoai.required' => 'Vui lòng nhập số điện thoại.',
+            'email.email' => 'Email không đúng định dạng.',
+            'doi_tuong.required' => 'Vui lòng chọn đối tượng.',
+            'yeu_cau.required' => 'Vui lòng nhập nội dung yêu cầu.',
+        ]);
+
+        try {
+            Mail::to(config('mail.from.address'))
+                ->send(new ContactMail($validated));
+
+            return back()->with(
+                'success',
+                'Gửi yêu cầu tư vấn thành công!'
+            );
+        } catch (\Throwable $e) {
+    dd($e->getMessage());
+}
     }
 }
