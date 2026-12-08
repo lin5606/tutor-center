@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TrangThaiHoanPhi;
 use Illuminate\Database\Eloquent\Model;
 
 class HoanPhi extends Model

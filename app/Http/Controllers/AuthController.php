@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -80,6 +82,96 @@ class AuthController extends Controller
     public function showSwitchAccountForm()
     {
         return view('auth.switch-account');
+    }
+
+    public function showAccount(Request $request)
+    {
+        $taiKhoan = $request->user()->load('vaiTros');
+
+        return view('auth.account-detail', compact('taiKhoan'));
+    }
+
+    public function updateAccount(Request $request)
+    {
+        $taiKhoan = $request->user();
+
+        $validated = $request->validate([
+            'ho_ten' => ['required', 'string', 'max:100'],
+            'email' => [
+                'required',
+                'email',
+                'max:100',
+                Rule::unique('tai_khoan', 'email')->ignore($taiKhoan->mataikhoan, 'mataikhoan'),
+            ],
+            'so_dien_thoai' => [
+                'required',
+                'regex:/^0[0-9]{9,10}$/',
+                Rule::unique('tai_khoan', 'so_dien_thoai')->ignore($taiKhoan->mataikhoan, 'mataikhoan'),
+            ],
+            'anh_dai_dien' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+        ], [
+            'ho_ten.required' => 'Vui lòng nhập họ và tên.',
+            'email.required' => 'Vui lòng nhập email.',
+            'email.email' => 'Email không đúng định dạng.',
+            'email.unique' => 'Email này đã được sử dụng.',
+            'so_dien_thoai.required' => 'Vui lòng nhập số điện thoại.',
+            'so_dien_thoai.regex' => 'Số điện thoại phải bắt đầu bằng số 0 và gồm 10–11 chữ số.',
+            'so_dien_thoai.unique' => 'Số điện thoại này đã được sử dụng.',
+            'anh_dai_dien.image' => 'Ảnh đại diện phải là tệp hình ảnh.',
+            'anh_dai_dien.max' => 'Ảnh đại diện không được vượt quá 2MB.',
+        ]);
+
+        if ($request->hasFile('anh_dai_dien')) {
+            if ($taiKhoan->anh_dai_dien) {
+                Storage::disk('public')->delete($taiKhoan->anh_dai_dien);
+            }
+
+            $validated['anh_dai_dien'] = $request->file('anh_dai_dien')->store('avatars', 'public');
+        }
+
+        $taiKhoan->update([
+            'ho_ten' => $validated['ho_ten'],
+            'email' => $validated['email'],
+            'so_dien_thoai' => $validated['so_dien_thoai'],
+            'anh_dai_dien' => $validated['anh_dai_dien'] ?? $taiKhoan->anh_dai_dien,
+        ]);
+
+        return redirect()->route('account.detail')->with('success', 'Cập nhật thông tin tài khoản thành công.');
+    }
+
+    public function showChangePassword()
+    {
+        return view('auth.change-password');
+    }
+
+    public function changePassword(Request $request)
+    {
+        $taiKhoan = $request->user();
+
+        $validated = $request->validate([
+            'mat_khau_hien_tai' => ['required', 'string'],
+            'mat_khau_moi' => ['required', 'string', 'min:6', 'confirmed', 'different:mat_khau_hien_tai'],
+        ], [
+            'mat_khau_hien_tai.required' => 'Vui lòng nhập mật khẩu hiện tại.',
+            'mat_khau_moi.required' => 'Vui lòng nhập mật khẩu mới.',
+            'mat_khau_moi.min' => 'Mật khẩu mới phải có ít nhất 6 ký tự.',
+            'mat_khau_moi.confirmed' => 'Mật khẩu xác nhận không khớp.',
+            'mat_khau_moi.different' => 'Mật khẩu mới phải khác mật khẩu hiện tại.',
+        ]);
+
+        if (!Hash::check($validated['mat_khau_hien_tai'], $taiKhoan->mat_khau)) {
+            return back()->withErrors([
+                'mat_khau_hien_tai' => 'Mật khẩu hiện tại không chính xác.',
+            ]);
+        }
+
+        $taiKhoan->update([
+            'mat_khau' => Hash::make($validated['mat_khau_moi']),
+        ]);
+
+        $request->session()->regenerate();
+
+        return redirect()->route('account.password')->with('success', 'Đổi mật khẩu thành công.');
     }
 
     // Xử lý đăng nhập

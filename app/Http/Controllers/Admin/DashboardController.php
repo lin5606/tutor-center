@@ -2,13 +2,87 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\TrangThaiDuyetHoSo;
+use App\Enums\TrangThaiHoanPhi;
+use App\Enums\TrangThaiLopHoc;
+use App\Enums\TrangThaiThanhToan;
 use App\Http\Controllers\Controller;
+use App\Models\HoanPhi;
+use App\Models\HoSoGiaSu;
+use App\Models\LopHoc;
+use App\Models\TaiKhoan;
+use App\Models\ThanhToan;
 use Illuminate\Contracts\View\View;
 
 class DashboardController extends Controller
 {
     public function index(): View
     {
-        return view('admin.dashboard');
+        $nam = (int) date('Y');
+
+        // 1. KPI
+        $tongNguoiDung = TaiKhoan::count();
+        $giaSuChoDuyet = HoSoGiaSu::where('trang_thai_duyet', TrangThaiDuyetHoSo::ChoDuyet)->count();
+        $lopDangMo     = LopHoc::where('trang_thai', TrangThaiLopHoc::DaDang)->count();
+
+        $tongDaThu = ThanhToan::where('trang_thai', TrangThaiThanhToan::DaXacNhan)->sum('so_tien');
+        $tongDaHoan = HoanPhi::where('trang_thai', TrangThaiHoanPhi::DaHoanTien)->sum('so_tien_hoan');
+        $doanhThuThucNhan = (float) $tongDaThu - (float) $tongDaHoan;
+
+        // 2. Doanh thu đã xác nhận theo 12 tháng của năm hiện tại
+        $theoThang = ThanhToan::where('trang_thai', TrangThaiThanhToan::DaXacNhan)
+            ->whereYear('ngay_tao', $nam)
+            ->selectRaw('MONTH(ngay_tao) AS thang, SUM(so_tien) AS tong')
+            ->groupBy('thang')
+            ->pluck('tong', 'thang');
+
+        $doanhThuTheoThang = ['labels' => [], 'values' => []];
+        for ($t = 1; $t <= 12; $t++) {
+            $doanhThuTheoThang['labels'][] = 'Tháng ' . $t;
+            $doanhThuTheoThang['values'][] = (float) ($theoThang[$t] ?? 0);
+        }
+
+        // 3. Tỷ lệ trạng thái lớp học (thứ tự khớp màu trong view)
+        $demTheoTrangThai = LopHoc::selectRaw('trang_thai, COUNT(*) AS so_luong')
+            ->groupBy('trang_thai')
+            ->pluck('so_luong', 'trang_thai');
+
+        $cacTrangThai = [
+            TrangThaiLopHoc::ChoDuyet,
+            TrangThaiLopHoc::DaDang,
+            TrangThaiLopHoc::ChoDongPhi,
+            TrangThaiLopHoc::DangDay,
+            TrangThaiLopHoc::HoanThanh,
+        ];
+
+        $tyLeTrangThaiLop = ['labels' => [], 'values' => []];
+        foreach ($cacTrangThai as $tt) {
+            $tyLeTrangThaiLop['labels'][] = $tt->label();
+            $tyLeTrangThaiLop['values'][] = (int) ($demTheoTrangThai[$tt->value] ?? 0);
+        }
+
+        // 4. Việc cần xử lý
+        $lopChoDuyets = LopHoc::with('monHoc')
+            ->where('trang_thai', TrangThaiLopHoc::ChoDuyet)
+            ->orderByDesc('ma_lop_hoc')
+            ->limit(5)
+            ->get();
+
+        $thanhToanChoXacNhans = ThanhToan::with('giaSu')
+            ->where('trang_thai', TrangThaiThanhToan::ChoXacNhan)
+            ->orderByDesc('ma_thanh_toan')
+            ->limit(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'tongNguoiDung',
+            'giaSuChoDuyet',
+            'lopDangMo',
+            'doanhThuThucNhan',
+            'doanhThuTheoThang',
+            'tyLeTrangThaiLop',
+            'lopChoDuyets',
+            'thanhToanChoXacNhans',
+        ));
     }
 }

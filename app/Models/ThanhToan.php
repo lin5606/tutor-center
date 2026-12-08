@@ -1,11 +1,10 @@
 <?php
 
 namespace App\Models;
-
-use Illuminate\Database\Eloquent\Model;
 use App\Enums\PhuongThucThanhToan;
 use App\Enums\TrangThaiThanhToan;
 
+use Illuminate\Database\Eloquent\Model;
 
 class ThanhToan extends Model
 {
@@ -27,7 +26,24 @@ class ThanhToan extends Model
         return [
             'phuong_thuc' => PhuongThucThanhToan::class,
             'trang_thai' => TrangThaiThanhToan::class,
+            'ngay_tao' => 'datetime',
+            'so_tien' => 'decimal:2',
         ];
+    }
+
+    public function lopHoc(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(LopHoc::class, 'ma_lop_hoc', 'ma_lop_hoc');
+    }
+
+    public function giaSu(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(TaiKhoan::class, 'ma_gia_su', 'mataikhoan');
+    }
+
+    public function hoanPhi(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(HoanPhi::class, 'ma_thanh_toan', 'ma_thanh_toan');
     }
 
 }

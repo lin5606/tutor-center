@@ -68,6 +68,17 @@ Route::get('/doi-tai-khoan', [AuthController::class, 'showSwitchAccountForm'])
     ->middleware('auth')
     ->name('account.switch');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/tai-khoan/chi-tiet', [AuthController::class, 'showAccount'])
+        ->name('account.detail');
+    Route::put('/tai-khoan/chi-tiet', [AuthController::class, 'updateAccount'])
+        ->name('account.update');
+    Route::get('/tai-khoan/doi-mat-khau', [AuthController::class, 'showChangePassword'])
+        ->name('account.password');
+    Route::put('/tai-khoan/doi-mat-khau', [AuthController::class, 'changePassword'])
+        ->name('account.password.update');
+});
+
 Route::post('/dang-xuat', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
