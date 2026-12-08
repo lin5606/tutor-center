@@ -20,8 +20,8 @@ use App\Http\Controllers\TutorProfileController;
 // Controllers Quản trị viên (Admin)
 use App\Http\Controllers\Admin\ClassManagementController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\PaymentRefundController;
-use App\Http\Controllers\Admin\SubjectController;
+//use App\Http\Controllers\Admin\PaymentRefundController;
+//use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TutorApprovalController;
 use App\Http\Controllers\Admin\UserRoleController;
 
@@ -151,26 +151,26 @@ Route::prefix('admin')
             ->middleware('permission:tong_quan.xem')
             ->name('dashboard');
 
-        // Người dùng & Phân quyền RBAC
-        Route::middleware('permission:quan_ly_nguoi_dung')->group(function () {
+        // Người dùng & Phân quyền RBAC (tên quyền khớp bảng quyen_han trong SQL)
+        Route::middleware('permission:nguoi_dung.quan_ly')->group(function () {
             Route::get('/nguoi-dung', [UserRoleController::class, 'index'])->name('users.index');
-            Route::patch('/nguoi-dung/{id}/trang-thai', [UserRoleController::class, 'toggleStatus'])
-                ->whereNumber('id')
+            Route::match(['post', 'patch'], '/nguoi-dung/{taiKhoan}/trang-thai', [UserRoleController::class, 'toggleStatus'])
+                ->whereNumber('taiKhoan')
                 ->name('users.toggle_status');
-            Route::put('/nguoi-dung/{id}/vai-tro', [UserRoleController::class, 'syncRoles'])
-                ->whereNumber('id')
-                ->name('users.sync_roles');
+            Route::match(['post', 'put'], '/nguoi-dung/{taiKhoan}/vai-tro', [UserRoleController::class, 'updateUserRoles'])
+                ->whereNumber('taiKhoan')
+                ->name('users.roles');
         });
 
-        Route::middleware('permission:quan_ly_vai_tro')->group(function () {
+        Route::middleware('permission:vai_tro.phan_quyen')->group(function () {
             Route::post('/vai-tro', [UserRoleController::class, 'storeRole'])->name('roles.store');
-            Route::put('/vai-tro/{id}/quyen-han', [UserRoleController::class, 'syncPermissions'])
-                ->whereNumber('id')
-                ->name('roles.sync_permissions');
+            Route::match(['post', 'put'], '/vai-tro/{vaiTro}/quyen-han', [UserRoleController::class, 'updateRolePermissions'])
+                ->whereNumber('vaiTro')
+                ->name('roles.permissions');
         });
 
         // Duyệt hồ sơ gia sư
-        Route::middleware('permission:duyet_gia_su')->group(function () {
+        Route::middleware('permission:gia_su.duyet')->group(function () {
             Route::get('/gia-su', [TutorApprovalController::class, 'index'])->name('tutors.index');
             Route::post('/gia-su/{id}/duyet', [TutorApprovalController::class, 'approve'])
                 ->whereNumber('id')
@@ -180,20 +180,11 @@ Route::prefix('admin')
                 ->name('tutors.reject');
         });
 
-        // Quản lý môn học
-        Route::middleware('permission:quan_ly_mon_hoc')->group(function () {
-            Route::get('/mon-hoc', [SubjectController::class, 'index'])->name('subjects.index');
-            Route::post('/mon-hoc', [SubjectController::class, 'store'])->name('subjects.store');
-            Route::put('/mon-hoc/{id}', [SubjectController::class, 'update'])
-                ->whereNumber('id')
-                ->name('subjects.update');
-            Route::delete('/mon-hoc/{id}', [SubjectController::class, 'destroy'])
-                ->whereNumber('id')
-                ->name('subjects.destroy');
-        });
+        // Quản lý môn học (SubjectController chưa viết -> tạm tắt)
+        // Route::middleware('permission:mon_hoc.quan_ly')->group(function () { ... });
 
-        // Duyệt tin & Ghép lớp
-        Route::middleware('permission:quan_ly_lop_hoc')->group(function () {
+        // Duyệt tin lớp học
+        Route::middleware('permission:lop_hoc.duyet')->group(function () {
             Route::get('/lop-hoc', [ClassManagementController::class, 'index'])->name('classes.index');
             Route::post('/lop-hoc/{id}/duyet', [ClassManagementController::class, 'approve'])
                 ->whereNumber('id')
@@ -201,26 +192,15 @@ Route::prefix('admin')
             Route::post('/lop-hoc/{id}/tu-choi', [ClassManagementController::class, 'reject'])
                 ->whereNumber('id')
                 ->name('classes.reject');
+        });
+
+        // Ghép lớp
+        Route::middleware('permission:lop_hoc.ghep_lop')->group(function () {
             Route::post('/lop-hoc/{id}/ghep-lop', [ClassManagementController::class, 'assign'])
                 ->whereNumber('id')
                 ->name('classes.assign');
-            Route::patch('/lop-hoc/{id}/trang-thai', [ClassManagementController::class, 'updateStatus'])
-                ->whereNumber('id')
-                ->name('classes.update_status');
         });
 
-        // Thanh toán & Hoàn phí
-        Route::middleware('permission:quan_ly_thanh_toan')->group(function () {
-            Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
-            Route::post('/thanh-toan/{id}/xac-nhan', [PaymentRefundController::class, 'confirmPayment'])
-                ->whereNumber('id')
-                ->name('payments.confirm');
-            Route::post('/thanh-toan/{id}/tu-choi', [PaymentRefundController::class, 'rejectPayment'])
-                ->whereNumber('id')
-                ->name('payments.reject');
-            Route::post('/hoan-phi', [PaymentRefundController::class, 'storeRefund'])->name('refunds.store');
-            Route::patch('/hoan-phi/{id}', [PaymentRefundController::class, 'updateRefundStatus'])
-                ->whereNumber('id')
-                ->name('refunds.update');
-        });
+        // Thanh toán & Hoàn phí (PaymentRefundController chưa viết -> tạm tắt)
+        // Route::middleware('permission:thanh_toan.xac_nhan')->group(function () { ... });
     });

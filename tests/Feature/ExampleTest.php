@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Models\Subject;
-use App\Models\TutorClass;
-use App\Models\User;
+use App\Enums\TrangThaiLopHoc;
+use App\Models\LopHoc;
+use App\Models\MonHoc;
+use App\Models\TaiKhoan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -25,23 +28,63 @@ class ExampleTest extends TestCase
     /** TODO: Public class listings and details must never expose the private street address. */
     public function test_public_class_pages_do_not_expose_private_address(): void
     {
-        $parent = User::create([
-            'full_name' => 'Parent Test',
+        Schema::create('tai_khoan', function (Blueprint $table) {
+            $table->id('mataikhoan');
+            $table->string('ho_ten');
+            $table->string('email')->nullable();
+            $table->string('mat_khau');
+            $table->string('so_dien_thoai')->nullable();
+            $table->string('anh_dai_dien')->nullable();
+            $table->string('trang_thai')->nullable();
+            $table->timestamp('ngay_tao')->nullable();
+        });
+        Schema::create('mon_hoc', function (Blueprint $table) {
+            $table->id('ma_mon_hoc');
+            $table->string('ten_mon_hoc');
+        });
+        Schema::create('lop_hoc', function (Blueprint $table) {
+            $table->id('ma_lop_hoc');
+            $table->unsignedBigInteger('ma_phu_huynh');
+            $table->unsignedBigInteger('ma_mon_hoc');
+            $table->unsignedBigInteger('ma_gia_su_duoc_giao')->nullable();
+            $table->string('tieu_de');
+            $table->string('khoi_lop');
+            $table->string('hinh_thuc_day');
+            $table->string('quan_huyen')->nullable();
+            $table->string('dia_chi_rieng_tu')->nullable();
+            $table->decimal('muc_gia', 12, 2);
+            $table->string('don_vi_gia');
+            $table->text('yeu_cau_them')->nullable();
+            $table->string('trang_thai');
+            $table->text('ly_do_tu_choi')->nullable();
+            $table->timestamp('ngay_tao')->nullable();
+        });
+        Schema::create('lich_hoc', function (Blueprint $table) {
+            $table->id('ma_lich_hoc');
+            $table->unsignedBigInteger('ma_lop_hoc');
+            $table->string('thu_trong_tuan');
+            $table->time('gio_bat_dau');
+            $table->time('gio_ket_thuc');
+        });
+
+        $parent = TaiKhoan::create([
+            'ho_ten' => 'Parent Test',
             'email' => 'parent@example.test',
-            'password' => 'Password123!',
-            'phone' => '0901111111',
+            'mat_khau' => 'Password123!',
+            'so_dien_thoai' => '0901111111',
         ]);
-        $subject = Subject::create(['name' => 'Mathematics']);
-        $class = TutorClass::create([
-            'parent_id' => $parent->id,
-            'subject_id' => $subject->id,
-            'title' => 'Math tutor required',
-            'grade' => 'Grade 9',
-            'district' => 'District 1',
-            'private_address' => '42 Private Street',
-            'proposed_rate' => 200000,
-            'rate_unit' => 'per_session',
-            'status' => 'published',
+        $subject = MonHoc::create(['ten_mon_hoc' => 'Mathematics']);
+        $class = LopHoc::create([
+            'ma_phu_huynh' => $parent->mataikhoan,
+            'ma_mon_hoc' => $subject->ma_mon_hoc,
+            'tieu_de' => 'Math tutor required',
+            'khoi_lop' => 'Grade 9',
+            'hinh_thuc_day' => 'truc_tiep',
+            'quan_huyen' => 'District 1',
+            'dia_chi_rieng_tu' => '42 Private Street',
+            'muc_gia' => 200000,
+            'don_vi_gia' => 'theo_buoi',
+            'trang_thai' => TrangThaiLopHoc::DaDang->value,
         ]);
 
         $this->get(route('classes.show', $class))
