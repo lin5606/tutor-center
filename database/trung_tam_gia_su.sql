@@ -231,9 +231,9 @@ INSERT INTO vai_tro_quyen_han (ma_vai_tro, ma_quyen) VALUES
 
 -- 4. Thêm 3 tài khoản mẫu (Mật khẩu đều là: 12345678 đã băm Bcrypt)
 INSERT INTO tai_khoan (mataikhoan, ho_ten, email, mat_khau, so_dien_thoai, trang_thai) VALUES
-(1, 'Hoàng Thị Ngọc Linh (Admin)', 'admin@giasu.vn', '2y12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0901000001', 'hoat_dong'),
-(2, 'Nguyễn Minh Tuấn (Gia sư)', 'giasu@giasu.vn', '2y12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0901000002', 'hoat_dong'),
-(3, 'Trần Thu Hương (Phụ huynh)', 'phuhuynh@giasu.vn', '2y12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0901000003', 'hoat_dong');
+(1, 'Hoàng Thị Ngọc Linh (Admin)', 'admin@giasu.vn', '$2y$12$RJ8ssKZCaFNrdsH6TEwPGeGe1/p34IqFsMh6xjUqiITiXqtjRmWuq', '0901000001', 'hoat_dong'),
+(2, 'Nguyễn Minh Tuấn (Gia sư)', 'giasu@giasu.vn', '$2y$12$RJ8ssKZCaFNrdsH6TEwPGeGe1/p34IqFsMh6xjUqiITiXqtjRmWuq', '0901000002', 'hoat_dong'),
+(3, 'Trần Thu Hương (Phụ huynh)', 'phuhuynh@giasu.vn', '$2y$12$RJ8ssKZCaFNrdsH6TEwPGeGe1/p34IqFsMh6xjUqiITiXqtjRmWuq', '0901000003', 'hoat_dong');
 
 -- 5. Gán vai trò tương ứng cho 3 tài khoản
 INSERT INTO tai_khoan_vai_tro (mataikhoan, ma_vai_tro) VALUES
@@ -251,7 +251,7 @@ INSERT INTO mon_hoc (ma_mon_hoc, ten_mon_hoc, mo_ta) VALUES
 
 -- 0. Thêm 1 tài khoản gia sư thứ hai (để có cả gia sư Đã duyệt và Chờ duyệt)
 INSERT IGNORE INTO tai_khoan (mataikhoan, ho_ten, email, mat_khau, so_dien_thoai, trang_thai) VALUES
-(4, 'Lê Thu Trang (Gia sư)', 'giasu2@giasu.vn', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0901000004', 'hoat_dong');
+(4, 'Lê Thu Trang (Gia sư)', 'giasu2@giasu.vn', '$2y$12$RJ8ssKZCaFNrdsH6TEwPGeGe1/p34IqFsMh6xjUqiITiXqtjRmWuq', '0901000004', 'hoat_dong');
 
 INSERT IGNORE INTO tai_khoan_vai_tro (mataikhoan, ma_vai_tro) VALUES
 (4, 2);

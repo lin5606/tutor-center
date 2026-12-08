@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\TrangThaiLopHoc;
+use App\Enums\TrangThaiThanhToan;
+use App\Enums\TrangThaiUngTuyen;
+use App\Http\Controllers\Controller;
+use App\Models\DonUngTuyen;
+use App\Models\LopHoc;
+use App\Models\ThanhToan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class ClassManagementController extends Controller
+{
+    // Danh sách lớp học cần duyệt / ghép
+    public function index(Request $request)
+    {
+        $query = LopHoc::with([
+            'phuHuynh',
+            'monHoc',
+            'donUngTuyens.giaSu.hoSoGiaSu.monHocs',
+            'donUngTuyens.giaSu.danhGiasNhanDuoc',
+        ]);
+
+        if ($request->filled('trang_thai')) {
+            $query->where('trang_thai', $request->trang_thai);
+        }
+
+        $lopHocs = $query->orderByDesc('ma_lop_hoc')->paginate(10)->withQueryString();
+
+        return view('admin.classes', compact('lopHocs'));
+    }
+
+    // Duyệt tin lớp học
+    public function approve($id)
+    {
+        $lopHoc = LopHoc::findOrFail($id);
+
+        if ($lopHoc->trang_thai !== TrangThaiLopHoc::ChoDuyet) {
+            return back()->with('error', 'Lớp học không ở trạng thái chờ duyệt.');
+        }
+
+        $lopHoc->update(['trang_thai' => TrangThaiLopHoc::DaDang, 'ly_do_tu_choi' => null]);
+
+        return redirect()->route('admin.classes.index')->with('success', 'Đã duyệt tin lớp học.');
+    }
+
+    // Từ chối tin lớp học
+    public function reject(Request $request, $id)
+    {
+        $request->validate(['ly_do_tu_choi' => 'required|string|max:1000'], [
+            'ly_do_tu_choi.required' => 'Vui lòng nhập lý do từ chối.',
+        ]);
+
+        $lopHoc = LopHoc::findOrFail($id);
+
+        if ($lopHoc->trang_thai !== TrangThaiLopHoc::ChoDuyet) {
+            return back()->with('error', 'Lớp học không ở trạng thái chờ duyệt.');
+        }
+
+        $lopHoc->update(['trang_thai' => TrangThaiLopHoc::TuChoi, 'ly_do_tu_choi' => $request->ly_do_tu_choi]);
+
+        return redirect()->route('admin.classes.index')->with('success', 'Đã từ chối tin lớp học.');
+    }
+
+    // Chốt giao lớp cho gia sư + tạo phiếu thu phí nhận lớp
+    public function assign(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'ma_gia_su' => 'required|integer|exists:tai_khoan,mataikhoan',
+            'so_tien'   => 'required|numeric|min:0',
+        ]);
+
+        $lopHoc = LopHoc::findOrFail($id);
+
+        if ($lopHoc->trang_thai !== TrangThaiLopHoc::DaDang) {
+            return back()->with('error', 'Chỉ có thể ghép lớp đang tìm gia sư.');
+        }
+
+        $daUngTuyen = DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
+            ->where('ma_gia_su', $validated['ma_gia_su'])
+            ->whereIn('trang_thai', [
+                TrangThaiUngTuyen::ChoDuyet->value,
+                TrangThaiUngTuyen::DuocChon->value,
+            ])
+            ->exists();
+
+        if (! $daUngTuyen) {
+            return back()->with('error', 'Gia sư này chưa có đơn ứng tuyển hợp lệ cho lớp học.');
+        }
+
+        DB::transaction(function () use ($lopHoc, $validated) {
+            $lopHoc->update([
+                'ma_gia_su_duoc_giao' => $validated['ma_gia_su'],
+                'trang_thai'          => TrangThaiLopHoc::ChoDongPhi,
+            ]);
+
+            DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
+                ->where('ma_gia_su', $validated['ma_gia_su'])
+                ->update(['trang_thai' => TrangThaiUngTuyen::DuocChon->value]);
+
+            DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
+                ->where('ma_gia_su', '!=', $validated['ma_gia_su'])
+                ->where('trang_thai', TrangThaiUngTuyen::ChoDuyet->value)
+                ->update(['trang_thai' => TrangThaiUngTuyen::TuChoi->value]);
+
+            ThanhToan::create([
+                'ma_lop_hoc' => $lopHoc->ma_lop_hoc,
+                'ma_gia_su'  => $validated['ma_gia_su'],
+                'so_tien'    => $validated['so_tien'],
+                'trang_thai' => TrangThaiThanhToan::ChoThanhToan,
+            ]);
+        });
+
+        return redirect()->route('admin.classes.index')->with('success', 'Đã ghép lớp thành công!');
+    }
+}

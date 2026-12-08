@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Enums\PhuongThucThanhToan;
+use App\Enums\TrangThaiThanhToan;
+
 
 class ThanhToan extends Model
 {

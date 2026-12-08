@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TrangThaiDuyetHoSo;
 use App\Models\LopHoc;
 use App\Models\HoSoGiaSu;
 use App\Models\DanhGia;
@@ -149,7 +150,7 @@ class HomeController extends Controller
         ])
         ->withAvg('danhGias as diem_danh_gia', 'so_sao')
         ->withCount('danhGias')
-        ->where('trang_thai_duyet', 'da_duyet');
+        ->where('trang_thai_duyet', TrangThaiDuyetHoSo::DaDuyet->value);
 
         // Lọc theo môn học
         if ($request->filled('ma_mon_hoc')) {
@@ -199,7 +200,7 @@ class HomeController extends Controller
             ->withAvg('danhGias as diem_danh_gia', 'so_sao')
             ->withCount('danhGias as so_danh_gia')
             ->where('mataikhoan', $id)
-            ->where('trang_thai_duyet', 'da_duyet')
+            ->where('trang_thai_duyet', TrangThaiDuyetHoSo::DaDuyet->value)
             ->firstOrFail();
 
         // Lấy danh sách đánh giá của gia sư
@@ -213,6 +214,4 @@ class HomeController extends Controller
             'danhSachDanhGia'
         ));
     }
-
-
 }

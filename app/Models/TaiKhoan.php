@@ -61,6 +61,14 @@ class TaiKhoan extends Authenticatable
     {
         return $this->vaiTros()->where('ten_vai_tro', $tenVaiTro)->exists();
     }
+    public function danhGiasNhanDuoc(): HasMany
+{
+    return $this->hasMany(
+        DanhGia::class,
+        'ma_gia_su',
+        'mataikhoan'
+    );
+}
 
     public function hasPermission(string $tenQuyen): bool
     {

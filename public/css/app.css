@@ -455,3 +455,184 @@ body {
         max-width: 4rem;
     }
 }
+/* ================= 502 ERROR PAGE ================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f6fc;
+    color: #26364a;
+}
+
+.error-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+}
+
+.error-card {
+    width: 100%;
+    max-width: 760px;
+    background: #fff;
+    border-radius: 20px;
+    padding: 35px 55px 25px;
+    box-shadow: 0 10px 40px rgba(30, 70, 120, 0.08);
+    text-align: center;
+}
+
+.error-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #1769aa;
+}
+
+.logo-icon {
+    font-size: 28px;
+}
+
+.error-illustration {
+    position: relative;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.error-number {
+    font-size: 145px;
+    font-weight: 800;
+    color: #dceeff;
+    letter-spacing: 5px;
+    z-index: 1;
+}
+
+.error-cloud {
+    position: absolute;
+    width: 75px;
+    height: 28px;
+    border-radius: 30px;
+    background: #b8dcfa;
+}
+
+.cloud-one {
+    top: 45px;
+    left: 15%;
+}
+
+.cloud-two {
+    bottom: 40px;
+    right: 13%;
+    transform: scale(0.75);
+}
+
+.error-content {
+    margin-top: 5px;
+}
+
+.error-label {
+    display: inline-block;
+    padding: 7px 16px;
+    border-radius: 30px;
+    background: #fff0e9;
+    color: #e47b42;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.error-content h1 {
+    font-size: 28px;
+    margin: 18px 0 12px;
+    color: #26364a;
+}
+
+.error-content p {
+    max-width: 520px;
+    margin: 0 auto;
+    color: #77869a;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.error-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.btn-home,
+.btn-reload {
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.btn-home {
+    background: #1769aa;
+    color: white;
+    border: 1px solid #1769aa;
+}
+
+.btn-home:hover {
+    background: #10558c;
+}
+
+.btn-reload {
+    background: white;
+    color: #1769aa;
+    border: 1px solid #1769aa;
+}
+
+.btn-reload:hover {
+    background: #edf6ff;
+}
+
+.error-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #edf0f4;
+    margin-top: 40px;
+    padding-top: 18px;
+    color: #9aa7b5;
+    font-size: 12px;
+}
+
+@media (max-width: 576px) {
+    .error-card {
+        padding: 25px 20px;
+    }
+
+    .error-number {
+        font-size: 105px;
+    }
+
+    .error-content h1 {
+        font-size: 23px;
+    }
+
+    .error-actions {
+        flex-direction: column;
+    }
+
+    .error-footer {
+        flex-direction: column;
+    }
+}
