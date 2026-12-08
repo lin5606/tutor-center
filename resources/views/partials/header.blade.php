@@ -206,7 +206,7 @@
                                 <li><hr class="dropdown-divider"></li>
 
                                 <li>
-                                    <a class="dropdown-item" href="#">
+                                    <a class="dropdown-item" href="{{ route('account.detail') }}">
                                         <i class="bi bi-person"></i>
                                         Chi tiết tài khoản
                                     </a>
@@ -220,7 +220,7 @@
                                 </li>
 
                                 <li>
-                                    <a class="dropdown-item" href="#">
+                                    <a class="dropdown-item" href="{{ route('account.password') }}">
                                         <i class="bi bi-key"></i>
                                         Đổi mật khẩu
                                     </a>
