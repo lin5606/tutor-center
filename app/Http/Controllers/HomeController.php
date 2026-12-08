@@ -214,6 +214,4 @@ class HomeController extends Controller
             'danhSachDanhGia'
         ));
     }
-
-
 }
