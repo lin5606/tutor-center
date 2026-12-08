@@ -1,0 +1,451 @@
+
+
+
+/* =================================
+   TRANG DANH SÁCH GIA SƯ
+================================= */
+
+.tutors-page {
+    min-height: 75vh;
+    padding: 50px 0 75px;
+    background: #f8fafc;
+    font-family: 'Nunito', sans-serif;
+}
+
+.tutors-page .container {
+    max-width: 1140px;
+}
+
+/* TIÊU ĐỀ */
+
+.tutors-heading {
+    margin-bottom: 35px;
+}
+
+.tutors-heading .section-label {
+    display: inline-block;
+    margin-bottom: 9px;
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.tutors-heading h1 {
+    margin-bottom: 9px;
+    color: #0f172a;
+    font-size: 31px;
+    font-weight: 900;
+}
+
+.tutors-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+
+/* =================================
+   CARD GIA SƯ
+================================= */
+
+.tutor-list-card {
+    height: 100%;
+    min-height: 205px;
+    display: flex;
+    flex-direction: column;
+    padding: 17px 18px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    box-shadow: 0 5px 15px rgba(15, 23, 42, 0.07);
+    transition: 0.2s ease;
+}
+
+.tutor-list-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+}
+
+.tutor-card-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.tutor-list-avatar {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 34px;
+}
+
+.tutor-card-basic {
+    flex: 1;
+    min-width: 0;
+}
+
+.tutor-list-name {
+    margin: 0 0 3px;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.tutor-list-school {
+    margin: 0 0 2px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.tutor-card-rating {
+    margin: 0;
+    color: #f59e0b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tutor-list-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 7px;
+}
+
+.tutor-list-tags span {
+    padding: 3px 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.tutor-list-description {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.tutor-list-link {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px solid #e2e8f0;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tutor-list-link:hover {
+    color: #1e40af;
+}
+
+.tutor-list-card,
+.tutor-list-card * {
+    font-family: 'Nunito', sans-serif;
+}
+.tutor-list-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+@media (max-width: 575px) {
+    .tutor-list-card {
+        min-height: 190px;
+    }
+}
+
+/* =================================
+   KHÔNG CÓ DỮ LIỆU
+================================= */
+
+.tutors-empty {
+    padding: 60px 20px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+}
+
+.tutors-empty > i {
+    color: #94a3b8;
+    font-size: 48px;
+}
+
+.tutors-empty h4 {
+    margin: 15px 0 8px;
+    color: #0f172a;
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.tutors-empty p {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+}
+
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 767.98px) {
+    .tutors-page {
+        padding: 35px 0 50px;
+    }
+
+    .tutors-heading h1 {
+        font-size: 25px;
+    }
+
+    .tutors-heading p {
+        font-size: 14px;
+    }
+
+    .tutor-list-card {
+        min-height: 370px;
+        padding: 24px 20px 18px;
+    }
+
+    .tutor-list-avatar {
+        width: 100px;
+        height: 100px;
+        font-size: 48px;
+    }
+
+    .tutor-list-name {
+        font-size: 19px;
+    }
+}
+
+/* =====================================
+   BỘ LỌC GIA SƯ
+===================================== */
+
+.tutor-filter {
+    background: #fff;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    margin: 28px 0 35px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.tutor-filter label {
+    display: block;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.tutor-filter .form-control,
+.tutor-filter .form-select {
+    min-height: 45px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.tutor-filter .form-control:focus,
+.tutor-filter .form-select:focus {
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+}
+
+.tutor-filter-btn {
+    width: 100%;
+    min-height: 45px;
+    border: none;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    transition: 0.2s;
+}
+
+.tutor-filter-btn:hover {
+    background: #1e40af;
+}
+
+.tutor-filter-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.tutor-filter-bottom a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.tutor-filter-bottom a:hover {
+    text-decoration: underline;
+}
+
+/* =====================================
+   TIÊU ĐỀ KẾT QUẢ
+===================================== */
+
+.tutor-result-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.tutor-result-heading h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.tutor-result-heading span {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* =====================================
+   ĐIỂM ĐÁNH GIÁ
+===================================== */
+
+.tutor-card-rating {
+    color: #64748b;
+    font-size: 13px;
+    margin: 7px 0 0;
+}
+
+.tutor-card-rating i {
+    color: #f59e0b;
+    margin-right: 3px;
+}
+
+/* =====================================
+   KHÔNG CÓ KẾT QUẢ
+===================================== */
+
+.tutor-empty {
+    text-align: center;
+    padding: 55px 20px;
+    background: #fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+}
+
+.tutor-empty > i {
+    display: block;
+    font-size: 42px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+}
+
+.tutor-empty h3 {
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.tutor-empty p {
+    color: #64748b;
+    margin-bottom: 18px;
+}
+
+.tutor-empty a {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #1d4ed8;
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+/* =====================================
+   PHÂN TRANG
+===================================== */
+
+.tutor-pagination {
+    display: flex;
+    justify-content: center;
+    margin: 38px 0 20px;
+}
+
+.tutor-pagination nav {
+    display: flex;
+    justify-content: center;
+}
+
+.tutor-pagination p {
+    margin-bottom: 10px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.tutor-pagination a,
+.tutor-pagination span[aria-current="page"] span {
+    border-radius: 7px;
+}
+
+@media (max-width: 767.98px) {
+    .tutor-filter {
+        padding: 18px;
+        margin: 22px 0 28px;
+    }
+
+    .tutor-filter-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tutor-result-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+.tutor-pagination p.small.text-muted {
+    display: none !important;
+}
+
+/* Căn lại khu vực phân trang */
+.tutor-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.tutor-pagination .pagination {
+    margin-bottom: 0;
+}

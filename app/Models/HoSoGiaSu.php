@@ -7,6 +7,7 @@ use App\Enums\TrangThaiDuyetHoSo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HoSoGiaSu extends Model
 {
@@ -45,5 +46,10 @@ class HoSoGiaSu extends Model
     public function monHocs(): BelongsToMany
     {
         return $this->belongsToMany(MonHoc::class, 'gia_su_mon_hoc', 'ma_ho_so', 'ma_mon_hoc');
+    }
+
+    public function danhGias(): HasMany
+    {
+        return $this->hasMany(DanhGia::class, 'ma_gia_su', 'mataikhoan');
     }
 }

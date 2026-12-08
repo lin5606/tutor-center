@@ -1,0 +1,340 @@
+
+.tutor-detail-page {
+    min-height: 70vh;
+    padding: 28px 0 65px;
+    background: #f8fafc;
+}
+
+.tutor-detail-page .container {
+    max-width: 1020px;
+    padding-left: 20px;
+    padding-right: 20px;
+    margin: 0 auto;
+}
+
+.tutor-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    color: #1d4ed8;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tutor-back-link:hover {
+    color: #1e40af;
+}
+
+.tutor-detail-card {
+    padding: 36px 38px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+}
+
+.tutor-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+}
+
+.tutor-detail-main {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.tutor-detail-avatar {
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid #2563eb;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 54px;
+}
+
+.tutor-detail-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tutor-detail-info {
+    min-width: 0;
+}
+
+.tutor-detail-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 9px;
+}
+
+.tutor-detail-name-row h1 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.tutor-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 5px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tutor-detail-school,
+.tutor-detail-major {
+    margin: 5px 0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.tutor-detail-school i {
+    margin-right: 5px;
+    color: #64748b;
+}
+
+.tutor-detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.tutor-detail-tags span {
+    padding: 5px 11px;
+    border-radius: 5px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tutor-detail-rating {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.rating-number {
+    color: #f59e0b;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.rating-number i {
+    font-size: 19px;
+}
+
+.tutor-detail-rating p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.tutor-detail-divider {
+    height: 1px;
+    margin: 25px 0 22px;
+    background: #dbe2ea;
+}
+
+.tutor-detail-section {
+    margin-bottom: 23px;
+    padding: 0 8px;
+}
+
+.tutor-detail-section h2 {
+    margin: 0 0 10px;
+    color: #0f172a;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.tutor-detail-section > p {
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.tutor-review-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 13px;
+}
+
+.tutor-review-heading h2 {
+    margin: 0;
+}
+
+.tutor-review-heading > span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.tutor-review-item {
+    margin-bottom: 12px;
+    padding: 15px 17px;
+    border: 1px solid #dbe2ea;
+    border-radius: 9px;
+    background: #f8fafc;
+}
+
+.tutor-review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.tutor-review-top strong {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.tutor-review-stars {
+    color: #f59e0b;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.tutor-review-item p {
+    margin: 7px 0 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.tutor-review-empty {
+    padding: 25px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    color: #64748b;
+    text-align: center;
+}
+
+.tutor-review-empty i {
+    font-size: 25px;
+}
+
+.tutor-review-empty p {
+    margin: 8px 0 0;
+    font-size: 14px;
+}
+
+@media (max-width: 767px) {
+    .tutor-detail-page {
+        padding: 22px 0 40px;
+    }
+
+    .tutor-detail-card {
+        padding: 24px 20px;
+    }
+
+    .tutor-detail-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tutor-detail-main {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .tutor-detail-avatar {
+        width: 82px;
+        height: 82px;
+        font-size: 40px;
+    }
+
+    .tutor-detail-name-row h1 {
+        font-size: 21px;
+    }
+
+    .tutor-detail-rating {
+        padding-left: 96px;
+        text-align: left;
+    }
+
+    .tutor-detail-divider {
+        margin: 20px 0;
+    }
+
+    .tutor-detail-section {
+        padding: 0;
+    }
+
+    .tutor-review-top {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+}
+/* Tiêu đề: lớn hơn nhưng giảm độ đậm */
+.tutor-detail-name-row h1 {
+    font-size: 29px;
+    font-weight: 650;
+}
+
+.tutor-detail-section h2 {
+    font-size: 21px;
+    font-weight: 650;
+}
+
+/* Nội dung mô tả: tăng kích thước chữ */
+.tutor-detail-section > p {
+    font-size: 16px;
+    line-height: 1.9;
+    color: #334155;
+}
+
+/* Nội dung đánh giá */
+.tutor-review-item p {
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* Tên phụ huynh */
+.tutor-review-top strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+@media (max-width: 767px) {
+    .tutor-detail-name-row h1 {
+        font-size: 24px;
+    }
+
+    .tutor-detail-section h2 {
+        font-size: 19px;
+    }
+
+    .tutor-detail-section > p {
+        font-size: 15px;
+    }
+}
+.tutor-detail-page,
+.tutor-detail-page * {
+    font-family: 'Nunito', sans-serif;
+}

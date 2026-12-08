@@ -1,0 +1,345 @@
+
+/* =========================================
+   QUẢN LÝ THANH TOÁN & HOÀN PHÍ
+========================================= */
+
+.payment-refund-page {
+    padding: 20px;
+    color: #0f172a;
+    font-family: 'Nunito', sans-serif;
+}
+
+.payment-refund-page .page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.payment-refund-page .page-heading h4 {
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.payment-refund-page .page-heading p,
+.payment-refund-page .panel-heading p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.payment-tabs {
+    border-bottom: 1px solid #dbe2ea;
+    margin-bottom: 16px;
+    gap: 5px;
+}
+
+.payment-tabs .nav-link {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 17px;
+    border: 1px solid transparent;
+    border-radius: 7px 7px 0 0;
+}
+
+.payment-tabs .nav-link.active {
+    color: #0f172a;
+    background: #fff;
+    border-color: #dbe2ea #dbe2ea #fff;
+}
+
+.payment-refund-page .tab-content {
+    min-height: 300px;
+}
+
+.refund-layout {
+    display: grid;
+    grid-template-columns: minmax(340px, 0.95fr) minmax(450px, 1.35fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.refund-create-card,
+.refund-list-card,
+.payment-panel {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 17px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
+    min-width: 0;
+}
+
+.payment-panel {
+    margin-top: 16px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.panel-heading h5 {
+    font-size: 15px;
+    font-weight: 800;
+    color: #172554;
+    margin-bottom: 4px;
+}
+
+.payment-refund-page .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.payment-refund-page .form-control,
+.payment-refund-page .form-select {
+    min-height: 41px;
+    border: 1px solid #dbe2ea;
+    border-radius: 7px;
+    font-size: 13px;
+    color: #1e293b;
+    box-shadow: none;
+}
+
+.payment-refund-page textarea.form-control {
+    min-height: 78px;
+    resize: vertical;
+}
+
+.payment-refund-page .form-control:focus,
+.payment-refund-page .form-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.payment-refund-page .form-control::placeholder {
+    color: #94a3b8;
+}
+
+#refund-limit {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.btn-create-refund {
+    width: 100%;
+    min-height: 41px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    transition: 0.2s;
+}
+
+.btn-create-refund:hover {
+    background: #1d4ed8;
+}
+
+.btn-create-refund:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.payment-refund-page .table {
+    margin-bottom: 0;
+    font-size: 12px;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.payment-refund-page .table thead th {
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 800;
+    padding: 10px 8px;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.payment-refund-page .table tbody td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+
+.payment-refund-page .table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.refund-table th:last-child,
+.refund-table td:last-child {
+    text-align: right;
+}
+
+.refund-table th:nth-child(3),
+.refund-table td:nth-child(3) {
+    text-align: right;
+}
+
+.refund-table th:nth-child(4),
+.refund-table td:nth-child(4) {
+    text-align: center;
+}
+
+.refund-original {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.refund-amount,
+.payment-amount {
+    color: #dc2626 !important;
+    font-weight: 800;
+}
+
+.refund-reason-row td {
+    background: #fafcff;
+    color: #64748b;
+    font-size: 11px;
+    white-space: normal;
+    padding-top: 5px !important;
+}
+
+.reason-label {
+    font-weight: 800;
+    color: #475569;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-gray {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.status-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.refund-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.btn-approve-refund,
+.btn-reject-refund,
+.btn-confirm-payment {
+    border: none;
+    border-radius: 5px;
+    padding: 6px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.btn-approve-refund {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.btn-approve-refund:hover {
+    background: #bbf7d0;
+}
+
+.btn-reject-refund {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.btn-reject-refund:hover {
+    background: #fecaca;
+}
+
+.btn-confirm-payment {
+    color: #fff;
+    background: #2563eb;
+}
+
+.btn-confirm-payment:hover {
+    background: #1d4ed8;
+}
+
+.receipt-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.receipt-link:hover {
+    text-decoration: underline;
+}
+
+.payment-class-name {
+    display: inline-block;
+    max-width: 170px;
+    white-space: normal;
+    font-weight: 700;
+}
+
+.empty-table {
+    text-align: center;
+    padding: 35px 12px !important;
+    color: #94a3b8 !important;
+}
+
+.empty-table i {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 7px;
+}
+
+.empty-table p {
+    margin: 0;
+}
+
+@media (max-width: 1100px) {
+    .refund-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .payment-refund-page {
+        padding: 12px;
+    }
+
+    .refund-create-card,
+    .refund-list-card,
+    .payment-panel {
+        padding: 13px;
+    }
+
+    .payment-tabs .nav-link {
+        padding: 9px 10px;
+        font-size: 12px;
+    }
+}
