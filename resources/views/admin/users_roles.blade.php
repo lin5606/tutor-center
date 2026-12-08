@@ -57,7 +57,7 @@
         {{-- TAB 1: DANH SÁCH TÀI KHOẢN --}}
         <div class="tab-pane fade show active" id="tabAdminUsers">
             <div class="brand-card shadow-sm p-4">
-                <form method="GET" action="{{ route('admin.users_roles.index') }}"
+                <form method="GET" action="{{ route('admin.users.index') }}"
                       class="row g-2 align-items-center mb-4 pb-3" style="border-bottom: 1px solid var(--brand-border, #e2e8f0);">
                     <div class="col-md-4">
                         <input type="text" name="keyword" value="{{ request('keyword') }}"
@@ -86,7 +86,7 @@
                         <button type="submit" class="btn btn-brand btn-sm flex-grow-1">
                             <i class="bi bi-funnel me-1"></i>Lọc
                         </button>
-                        <a href="{{ route('admin.users_roles.index') }}" class="btn btn-outline-secondary btn-sm" title="Đặt lại">
+                        <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary btn-sm" title="Đặt lại">
                             <i class="bi bi-arrow-clockwise"></i>
                         </a>
                     </div>

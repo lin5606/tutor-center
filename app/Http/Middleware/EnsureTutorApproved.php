@@ -15,7 +15,7 @@ class EnsureTutorApproved
 
         if (!$hoSo || $hoSo->trang_thai_duyet !== TrangThaiDuyetHoSo::DaDuyet) {
             return redirect()
-                ->route('tutor.profile')
+                ->route('tutor.profile.edit')
                 ->with('error', 'Hồ sơ gia sư cần được quản trị viên duyệt trước khi ứng tuyển lớp.');
         }
 
