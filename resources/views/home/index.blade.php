@@ -170,7 +170,7 @@
                 <p>Các lớp học hiện đang tìm kiếm gia sư</p>
             </div>
 
-            <a href="#danh-sach-lop" class="section-view-all">
+            <a href="{{ route('classes.index') }}" class="section-view-all">
                 Xem tất cả <i class="bi bi-arrow-right"></i>
             </a>
         </div>
@@ -228,7 +228,7 @@
                                 </strong>
                             </span>
 
-                            <a href="#danh-sach-lop" class="card-detail-link">
+                            <a href="{{ url('/lop-hoc/' . $lop->malophoc) }}" class="card-detail-link">
                                 Xem chi tiết <i class="bi bi-chevron-right"></i>
                             </a>
                         </div>
@@ -257,7 +257,7 @@
                 <p>Đội ngũ gia sư đồng hành cùng học viên tại EduConnect</p>
             </div>
 
-            <a href="#danh-sach-gia-su" class="section-view-all">
+            <a href="{{ route('tutors.index') }}" class="section-view-all">
                 Xem tất cả <i class="bi bi-arrow-right"></i>
             </a>
         </div>
@@ -303,7 +303,7 @@
                             {{ $giaSu['gioi_thieu'] ?? 'Gia sư luôn tận tâm, trách nhiệm và đồng hành cùng học viên trong quá trình học tập.' }}
                         </p>
 
-                        <a href="#danh-sach-gia-su" class="card-detail-link">
+                        <a href="{{ url('/gia-su/' . $giaSu->mataikhoan) }}" class="card-detail-link">
                             Xem hồ sơ gia sư <i class="bi bi-chevron-right"></i>
                         </a>
 
