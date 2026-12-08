@@ -236,3 +236,6 @@ Route::prefix('admin')
                 ->name('refunds.reject');
         });
     });
+
+    Route::post('/lien-he', [HomeController::class, 'sendContact'])
+    ->name('contact.send');
