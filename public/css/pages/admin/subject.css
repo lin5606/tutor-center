@@ -1,5 +1,4 @@
 
-/* QUẢN LÝ MÔN HỌC */
 .admin-subject-page {
     padding: 20px;
 }
@@ -27,9 +26,16 @@
     font-weight: 700;
 }
 
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
 .subject-table {
+    width: 100%;
     margin-bottom: 0;
     font-size: 14px;
+    table-layout: auto;
 }
 
 .subject-table thead th {
@@ -37,6 +43,8 @@
     background: #f8fafc;
     color: #0f172a;
     font-weight: 700;
+    text-align: center;
+    vertical-align: middle;
     white-space: nowrap;
 }
 
@@ -44,6 +52,14 @@
     padding: 10px 8px;
     color: #334155;
     border-color: #e2e8f0;
+    vertical-align: middle;
+    word-break: normal;
+    overflow-wrap: normal;
+}
+
+.subject-table .subject-code-column {
+    min-width: 90px;
+    text-align: center;
 }
 
 .subject-table tbody td strong {
@@ -53,11 +69,13 @@
 
 .subject-description {
     color: #64748b !important;
+    min-width: 200px;
 }
 
 .subject-table .btn {
     font-size: 12px;
     padding: 4px 9px;
+    white-space: nowrap;
 }
 
 @media (max-width: 576px) {
@@ -71,5 +89,47 @@
 
     .admin-subject-heading {
         align-items: flex-start;
+        flex-wrap: wrap;
     }
+
+    .admin-subject-heading h2 {
+        font-size: 17px;
+    }
+
+    .subject-table {
+        width: 100%;
+        min-width: 420px;
+        table-layout: auto;
+    }
+
+    .subject-table thead th {
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: normal;
+        hyphens: none;
+    }
+
+    .subject-table .subject-code-column {
+        min-width: 90px;
+        white-space: normal;
+    }
+
+    .subject-table tbody td {
+        padding: 8px 6px;
+        font-size: 12px;
+    }
+
+    .subject-description {
+        min-width: 150px;
+    }
+
+    .subject-table .btn {
+        font-size: 11px;
+        padding: 4px 6px;
+    }
+}
+.subject-table thead th:nth-child(2),
+.subject-table tbody td:nth-child(2) {
+    text-align: left !important;
+    padding-left: 38px !important;
 }
