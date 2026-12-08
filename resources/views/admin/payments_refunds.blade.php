@@ -90,23 +90,24 @@
                                     </td>
 
                                     <td>
-                                        @if ($thanhToan->anh_bien_lai)
-                                            @php
-                                                $anhBienLai = str_starts_with($thanhToan->anh_bien_lai, 'http')
-                                                    ? $thanhToan->anh_bien_lai
-                                                    : asset('storage/' . $thanhToan->anh_bien_lai);
-                                            @endphp
+                                    @if ($thanhToan->anh_bien_lai)
+                                        @php
+                                            $anhBienLai = str_starts_with($thanhToan->anh_bien_lai, 'http')
+                                                ? $thanhToan->anh_bien_lai
+                                                : asset('images/payment/' . basename($thanhToan->anh_bien_lai));
+                                        @endphp
 
-                                            <a href="{{ $anhBienLai }}"
-                                               target="_blank"
-                                               class="receipt-link">
-                                                <i class="bi bi-image"></i>
-                                                Xem biên lai
-                                            </a>
-                                        @else
-                                                <span class="text-muted">Chưa có biên lai</span>
+                                        <button type="button"
+                                            class="receipt-link"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#receiptModal"
+                                            data-image="{{ $anhBienLai }}">
+                                        <i class="bi bi-image"></i> Xem biên lai
+                                    </button>
+                                    @else
+                                        <span class="text-muted">Chưa có biên lai</span>
                                     @endif
-                                    </td>
+                                </td>
 
                                     <td>
                                         @if ($thanhToan->trang_thai === 'cho_thanh_toan')
@@ -150,6 +151,22 @@
                             @endforelse
                         </tbody>
                     </table>
+                <div class="modal fade" id="receiptModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Biên lai thanh toán</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <img id="receiptImage"
+                                    src=""
+                                    alt="Biên lai thanh toán"
+                                    style="max-width: 100%; max-height: 70vh; object-fit: contain;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 </div>
             </div>
 
@@ -382,5 +399,17 @@ document.addEventListener('DOMContentLoaded', function () {
     selectGiaoDich.addEventListener('change', capNhatSoTienToiDa);
     capNhatSoTienToiDa();
 });
+    const receiptModal = document.getElementById('receiptModal');
+
+    receiptModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const image = button.getAttribute('data-image');
+
+        document.getElementById('receiptImage').src = image;
+    });
+
+    receiptModal.addEventListener('hidden.bs.modal', function () {
+        document.getElementById('receiptImage').src = '';
+    });
 </script>
 @endsection
