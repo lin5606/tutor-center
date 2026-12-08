@@ -104,8 +104,8 @@
                                                 Xem biên lai
                                             </a>
                                         @else
-                                            <span class="text-muted">Chưa có</span>
-                                        @endif
+                                                <span class="text-muted">Chưa có biên lai</span>
+                                    @endif
                                     </td>
 
                                     <td>
@@ -129,24 +129,21 @@
                                                 @method('PATCH')
 
                                                 <button type="submit" class="btn-confirm-payment">
-                                                    <i class="bi bi-check-circle"></i>
                                                     Xác nhận
                                                 </button>
                                             </form>
                                         @elseif ($thanhToan->trang_thai === 'da_xac_nhan')
-                                            <span class="text-success small">
-                                                <i class="bi bi-check-circle-fill"></i>
+                                            <span class="text-success">
                                                 Đã xử lý
                                             </span>
                                         @else
-                                            <span class="text-muted small">Chưa xử lý</span>
+                                            <span class="text-not-processed">Chưa xử lý</span>
                                         @endif
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
                                     <td colspan="8" class="empty-table">
-                                        <i class="bi bi-receipt"></i>
                                         <p>Chưa có giao dịch thanh toán nào.</p>
                                     </td>
                                 </tr>
@@ -327,7 +324,7 @@
                                                     </form>
                                                 </div>
                                             @else
-                                                <span class="text-muted small">Đã xử lý</span>
+                                                <span class="text-muted">Đã xử lý</span>
                                             @endif
                                         </td>
                                     </tr>

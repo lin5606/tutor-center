@@ -343,3 +343,6 @@
         font-size: 12px;
     }
 }
+.text-not-processed {
+    color: #dc2626 !important;
+}
