@@ -3,7 +3,7 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/pages/admin/subject.css') }}">
 @endpush
-@section('title', 'Quản lý Danh mục Môn học')
+@section('title', 'Quản lý môn học')
 
 @section('content')
 <div class="admin-subject-page">
@@ -11,7 +11,7 @@
     <div class="admin-subject-card">
 
         <div class="admin-subject-heading">
-            <h2>Danh mục Môn học</h2>
+            <h2>Danh sách môn học</h2>
 
             <button type="button" class="btn btn-primary btn-sm"
                     data-bs-toggle="modal" data-bs-target="#modalThemMonHoc">
@@ -20,35 +20,12 @@
             </button>
         </div>
 
-        {{-- THÔNG BÁO --}}
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="alert alert-danger">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         {{-- BẢNG DANH SÁCH --}}
         <div class="table-responsive">
             <table class="table subject-table align-middle">
                 <thead>
                     <tr>
-                        <th style="width: 8%">ID</th>
+                        <th style="width: 8%">Mã môn học</th>
                         <th style="width: 22%">Tên môn học</th>
                         <th>Mô tả</th>
                         <th class="text-end" style="width: 130px">Thao tác</th>
@@ -58,7 +35,9 @@
                 <tbody>
                     @forelse ($danhSachMonHoc as $monHoc)
                         <tr>
-                            <td>#{{ $monHoc->ma_mon_hoc }}</td>
+                            <td class="text-center subject-code-column">
+                                {{ $monHoc->ma_mon_hoc }}
+                            </td>
 
                             <td>
                                 <strong>{{ $monHoc->ten_mon_hoc }}</strong>

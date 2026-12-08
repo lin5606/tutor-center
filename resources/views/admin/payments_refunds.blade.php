@@ -3,40 +3,15 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/pages/admin/paymentRefund.css') }}">
 @endpush
+@section('title', 'Thanh toán/Hoàn phí')
 @section('content')
 <div class="payment-refund-page">
 
     <div class="page-heading">
         <div>
-            <h4>Quản lý Thanh toán &amp; Hoàn phí</h4>
-            <p>Theo dõi giao dịch thanh toán và xử lý các yêu cầu hoàn phí</p>
+            <h4>Quản lý Thanh toán và Hoàn phí</h4>
         </div>
     </div>
-
-    {{-- THÔNG BÁO --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     {{-- TABS --}}
     <ul class="nav nav-tabs payment-tabs" role="tablist">
@@ -56,7 +31,7 @@
                     data-bs-target="#refund-tab"
                     type="button">
                 <i class="bi bi-arrow-counterclockwise me-1"></i>
-                Hoàn phí (Refunds)
+                Hoàn phí&nbsp;
             </button>
         </li>
     </ul>
