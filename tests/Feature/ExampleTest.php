@@ -28,6 +28,7 @@ class ExampleTest extends TestCase
         Schema::create('mon_hoc', function (Blueprint $table) {
             $table->id('ma_mon_hoc');
             $table->string('ten_mon_hoc');
+            $table->softDeletes();
         });
         Schema::create('lop_hoc', function (Blueprint $table) {
             $table->id('ma_lop_hoc');
@@ -117,6 +118,7 @@ class ExampleTest extends TestCase
             $table->id('ma_mon_hoc');
             $table->string('ten_mon_hoc');
             $table->text('mo_ta')->nullable();
+            $table->softDeletes();
         });
         Schema::create('lop_hoc', function (Blueprint $table) {
             $table->id('ma_lop_hoc');

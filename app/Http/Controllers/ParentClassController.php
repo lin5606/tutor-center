@@ -64,7 +64,7 @@ class ParentClassController extends Controller
         // Kiểm tra dữ liệu
         $validated = $request->validate([
             'tieu_de' => 'required|string|max:200',
-            'ma_mon_hoc' => 'required|exists:mon_hoc,ma_mon_hoc',
+            'ma_mon_hoc' => ['required', Rule::exists('mon_hoc', 'ma_mon_hoc')->whereNull('deleted_at')],
             'khoi_lop' => 'required|string|max:50',
 
             'hinh_thuc_day' => 'required|in:truc_tiep,truc_tuyen',
@@ -157,7 +157,7 @@ class ParentClassController extends Controller
         // 1. Validate dữ liệu lớp học và mảng lịch học
         $validated = $request->validate([
             'tieu_de' => ['required', 'string', 'max:200'],
-            'ma_mon_hoc' => ['required', 'exists:mon_hoc,ma_mon_hoc'],
+            'ma_mon_hoc' => ['required', Rule::exists('mon_hoc', 'ma_mon_hoc')->whereNull('deleted_at')],
             'khoi_lop' => ['required', 'string', 'max:50'],
             'hinh_thuc_day' => ['required', Rule::in([HinhThucDay::TrucTiep->value, HinhThucDay::TrucTuyen->value])],
             'quan_huyen' => ['required_if:hinh_thuc_day,truc_tiep', 'nullable', 'string', 'max:100'],

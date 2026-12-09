@@ -11,6 +11,27 @@
         <div>
             <h4>Quản lý Thanh toán và Hoàn phí</h4>
         </div>
+        @if (auth()->user()->hasPermission('thanh_toan.xac_nhan') || auth()->user()->hasPermission('hoan_phi.xu_ly'))
+            <form action="{{ route('admin.payments.export') }}" method="GET" class="d-flex flex-wrap align-items-end gap-2">
+                <div>
+                    <label for="report-month" class="form-label mb-1">Tháng</label>
+                    <input type="month" id="report-month" name="month" class="form-control"
+                           value="{{ now()->format('Y-m') }}">
+                </div>
+                <div>
+                    <label for="report-from" class="form-label mb-1">Từ ngày</label>
+                    <input type="date" id="report-from" name="from" class="form-control">
+                </div>
+                <div>
+                    <label for="report-to" class="form-label mb-1">Đến ngày</label>
+                    <input type="date" id="report-to" name="to" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i> Xuất CSV
+                </button>
+                <small class="w-100 text-muted">Nhập đủ khoảng ngày để lọc theo ngày; nếu để trống, báo cáo theo tháng.</small>
+            </form>
+        @endif
     </div>
 
     {{-- TABS --}}
@@ -148,9 +169,12 @@
                                                 </form>
                                             </div>
                                         @elseif ($thanhToan->trang_thai === 'da_xac_nhan')
-                                            <span class="text-success">
-                                                Đã xử lý
-                                            </span>
+                                            <div>
+                                                <span class="text-success">Đã xử lý</span>
+                                                <a class="d-block small" href="{{ route('admin.payments.print', $thanhToan->ma_thanh_toan) }}" target="_blank" rel="noopener">
+                                                    <i class="bi bi-printer"></i> In biên nhận
+                                                </a>
+                                            </div>
 
                                         @elseif ($thanhToan->trang_thai === 'that_bai')
                                         <span class="text-danger">Đã từ chối</span>
@@ -358,7 +382,14 @@
                                                     </form>
                                                 </div>
                                             @else
-                                                <span class="text-muted">Đã xử lý</span>
+                                                <div>
+                                                    <span class="text-muted">Đã xử lý</span>
+                                                    @if ($phieu->trang_thai === 'da_hoan_tien')
+                                                        <a class="d-block small" href="{{ route('admin.refunds.print', $phieu->ma_hoan_phi) }}" target="_blank" rel="noopener">
+                                                            <i class="bi bi-printer"></i> In biên nhận
+                                                        </a>
+                                                    @endif
+                                                </div>
                                             @endif
                                         </td>
                                     </tr>

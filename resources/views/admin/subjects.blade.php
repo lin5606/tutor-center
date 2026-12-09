@@ -20,8 +20,30 @@
             </button>
         </div>
 
-        {{-- BẢNG DANH SÁCH --}}
-        <div class="table-responsive">
+        @include('components.alert')
+
+        @php($showTrash = request('tab') === 'trash')
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {{ $showTrash ? '' : 'active' }}" id="subjects-active-tab"
+                        data-bs-toggle="tab" data-bs-target="#subjects-active" type="button" role="tab"
+                        aria-selected="{{ $showTrash ? 'false' : 'true' }}">
+                    Môn học
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {{ $showTrash ? 'active' : '' }}" id="subjects-trash-tab"
+                        data-bs-toggle="tab" data-bs-target="#subjects-trash" type="button" role="tab"
+                        aria-selected="{{ $showTrash ? 'true' : 'false' }}">
+                    Thùng rác <span class="badge text-bg-secondary">{{ $danhSachMonHocDaXoa->total() }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade {{ $showTrash ? '' : 'show active' }}" id="subjects-active" role="tabpanel">
+                {{-- BẢNG DANH SÁCH --}}
+                <div class="table-responsive">
             <table class="table subject-table align-middle">
                 <thead>
                     <tr>
@@ -58,7 +80,7 @@
                                 <form action="{{ route('admin.subjects.destroy', $monHoc->ma_mon_hoc) }}"
                                       method="POST"
                                       class="d-inline"
-                                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa môn học này?')">
+                                      onsubmit="return confirm('Chuyển môn học này vào thùng rác?')">
                                     @csrf
                                     @method('DELETE')
 
@@ -133,8 +155,59 @@
                 </tbody>
             </table>
             {{ $danhSachMonHoc->links() }}
+            </div>
         </div>
 
+        <div class="tab-pane fade {{ $showTrash ? 'show active' : '' }}" id="subjects-trash" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table subject-table align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 8%">Mã môn học</th>
+                            <th style="width: 22%">Tên môn học</th>
+                            <th>Mô tả</th>
+                            <th>Ngày xóa</th>
+                            <th class="text-end" style="width: 210px">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($danhSachMonHocDaXoa as $monHoc)
+                            <tr>
+                                <td class="text-center subject-code-column">{{ $monHoc->ma_mon_hoc }}</td>
+                                <td><strong>{{ $monHoc->ten_mon_hoc }}</strong></td>
+                                <td class="subject-description">{{ $monHoc->mo_ta ?: 'Chưa có mô tả' }}</td>
+                                <td>{{ \Illuminate\Support\Carbon::parse($monHoc->deleted_at)->format('d/m/Y H:i') }}</td>
+                                <td class="text-end">
+                                    <form action="{{ route('admin.subjects.restore', $monHoc->ma_mon_hoc) }}"
+                                          method="POST" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-outline-success btn-sm">
+                                            Khôi phục
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.subjects.force-delete', $monHoc->ma_mon_hoc) }}"
+                                          method="POST" class="d-inline"
+                                          onsubmit="return confirm('Xóa vĩnh viễn môn học này? Thao tác này không thể hoàn tác.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            Xóa vĩnh viễn
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    Thùng rác đang trống.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                {{ $danhSachMonHocDaXoa->links() }}
+            </div>
+        </div>
     </div>
 </div>
 

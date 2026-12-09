@@ -1,7 +1,9 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\MonHoc;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -10,11 +12,16 @@ class SubjectController extends Controller
 {
     public function index()
     {
-        $danhSachMonHoc = DB::table('mon_hoc')
+        $danhSachMonHoc = MonHoc::query()
             ->orderBy('ma_mon_hoc')
             ->paginate(10);
 
-        return view('admin.subjects', compact('danhSachMonHoc'));
+        $danhSachMonHocDaXoa = MonHoc::onlyTrashed()
+            ->orderByDesc('deleted_at')
+            ->paginate(10, ['*'], 'trash_page')
+            ->appends(['tab' => 'trash']);
+
+        return view('admin.subjects', compact('danhSachMonHoc', 'danhSachMonHocDaXoa'));
     }
 
     public function store(Request $request)
@@ -34,7 +41,7 @@ class SubjectController extends Controller
             'mo_ta.max' => 'Mô tả môn học không được vượt quá 2.000 ký tự.',
         ]);
 
-        DB::table('mon_hoc')->insert([
+        MonHoc::create([
             'ten_mon_hoc' => trim($request->ten_mon_hoc),
             'mo_ta' => $request->mo_ta,
         ]);
@@ -45,11 +52,9 @@ class SubjectController extends Controller
 
     public function update(Request $request, $id)
     {
-        $monHoc = DB::table('mon_hoc')
-            ->where('ma_mon_hoc', $id)
-            ->first();
+        $monHoc = MonHoc::find($id);
 
-        if (!$monHoc) {
+        if (! $monHoc) {
             return redirect()->route('admin.subjects.index')
                 ->with('error', 'Không tìm thấy môn học.');
         }
@@ -70,12 +75,10 @@ class SubjectController extends Controller
             'mo_ta.max' => 'Mô tả môn học không được vượt quá 2.000 ký tự.',
         ]);
 
-        DB::table('mon_hoc')
-            ->where('ma_mon_hoc', $id)
-            ->update([
-                'ten_mon_hoc' => trim($request->ten_mon_hoc),
-                'mo_ta' => $request->mo_ta,
-            ]);
+        $monHoc->update([
+            'ten_mon_hoc' => trim($request->ten_mon_hoc),
+            'mo_ta' => $request->mo_ta,
+        ]);
 
         return redirect()->route('admin.subjects.index')
             ->with('success', 'Cập nhật môn học thành công!');
@@ -83,19 +86,46 @@ class SubjectController extends Controller
 
     public function destroy($id)
     {
-        $monHoc = DB::table('mon_hoc')
-            ->where('ma_mon_hoc', $id)
-            ->first();
+        $monHoc = MonHoc::find($id);
 
-        if (!$monHoc) {
+        if (! $monHoc) {
             return redirect()->route('admin.subjects.index')
                 ->with('error', 'Không tìm thấy môn học.');
+        }
+
+        $monHoc->delete();
+
+        return redirect()->route('admin.subjects.index', ['tab' => 'trash'])
+            ->with('success', 'Đã chuyển môn học vào thùng rác.');
+    }
+
+    public function restore($id)
+    {
+        $monHoc = MonHoc::onlyTrashed()->find($id);
+
+        if (! $monHoc) {
+            return redirect()->route('admin.subjects.index', ['tab' => 'trash'])
+                ->with('error', 'Không tìm thấy môn học trong thùng rác.');
+        }
+
+        $monHoc->restore();
+
+        return redirect()->route('admin.subjects.index', ['tab' => 'trash'])
+            ->with('success', 'Đã khôi phục môn học.');
+    }
+
+    public function forceDelete($id)
+    {
+        $monHoc = MonHoc::onlyTrashed()->find($id);
+
+        if (! $monHoc) {
+            return redirect()->route('admin.subjects.index', ['tab' => 'trash'])
+                ->with('error', 'Không tìm thấy môn học trong thùng rác.');
         }
 
         $soLopHoc = DB::table('lop_hoc')
             ->where('ma_mon_hoc', $id)
             ->count();
-
         $soGiaSu = DB::table('gia_su_mon_hoc')
             ->where('ma_mon_hoc', $id)
             ->count();
@@ -111,19 +141,17 @@ class SubjectController extends Controller
                 $lyDo[] = "{$soGiaSu} gia sư";
             }
 
-            return redirect()->route('admin.subjects.index')
+            return redirect()->route('admin.subjects.index', ['tab' => 'trash'])
                 ->with(
                     'error',
-                    'Không thể xóa môn học "' . $monHoc->ten_mon_hoc .
-                    '" vì đang được sử dụng bởi ' . implode(' và ', $lyDo) . '.'
+                    'Không thể xóa vĩnh viễn môn học "'.$monHoc->ten_mon_hoc.
+                    '" vì đang được sử dụng bởi '.implode(' và ', $lyDo).'.'
                 );
         }
 
-        DB::table('mon_hoc')
-            ->where('ma_mon_hoc', $id)
-            ->delete();
+        $monHoc->forceDelete();
 
-        return redirect()->route('admin.subjects.index')
-            ->with('success', 'Xóa môn học thành công!');
+        return redirect()->route('admin.subjects.index', ['tab' => 'trash'])
+            ->with('success', 'Đã xóa vĩnh viễn môn học.');
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class PaymentRefundController extends Controller
 {
@@ -80,6 +81,179 @@ class PaymentRefundController extends Controller
     }
 
     /**
+     * Xuất báo cáo thu phí và hoàn phí theo tháng hoặc khoảng ngày.
+     */
+    public function exportReport(Request $request)
+    {
+        $user = $request->user();
+        abort_unless(
+            $user && (
+                $user->hasPermission('thanh_toan.xac_nhan')
+                || $user->hasPermission('hoan_phi.xu_ly')
+            ),
+            403
+        );
+
+        $validator = Validator::make($request->all(), [
+            'month' => ['nullable', 'date_format:Y-m'],
+            'from' => ['nullable', 'required_with:to', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'required_with:from', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ], [
+            'month.date_format' => 'Tháng không đúng định dạng.',
+            'from.required_with' => 'Vui lòng nhập đầy đủ khoảng ngày.',
+            'from.date_format' => 'Ngày bắt đầu không hợp lệ.',
+            'to.required_with' => 'Vui lòng nhập đầy đủ khoảng ngày.',
+            'to.date_format' => 'Ngày kết thúc không hợp lệ.',
+            'to.after_or_equal' => 'Ngày kết thúc phải từ ngày bắt đầu trở đi.',
+        ]);
+        $validator->after(function ($validator) use ($request) {
+            if (! $request->filled('month') && (! $request->filled('from') || ! $request->filled('to'))) {
+                $validator->errors()->add('month', 'Vui lòng chọn tháng hoặc nhập đầy đủ khoảng ngày.');
+            }
+        });
+        $filters = $validator->validate();
+
+        $applyDateFilter = function ($query, string $column) use ($filters) {
+            if (! empty($filters['from']) && ! empty($filters['to'])) {
+                $query->whereDate($column, '>=', $filters['from'])
+                    ->whereDate($column, '<=', $filters['to']);
+            } elseif (! empty($filters['month'])) {
+                [$year, $month] = explode('-', $filters['month']);
+                $query->whereYear($column, $year)->whereMonth($column, $month);
+            }
+
+            return $query;
+        };
+
+        $period = ! empty($filters['from']) && ! empty($filters['to'])
+            ? $filters['from'].'_den_'.$filters['to']
+            : $filters['month'];
+
+        return response()->streamDownload(function () use ($applyDateFilter) {
+            $output = fopen('php://output', 'w');
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, ['Loại giao dịch', 'Mã phiếu', 'Mã giao dịch', 'Lớp học', 'Gia sư', 'Ngày', 'Số tiền (VND)', 'Trạng thái']);
+
+            $thanhToans = $applyDateFilter(
+                DB::table('thanh_toan as tt')
+                    ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
+                    ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
+                    ->where('tt.trang_thai', 'da_xac_nhan')
+                    ->select('tt.ma_thanh_toan', 'tt.ma_giao_dich', 'tt.so_tien', 'tt.ngay_tao', 'lh.tieu_de', 'gs.ho_ten as ten_gia_su'),
+                'tt.ngay_tao'
+            )->orderBy('tt.ngay_tao')->cursor();
+
+            foreach ($thanhToans as $thanhToan) {
+                fputcsv($output, [
+                    'Thu phí',
+                    '#PAY-'.$thanhToan->ma_thanh_toan,
+                    $this->safeCsvValue($thanhToan->ma_giao_dich),
+                    $this->safeCsvValue($thanhToan->tieu_de),
+                    $this->safeCsvValue($thanhToan->ten_gia_su),
+                    $thanhToan->ngay_tao,
+                    $thanhToan->so_tien,
+                    'Đã xác nhận',
+                ]);
+            }
+
+            $hoanPhis = $applyDateFilter(
+                DB::table('hoan_phi as hp')
+                    ->join('thanh_toan as tt', 'hp.ma_thanh_toan', '=', 'tt.ma_thanh_toan')
+                    ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
+                    ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
+                    ->where('hp.trang_thai', 'da_hoan_tien')
+                    ->select('hp.ma_hoan_phi', 'hp.so_tien_hoan', 'hp.ngay_tao', 'tt.ma_giao_dich', 'tt.ma_thanh_toan', 'lh.tieu_de', 'gs.ho_ten as ten_gia_su'),
+                'hp.ngay_tao'
+            )->orderBy('hp.ngay_tao')->cursor();
+
+            foreach ($hoanPhis as $hoanPhi) {
+                fputcsv($output, [
+                    'Hoàn phí',
+                    '#RF-'.$hoanPhi->ma_hoan_phi,
+                    $this->safeCsvValue($hoanPhi->ma_giao_dich ?: '#PAY-'.$hoanPhi->ma_thanh_toan),
+                    $this->safeCsvValue($hoanPhi->tieu_de),
+                    $this->safeCsvValue($hoanPhi->ten_gia_su),
+                    $hoanPhi->ngay_tao,
+                    $hoanPhi->so_tien_hoan,
+                    'Đã hoàn tiền',
+                ]);
+            }
+
+            fclose($output);
+        }, 'bao-cao-thu-hoan-phi-'.$period.'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * In biên nhận thanh toán đã xác nhận.
+     */
+    public function printPaymentReceipt($id)
+    {
+        $payment = DB::table('thanh_toan as tt')
+            ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
+            ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
+            ->join('tai_khoan as ph', 'lh.ma_phu_huynh', '=', 'ph.mataikhoan')
+            ->where('tt.ma_thanh_toan', $id)
+            ->where('tt.trang_thai', 'da_xac_nhan')
+            ->select('tt.*', 'lh.tieu_de', 'gs.ho_ten as ten_gia_su', 'ph.ho_ten as ten_phu_huynh')
+            ->first();
+
+        abort_if(! $payment, 404, 'Không tìm thấy biên nhận thanh toán đã xác nhận.');
+
+        return view('admin.print_receipt', [
+            'loai' => 'Biên nhận thu phí',
+            'maPhieu' => '#PAY-'.$payment->ma_thanh_toan,
+            'maGiaoDich' => $payment->ma_giao_dich,
+            'lopHoc' => $payment->tieu_de,
+            'phuHuynh' => $payment->ten_phu_huynh,
+            'giaSu' => $payment->ten_gia_su,
+            'soTien' => $payment->so_tien,
+            'ngay' => $payment->ngay_tao,
+            'trangThai' => 'Đã xác nhận',
+            'lyDo' => null,
+        ]);
+    }
+
+    /**
+     * In biên nhận hoàn phí đã thực hiện.
+     */
+    public function printRefundReceipt($id)
+    {
+        $refund = DB::table('hoan_phi as hp')
+            ->join('thanh_toan as tt', 'hp.ma_thanh_toan', '=', 'tt.ma_thanh_toan')
+            ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
+            ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
+            ->join('tai_khoan as ph', 'lh.ma_phu_huynh', '=', 'ph.mataikhoan')
+            ->where('hp.ma_hoan_phi', $id)
+            ->where('hp.trang_thai', 'da_hoan_tien')
+            ->select('hp.*', 'tt.ma_giao_dich', 'tt.ma_thanh_toan', 'lh.tieu_de', 'gs.ho_ten as ten_gia_su', 'ph.ho_ten as ten_phu_huynh')
+            ->first();
+
+        abort_if(! $refund, 404, 'Không tìm thấy biên nhận hoàn phí đã thực hiện.');
+
+        return view('admin.print_receipt', [
+            'loai' => 'Biên nhận hoàn phí',
+            'maPhieu' => '#RF-'.$refund->ma_hoan_phi,
+            'maGiaoDich' => $refund->ma_giao_dich ?: '#PAY-'.$refund->ma_thanh_toan,
+            'lopHoc' => $refund->tieu_de,
+            'phuHuynh' => $refund->ten_phu_huynh,
+            'giaSu' => $refund->ten_gia_su,
+            'soTien' => $refund->so_tien_hoan,
+            'ngay' => $refund->ngay_tao,
+            'trangThai' => 'Đã hoàn tiền',
+            'lyDo' => $refund->ly_do_hoan,
+        ]);
+    }
+
+    private function safeCsvValue(?string $value): string
+    {
+        $value = (string) $value;
+
+        return preg_match('/^[\s]*[=+\-@]/u', $value) ? "'".$value : $value;
+    }
+
+    /**
      * Xác nhận thanh toán và mở trạng thái lớp học.
      */
     public function confirmPayment($id)
@@ -90,7 +264,7 @@ class PaymentRefundController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            abort_if(!$thanhToan, 404, 'Không tìm thấy giao dịch thanh toán.');
+            abort_if(! $thanhToan, 404, 'Không tìm thấy giao dịch thanh toán.');
 
             if ($thanhToan->trang_thai !== 'cho_xac_nhan') {
                 abort(422, 'Giao dịch này không ở trạng thái chờ xác nhận.');
@@ -134,7 +308,7 @@ class PaymentRefundController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            abort_if(!$thanhToan, 404, 'Không tìm thấy giao dịch thanh toán.');
+            abort_if(! $thanhToan, 404, 'Không tìm thấy giao dịch thanh toán.');
 
             if ($thanhToan->trang_thai !== 'cho_xac_nhan') {
                 abort(422, 'Giao dịch này không ở trạng thái chờ xác nhận.');
@@ -181,7 +355,7 @@ class PaymentRefundController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            abort_if(!$thanhToan, 404, 'Không tìm thấy giao dịch thanh toán.');
+            abort_if(! $thanhToan, 404, 'Không tìm thấy giao dịch thanh toán.');
 
             if ($thanhToan->trang_thai !== 'da_xac_nhan') {
                 abort(422, 'Chỉ được tạo phiếu hoàn phí từ giao dịch đã xác nhận.');
@@ -221,7 +395,7 @@ class PaymentRefundController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            abort_if(!$phieu, 404, 'Không tìm thấy phiếu hoàn phí.');
+            abort_if(! $phieu, 404, 'Không tìm thấy phiếu hoàn phí.');
 
             if ($phieu->trang_thai !== 'cho_duyet') {
                 abort(422, 'Phiếu hoàn phí này đã được xử lý.');
@@ -246,7 +420,7 @@ class PaymentRefundController extends Controller
             ->where('ma_hoan_phi', $id)
             ->first();
 
-        abort_if(!$phieu, 404, 'Không tìm thấy phiếu hoàn phí.');
+        abort_if(! $phieu, 404, 'Không tìm thấy phiếu hoàn phí.');
 
         if ($phieu->trang_thai !== 'cho_duyet') {
             return back()->with('error', 'Phiếu hoàn phí này đã được xử lý.');

@@ -98,7 +98,8 @@ CREATE TABLE ho_so_gia_su (
 CREATE TABLE mon_hoc (
     ma_mon_hoc BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     ten_mon_hoc VARCHAR(100) NOT NULL UNIQUE,
-    mo_ta TEXT NULL
+    mo_ta TEXT NULL,
+    deleted_at TIMESTAMP NULL
 ) ENGINE=InnoDB;
 
 -- 8. Bảng gia_su_mon_hoc (N-N)

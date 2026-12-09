@@ -201,6 +201,12 @@ Route::prefix('admin')
             Route::delete('/mon-hoc/{id}', [SubjectController::class, 'destroy'])
                 ->whereNumber('id')
                 ->name('subjects.destroy');
+            Route::post('/mon-hoc/{id}/restore', [SubjectController::class, 'restore'])
+                ->whereNumber('id')
+                ->name('subjects.restore');
+            Route::delete('/mon-hoc/{id}/force', [SubjectController::class, 'forceDelete'])
+                ->whereNumber('id')
+                ->name('subjects.force-delete');
         });
 
         // Duyệt tin & Ghép lớp
@@ -222,8 +228,13 @@ Route::prefix('admin')
         });
 
         // Thanh toán & Hoàn phí
+        Route::get('/thanh-toan/xuat-csv', [PaymentRefundController::class, 'exportReport'])
+            ->name('payments.export');
         Route::middleware('permission:thanh_toan.xac_nhan')->group(function () {
             Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
+            Route::get('/thanh-toan/{id}/in', [PaymentRefundController::class, 'printPaymentReceipt'])
+                ->whereNumber('id')
+                ->name('payments.print');
             Route::match(['post', 'patch'], '/thanh-toan/{id}/xac-nhan', [PaymentRefundController::class, 'confirmPayment'])
                 ->whereNumber('id')
                 ->name('payments.confirm');
@@ -233,6 +244,9 @@ Route::prefix('admin')
         });
         Route::middleware('permission:hoan_phi.xu_ly')->group(function () {
             Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
+            Route::get('/hoan-phi/{id}/in', [PaymentRefundController::class, 'printRefundReceipt'])
+                ->whereNumber('id')
+                ->name('refunds.print');
             Route::post('/hoan-phi', [PaymentRefundController::class, 'storeRefund'])->name('refunds.store');
             Route::match(['post', 'patch'], '/hoan-phi/{id}/duyet', [PaymentRefundController::class, 'approveRefund'])
                 ->whereNumber('id')

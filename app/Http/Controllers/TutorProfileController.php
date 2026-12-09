@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Enums\TrangThaiDuyetHoSo;
 use App\Models\HoSoGiaSu;
 use App\Models\MonHoc;
+use Illuminate\Validation\Rule;
 
 class TutorProfileController extends Controller
 {
@@ -41,7 +42,7 @@ class TutorProfileController extends Controller
             'hinh_thuc_day'   => 'required|in:truc_tiep,truc_tuyen,ca_hai',
             'anh_minh_chung'  => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'mon_hocs'        => 'nullable|array',
-            'mon_hocs.*'      => 'exists:mon_hoc,ma_mon_hoc',
+            'mon_hocs.*'      => Rule::exists('mon_hoc', 'ma_mon_hoc')->whereNull('deleted_at'),
         ]);
 
         $data = $request->only([
