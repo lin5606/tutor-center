@@ -39,11 +39,19 @@
 
     <x-alert />
 
-    {{-- 2 Tab quản trị --}}
+    @php($showTrash = request('tab') === 'trash')
+
+    {{-- 3 Tab quản trị --}}
     <ul class="nav nav-tabs mb-4" role="tablist">
         <li class="nav-item">
-            <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tabAdminUsers" type="button">
+            <button class="nav-link {{ $showTrash ? '' : 'active' }} fw-semibold" data-bs-toggle="tab" data-bs-target="#tabAdminUsers" type="button">
                 <i class="bi bi-people-fill me-1 text-primary"></i>Danh sách tài khoản
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link {{ $showTrash ? 'active' : '' }} fw-semibold" data-bs-toggle="tab" data-bs-target="#tabAdminTrash" type="button">
+                <i class="bi bi-trash me-1 text-primary"></i>Thùng rác
+                <span class="badge text-bg-secondary">{{ $taiKhoanTrongThungRac->total() }}</span>
             </button>
         </li>
         <li class="nav-item">
@@ -55,7 +63,7 @@
 
     <div class="tab-content">
         {{-- TAB 1: DANH SÁCH TÀI KHOẢN --}}
-        <div class="tab-pane fade show active" id="tabAdminUsers">
+        <div class="tab-pane fade {{ $showTrash ? '' : 'show active' }}" id="tabAdminUsers">
             <div class="brand-card shadow-sm p-4">
                 <form method="GET" action="{{ route('admin.users.index') }}"
                       class="row g-2 align-items-center mb-4 pb-3" style="border-bottom: 1px solid var(--brand-border, #e2e8f0);">
@@ -153,6 +161,16 @@
                                                 </button>
                                             @endif
                                         </form>
+                                        @if ((int) $tk->mataikhoan !== (int) auth()->id())
+                                            <form method="POST" action="{{ route('admin.users.destroy', $tk->mataikhoan) }}" class="d-inline"
+                                                  onsubmit="return confirm('Chuyển tài khoản này vào thùng rác?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-trash me-1"></i>Xóa
+                                                </button>
+                                            </form>
+                                        @endif
                                     </td>
                                 </tr>
                             @empty
@@ -172,7 +190,66 @@
             </div>
         </div>
 
-        {{-- TAB 2: VAI TRÒ & QUYỀN HẠN THEO NHÓM CHỨC NĂNG --}}
+        <div class="tab-pane fade {{ $showTrash ? 'show active' : '' }}" id="tabAdminTrash">
+            <div class="brand-card shadow-sm p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Họ tên &amp; Liên hệ</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày xóa</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($taiKhoanTrongThungRac as $tk)
+                                <tr>
+                                    <td class="text-muted fw-semibold">#{{ $tk->mataikhoan }}</td>
+                                    <td>
+                                        <div class="fw-semibold">{{ $tk->ho_ten }}</div>
+                                        <div class="small text-muted">
+                                            <i class="bi bi-envelope me-1"></i>{{ $tk->email }}
+                                            &nbsp;|&nbsp;
+                                            <i class="bi bi-telephone me-1"></i>{{ $tk->so_dien_thoai }}
+                                        </div>
+                                    </td>
+                                    <td><x-status-badge :status="$tk->trang_thai" /></td>
+                                    <td>{{ $tk->deleted_at?->format('d/m/Y H:i') }}</td>
+                                    <td class="text-end">
+                                        <form method="POST" action="{{ route('admin.users.restore', $tk->mataikhoan) }}" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                                <i class="bi bi-arrow-counterclockwise me-1"></i>Khôi phục
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.users.force-delete', $tk->mataikhoan) }}" class="d-inline"
+                                              onsubmit="return confirm('Xóa vĩnh viễn tài khoản này? Thao tác không thể hoàn tác.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash3 me-1"></i>Xóa vĩnh viễn
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">Thùng rác đang trống.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                @if ($taiKhoanTrongThungRac->hasPages())
+                    <div class="mt-3">{{ $taiKhoanTrongThungRac->links() }}</div>
+                @endif
+            </div>
+        </div>
+
+        {{-- TAB 3: VAI TRÒ & QUYỀN HẠN THEO NHÓM CHỨC NĂNG --}}
         <div class="tab-pane fade" id="tabAdminRbac">
             <div class="brand-card shadow-sm p-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-3"

@@ -10,8 +10,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -77,6 +79,90 @@ class AuthController extends Controller
     public function showLoginForm()
     {
         return view('auth.login');
+    }
+
+    public function showForgotPasswordForm()
+    {
+        return view('auth.forgot_password');
+    }
+
+    public function sendPasswordResetLink(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+        ], [
+            'email.required' => 'Vui lòng nhập email.',
+            'email.email' => 'Email không đúng định dạng.',
+        ]);
+
+        $status = Password::sendResetLink(['email' => $validated['email']]);
+
+        if ($status === Password::RESET_LINK_SENT || $status === Password::INVALID_USER) {
+            return back()->with(
+                'success',
+                'Nếu email đã đăng ký, hướng dẫn đặt lại mật khẩu sẽ được gửi đến hộp thư của bạn.',
+            );
+        }
+
+        if ($status === Password::RESET_THROTTLED) {
+            return back()->with('error', 'Bạn vừa yêu cầu đặt lại mật khẩu. Vui lòng chờ một phút rồi thử lại.');
+        }
+
+        return back()->withErrors([
+            'email' => 'Không thể gửi hướng dẫn đặt lại mật khẩu. Vui lòng thử lại sau.',
+        ]);
+    }
+
+    public function showResetPasswordForm(Request $request, string $token)
+    {
+        return view('auth.reset_password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'mat_khau' => ['required', 'string', 'min:6', 'confirmed'],
+            'mat_khau_confirmation' => ['required', 'string'],
+        ], [
+            'token.required' => 'Liên kết đặt lại mật khẩu không hợp lệ.',
+            'email.required' => 'Vui lòng nhập email.',
+            'email.email' => 'Email không đúng định dạng.',
+            'mat_khau.required' => 'Vui lòng nhập mật khẩu mới.',
+            'mat_khau.min' => 'Mật khẩu mới phải có ít nhất 6 ký tự.',
+            'mat_khau.confirmed' => 'Mật khẩu xác nhận không khớp.',
+            'mat_khau_confirmation.required' => 'Vui lòng xác nhận mật khẩu mới.',
+        ]);
+
+        $status = Password::reset([
+            'email' => $validated['email'],
+            'token' => $validated['token'],
+            'password' => $validated['mat_khau'],
+            'password_confirmation' => $validated['mat_khau_confirmation'],
+        ], function (TaiKhoan $taiKhoan, string $password) {
+            $taiKhoan->forceFill([
+                'mat_khau' => Hash::make($password),
+                'remember_token' => Str::random(60),
+            ])->save();
+        });
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()->route('login')
+                ->with('success', 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.');
+        }
+
+        $message = match ($status) {
+            Password::INVALID_USER => 'Không tìm thấy tài khoản với email này.',
+            Password::INVALID_TOKEN => 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.',
+            Password::RESET_THROTTLED => 'Bạn vừa yêu cầu đặt lại mật khẩu. Vui lòng chờ một phút rồi thử lại.',
+            default => 'Không thể đặt lại mật khẩu. Vui lòng yêu cầu liên kết mới.',
+        };
+
+        return back()->withErrors(['email' => $message]);
     }
 
     public function showSwitchAccountForm()

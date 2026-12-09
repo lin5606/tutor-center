@@ -62,10 +62,21 @@ Route::get('/gia-su/{id}', [HomeController::class, 'tutorDetail'])
 */
 Route::middleware('guest')->group(function () {
     Route::get('/dang-nhap', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/dang-nhap', [AuthController::class, 'login'])->name('login.post');
+    Route::post('/dang-nhap', [AuthController::class, 'login'])
+        ->middleware('throttle:5,1')
+        ->name('login.post');
 
     Route::get('/dang-ky', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('/dang-ky', [AuthController::class, 'register'])->name('register.post');
+
+    Route::get('/quen-mat-khau', [AuthController::class, 'showForgotPasswordForm'])
+        ->name('password.request');
+    Route::post('/quen-mat-khau', [AuthController::class, 'sendPasswordResetLink'])
+        ->name('password.email');
+    Route::get('/dat-lai-mat-khau/{token}', [AuthController::class, 'showResetPasswordForm'])
+        ->name('password.reset');
+    Route::post('/dat-lai-mat-khau', [AuthController::class, 'resetPassword'])
+        ->name('password.update');
 });
 
 Route::get('/doi-tai-khoan', [AuthController::class, 'showSwitchAccountForm'])
@@ -181,6 +192,15 @@ Route::prefix('admin')
         // Người dùng & Phân quyền RBAC
         Route::middleware('permission:nguoi_dung.quan_ly')->group(function () {
             Route::get('/nguoi-dung', [UserRoleController::class, 'index'])->name('users.index');
+            Route::delete('/nguoi-dung/{taiKhoan}', [UserRoleController::class, 'destroy'])
+                ->whereNumber('taiKhoan')
+                ->name('users.destroy');
+            Route::post('/nguoi-dung/{id}/restore', [UserRoleController::class, 'restore'])
+                ->whereNumber('id')
+                ->name('users.restore');
+            Route::delete('/nguoi-dung/{id}/force-delete', [UserRoleController::class, 'forceDelete'])
+                ->whereNumber('id')
+                ->name('users.force-delete');
             Route::match(['post', 'patch'], '/nguoi-dung/{taiKhoan}/trang-thai', [UserRoleController::class, 'toggleStatus'])
                 ->whereNumber('taiKhoan')
                 ->name('users.toggle_status');

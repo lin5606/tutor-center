@@ -18,6 +18,10 @@ class UserRoleController extends Controller
     public function index(Request $request)
     {
         $query = TaiKhoan::with('vaiTros')->orderByDesc('mataikhoan');
+        $taiKhoanTrongThungRac = TaiKhoan::onlyTrashed()
+            ->orderByDesc('deleted_at')
+            ->paginate(10, ['*'], 'trash_page')
+            ->appends(['tab' => 'trash']);
 
         if ($request->filled('keyword')) {
             $kw = trim($request->keyword);
@@ -51,7 +55,80 @@ class UserRoleController extends Controller
                     : (string) $item->nhom_chuc_nang;
             });
 
-        return view('admin.users_roles', compact('taiKhoans', 'vaiTros', 'quyenTheoNhom'));
+        return view('admin.users_roles', compact(
+            'taiKhoans',
+            'taiKhoanTrongThungRac',
+            'vaiTros',
+            'quyenTheoNhom',
+        ));
+    }
+
+    public function destroy(TaiKhoan $taiKhoan)
+    {
+        if ($taiKhoan->mataikhoan === Auth::id()) {
+            return back()->with('error', 'Bạn không thể xóa tài khoản đang đăng nhập.');
+        }
+
+        $taiKhoan->delete();
+
+        return redirect()->route('admin.users.index', ['tab' => 'trash'])
+            ->with('success', "Đã chuyển tài khoản {$taiKhoan->ho_ten} vào thùng rác.");
+    }
+
+    public function restore($id)
+    {
+        $taiKhoan = TaiKhoan::onlyTrashed()->find($id);
+        if (! $taiKhoan) {
+            return redirect()->route('admin.users.index', ['tab' => 'trash'])
+                ->with('error', 'Không tìm thấy tài khoản trong thùng rác.');
+        }
+
+        $taiKhoan->restore();
+
+        return redirect()->route('admin.users.index', ['tab' => 'trash'])
+            ->with('success', "Đã khôi phục tài khoản {$taiKhoan->ho_ten}.");
+    }
+
+    public function forceDelete($id)
+    {
+        $taiKhoan = TaiKhoan::onlyTrashed()->find($id);
+        if (! $taiKhoan) {
+            return redirect()->route('admin.users.index', ['tab' => 'trash'])
+                ->with('error', 'Không tìm thấy tài khoản trong thùng rác.');
+        }
+
+        if ($taiKhoan->mataikhoan === Auth::id()) {
+            return redirect()->route('admin.users.index', ['tab' => 'trash'])
+                ->with('error', 'Bạn không thể xóa vĩnh viễn tài khoản đang đăng nhập.');
+        }
+
+        $hasClasses = DB::table('lop_hoc')
+            ->where('ma_phu_huynh', $id)
+            ->exists();
+        $hasPayments = DB::table('thanh_toan')
+            ->where('ma_gia_su', $id)
+            ->exists();
+
+        if ($hasClasses || $hasPayments) {
+            $lyDo = [];
+            if ($hasClasses) {
+                $lyDo[] = 'đang được tham chiếu bởi lớp học';
+            }
+            if ($hasPayments) {
+                $lyDo[] = 'đang có lịch sử thanh toán';
+            }
+
+            return redirect()->route('admin.users.index', ['tab' => 'trash'])
+                ->with(
+                    'error',
+                    "Không thể xóa vĩnh viễn tài khoản {$taiKhoan->ho_ten} vì ".implode(' và ', $lyDo).'.',
+                );
+        }
+
+        $taiKhoan->forceDelete();
+
+        return redirect()->route('admin.users.index', ['tab' => 'trash'])
+            ->with('success', 'Đã xóa vĩnh viễn tài khoản.');
     }
 
     // Khóa / mở khóa tài khoản
@@ -98,6 +175,18 @@ class UserRoleController extends Controller
 
         if ($taiKhoan->trang_thai === TrangThaiTaiKhoan::BiKhoa) {
             return back()->with('error', 'Không thể cập nhật vai trò cho tài khoản đang bị khóa.');
+        }
+
+        if (
+            (int) $taiKhoan->getKey() === (int) Auth::id()
+            && $taiKhoan->hasRole('Quản trị viên')
+        ) {
+            $adminRoleId = VaiTro::where('ten_vai_tro', 'Quản trị viên')->value('ma_vai_tro');
+            $submittedRoleIds = array_map('intval', $validated['vai_tros']);
+
+            if (! in_array((int) $adminRoleId, $submittedRoleIds, true)) {
+                return back()->with('error', 'Bạn không thể tự gỡ vai trò Quản trị viên của tài khoản đang đăng nhập.');
+            }
         }
 
         DB::transaction(function () use ($taiKhoan, $validated) {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TrangThaiTaiKhoan;
 use App\Models\TaiKhoan;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,10 +23,12 @@ class AccountManagementTest extends TestCase
             $table->string('ho_ten');
             $table->string('email')->unique();
             $table->string('mat_khau');
+            $table->rememberToken();
             $table->string('so_dien_thoai')->unique();
             $table->string('anh_dai_dien')->nullable();
             $table->string('trang_thai')->nullable();
             $table->timestamp('ngay_tao')->nullable();
+            $table->softDeletes();
         });
 
         Schema::create('vai_tro', function (Blueprint $table) {
@@ -60,6 +63,26 @@ class AccountManagementTest extends TestCase
             'ho_ten' => 'Nguyen Van B',
             'email' => 'b@example.test',
         ]);
+    }
+
+    public function test_login_with_remember_me_stores_a_remember_token(): void
+    {
+        $taiKhoan = TaiKhoan::create([
+            'ho_ten' => 'Nguyen Van A',
+            'email' => 'a@example.test',
+            'mat_khau' => Hash::make('Password123'),
+            'so_dien_thoai' => '0901234567',
+            'trang_thai' => TrangThaiTaiKhoan::HoatDong,
+        ]);
+
+        $response = $this->post(route('login.post'), [
+            'email' => 'a@example.test',
+            'mat_khau' => 'Password123',
+            'remember' => 'on',
+        ]);
+
+        $response->assertRedirect('/');
+        $this->assertNotEmpty($taiKhoan->fresh()->getRememberToken());
     }
 
     public function test_user_can_change_password(): void

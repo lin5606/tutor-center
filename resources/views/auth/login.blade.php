@@ -72,12 +72,18 @@
                     @enderror
                 </div>
 
-                <div class="form-check mb-4">
-                    <input class="form-check-input" type="checkbox" name="remember" id="remember"
-                           {{ old('remember') ? 'checked' : '' }}>
-                    <label class="form-check-label small text-muted" for="remember">
-                        Ghi nhớ đăng nhập
-                    </label>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="remember" id="remember"
+                               {{ old('remember') ? 'checked' : '' }}>
+                        <label class="form-check-label small text-muted" for="remember">
+                            Ghi nhớ đăng nhập
+                        </label>
+                    </div>
+                    <a href="{{ route('password.request') }}" class="small text-decoration-none"
+                       style="color: var(--brand-primary, #1d4ed8);">
+                        Quên mật khẩu?
+                    </a>
                 </div>
 
                 <button type="submit" class="btn btn-brand w-100 py-2">
