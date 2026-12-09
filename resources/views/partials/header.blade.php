@@ -74,13 +74,19 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{{ Route::has('parent.classes.index') ? route('parent.classes.index') : '#' }}">
                                 <i class="bi bi-book"></i>
-                                Lớp học của tôi
+                                <span class="application-label">
+                                    <span>Lớp học</span> 
+                                    <span>của tôi</span>
+                                </span>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{{ Route::has('parent.classes.create') ? route('parent.classes.create') : '#' }}">
                                 <i class="bi bi-person-plus"></i>
-                                Đăng tìm gia sư
+                                <span class="application-label">
+                                    <span>Đăng tìm</span> 
+                                    <span>gia sư</span>
+                                </span>
                             </a>
                         </li>
                     @endif
@@ -90,19 +96,28 @@
                         <li class="nav-item">
                             <a class="nav-link tutor-link" href="{{ Route::has('tutor.profile.edit') ? route('tutor.profile.edit') : '#' }}">
                                 <i class="bi bi-person-vcard"></i>
-                                Hồ sơ năng lực
+                                <span class="application-label">
+                                    <span>Hồ sơ</span> 
+                                    <span>năng lực</span>
+                                </span>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link tutor-link" href="{{ Route::has('tutor.applications.index') ? route('tutor.applications.index') : '#' }}">
                                 <i class="bi bi-briefcase"></i>
-                                Ứng tuyển và Lớp dạy
+                                <span class="application-label">
+                                    <span>Ứng tuyển</span>
+                                    <span>và Lớp dạy</span>
+                                </span>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link tutor-link" href="{{ Route::has('tutor.payments.index') ? route('tutor.payments.index') : '#' }}">
                                 <i class="bi bi-wallet2"></i>
-                                Thanh toán và Hoàn phí
+                                <span class="application-label">
+                                    <span>Thanh toán</span> 
+                                    <span>và Hoàn phí</span>
+                                </span>
                             </a>
                         </li>
                     @endif
@@ -112,7 +127,10 @@
                         <li class="nav-item">
                             <a class="nav-link admin-link" href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : '#' }}">
                                 <i class="bi bi-shield-lock-fill"></i>
-                                Trang Quản trị (Admin Dashboard)
+                                <span class="application-label">
+                                    <span>Admin</span>
+                                    <span> Dashboard</span>
+                                </span>
                             </a>
                         </li>
                     @endif
