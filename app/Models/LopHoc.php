@@ -9,11 +9,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class LopHoc extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'lop_hoc';
+
     protected $primaryKey = 'ma_lop_hoc';
+
     public $timestamps = false;
 
     protected $fillable = [

@@ -6,8 +6,8 @@ use App\Enums\TrangThaiLopHoc;
 use App\Models\LopHoc;
 use App\Models\MonHoc;
 use App\Models\TaiKhoan;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -41,6 +41,7 @@ class ExampleTest extends TestCase
         Schema::create('mon_hoc', function (Blueprint $table) {
             $table->id('ma_mon_hoc');
             $table->string('ten_mon_hoc');
+            $table->softDeletes();
         });
         Schema::create('lop_hoc', function (Blueprint $table) {
             $table->id('ma_lop_hoc');
@@ -58,6 +59,7 @@ class ExampleTest extends TestCase
             $table->string('trang_thai');
             $table->text('ly_do_tu_choi')->nullable();
             $table->timestamp('ngay_tao')->nullable();
+            $table->softDeletes();
         });
         Schema::create('lich_hoc', function (Blueprint $table) {
             $table->id('ma_lich_hoc');

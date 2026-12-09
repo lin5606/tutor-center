@@ -214,6 +214,12 @@ Route::prefix('admin')
             Route::delete('/mon-hoc/{id}', [SubjectController::class, 'destroy'])
                 ->whereNumber('id')
                 ->name('subjects.destroy');
+            Route::post('/mon-hoc/{id}/restore', [SubjectController::class, 'restore'])
+                ->whereNumber('id')
+                ->name('subjects.restore');
+            Route::delete('/mon-hoc/{id}/force', [SubjectController::class, 'forceDelete'])
+                ->whereNumber('id')
+                ->name('subjects.force-delete');
         });
 
         // Duyệt tin & Ghép lớp

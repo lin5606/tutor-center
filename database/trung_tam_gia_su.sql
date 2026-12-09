@@ -98,7 +98,8 @@ CREATE TABLE ho_so_gia_su (
 CREATE TABLE mon_hoc (
     ma_mon_hoc BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     ten_mon_hoc VARCHAR(100) NOT NULL UNIQUE,
-    mo_ta TEXT NULL
+    mo_ta TEXT NULL,
+    deleted_at TIMESTAMP NULL
 ) ENGINE=InnoDB;
 
 -- 8. Bảng gia_su_mon_hoc (N-N)
@@ -134,6 +135,7 @@ CREATE TABLE lop_hoc (
     ) NOT NULL DEFAULT 'cho_duyet',
     ly_do_tu_choi TEXT NULL,
     ngay_tao TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL,
     CONSTRAINT fk_lh_ph FOREIGN KEY (ma_phu_huynh) REFERENCES tai_khoan(mataikhoan) ON DELETE RESTRICT,
     CONSTRAINT fk_lh_mh FOREIGN KEY (ma_mon_hoc) REFERENCES mon_hoc(ma_mon_hoc) ON DELETE RESTRICT,
     CONSTRAINT fk_lh_gs FOREIGN KEY (ma_gia_su_duoc_giao) REFERENCES tai_khoan(mataikhoan) ON DELETE SET NULL
