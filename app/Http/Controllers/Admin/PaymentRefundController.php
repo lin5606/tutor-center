@@ -31,14 +31,13 @@ class PaymentRefundController extends Controller
 
         // Chỉ giao dịch đã xác nhận mới được chọn để tạo phiếu hoàn phí
         $giaoDichCoTheHoan = DB::table('thanh_toan as tt')
-            ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
-            ->join('tai_khoan as ph', 'lh.ma_phu_huynh', '=', 'ph.mataikhoan')
+            ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
             ->where('tt.trang_thai', 'da_xac_nhan')
             ->select(
                 'tt.ma_thanh_toan',
                 'tt.so_tien',
                 'tt.ma_giao_dich',
-                'ph.ho_ten as ten_phu_huynh'
+                'gs.ho_ten as ten_gia_su',
             )
             ->orderByDesc('tt.ngay_tao')
             ->get()
@@ -62,12 +61,12 @@ class PaymentRefundController extends Controller
         $danhSachHoanPhi = DB::table('hoan_phi as hp')
             ->join('thanh_toan as tt', 'hp.ma_thanh_toan', '=', 'tt.ma_thanh_toan')
             ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
-            ->join('tai_khoan as ph', 'lh.ma_phu_huynh', '=', 'ph.mataikhoan')
+            ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
             ->select(
                 'hp.*',
                 'tt.ma_giao_dich',
                 'tt.ma_thanh_toan',
-                'ph.ho_ten as ten_phu_huynh',
+                'gs.ho_ten as ten_gia_su',
                 'lh.tieu_de'
             )
             ->orderByDesc('hp.ngay_tao')

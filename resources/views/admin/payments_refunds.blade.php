@@ -16,7 +16,7 @@
     {{-- TABS --}}
     <ul class="nav nav-tabs payment-tabs" role="tablist">
         <li class="nav-item">
-            <button class="nav-link"
+            <button class="nav-link active"
                     data-bs-toggle="tab"
                     data-bs-target="#payment-tab"
                     type="button">
@@ -26,7 +26,7 @@
         </li>
 
         <li class="nav-item">
-            <button class="nav-link active"
+            <button class="nav-link"
                     data-bs-toggle="tab"
                     data-bs-target="#refund-tab"
                     type="button">
@@ -41,7 +41,7 @@
         {{-- ================================================= --}}
         {{-- TAB 1: THANH TOÁN --}}
         {{-- ================================================= --}}
-        <div class="tab-pane fade" id="payment-tab" role="tabpanel">
+        <div class="tab-pane fade show active" id="payment-tab" role="tabpanel">
 
             <div class="payment-panel">
                 <div class="panel-heading">
@@ -151,6 +151,9 @@
                                             <span class="text-success">
                                                 Đã xử lý
                                             </span>
+
+                                        @elseif ($thanhToan->trang_thai === 'that_bai')
+                                        <span class="text-danger">Đã từ chối</span>
                                         @else
                                             <span class="text-not-processed">Chưa xử lý</span>
                                         @endif
@@ -190,7 +193,7 @@
         {{-- ================================================= --}}
         {{-- TAB 2: HOÀN PHÍ --}}
         {{-- ================================================= --}}
-        <div class="tab-pane fade show active" id="refund-tab" role="tabpanel">
+        <div class="tab-pane fade" id="refund-tab" role="tabpanel">
 
             <div class="refund-layout">
 
@@ -222,7 +225,7 @@
                                             data-amount="{{ $giaoDich->so_tien_con_lai }}"
                                             {{ old('ma_thanh_toan') == $giaoDich->ma_thanh_toan ? 'selected' : '' }}>
                                         {{ $giaoDich->ma_giao_dich ?: '#PAY-' . $giaoDich->ma_thanh_toan }}
-                                        — {{ $giaoDich->ten_phu_huynh }}
+                                        — {{ $giaoDich->ten_gia_su }}
                                         (Còn {{ number_format($giaoDich->so_tien_con_lai, 0, ',', '.') }} đ)
                                     </option>
                                 @endforeach
@@ -293,7 +296,7 @@
                                 <tr>
                                     <th>Mã</th>
                                     <th>Giao dịch gốc</th>
-                                    <th>Số tiền</th>
+                                    <th>Số tiền đề xuất</th>
                                     <th>Trạng thái</th>
                                     <th>Cập nhật</th>
                                 </tr>
@@ -311,7 +314,7 @@
                                                 {{ $phieu->ma_giao_dich ?: '#PAY-' . $phieu->ma_thanh_toan }}
                                             </div>
                                             <small class="text-muted">
-                                                {{ $phieu->ten_phu_huynh }}
+                                                {{ $phieu->ten_gia_su }}
                                             </small>
                                         </td>
 

@@ -232,6 +232,7 @@ Route::prefix('admin')
                 ->name('payments.reject');
         });
         Route::middleware('permission:hoan_phi.xu_ly')->group(function () {
+            Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
             Route::post('/hoan-phi', [PaymentRefundController::class, 'storeRefund'])->name('refunds.store');
             Route::match(['post', 'patch'], '/hoan-phi/{id}/duyet', [PaymentRefundController::class, 'approveRefund'])
                 ->whereNumber('id')
