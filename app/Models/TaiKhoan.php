@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TaiKhoan extends Authenticatable
 {
-    use Notifiable;
+    use Notifiable, SoftDeletes;
 
     protected $table = 'tai_khoan';
     protected $primaryKey = 'mataikhoan';
@@ -29,6 +30,7 @@ class TaiKhoan extends Authenticatable
 
     protected $hidden = [
         'mat_khau',
+        'remember_token',
     ];
 
     protected function casts(): array

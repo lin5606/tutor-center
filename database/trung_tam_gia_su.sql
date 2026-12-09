@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS gia_su_mon_hoc;
 DROP TABLE IF EXISTS mon_hoc;
 DROP TABLE IF EXISTS ho_so_gia_su;
 DROP TABLE IF EXISTS tai_khoan_vai_tro;
+DROP TABLE IF EXISTS password_reset_tokens;
 DROP TABLE IF EXISTS nguoi_dung_vai_tro;
 DROP TABLE IF EXISTS tai_khoan;
 DROP TABLE IF EXISTS nguoi_dung;
@@ -60,10 +61,18 @@ CREATE TABLE tai_khoan (
     ho_ten VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     mat_khau VARCHAR(255) NOT NULL,
+    remember_token VARCHAR(100) NULL,
+    deleted_at TIMESTAMP NULL,
     so_dien_thoai VARCHAR(15) NOT NULL UNIQUE,
     anh_dai_dien VARCHAR(255) NULL,
     trang_thai ENUM('hoat_dong', 'bi_khoa') NOT NULL DEFAULT 'hoat_dong',
     ngay_tao TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE password_reset_tokens (
+    email VARCHAR(255) PRIMARY KEY,
+    token VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NULL
 ) ENGINE=InnoDB;
 
 -- 5. Bảng tai_khoan_vai_tro (N-N)

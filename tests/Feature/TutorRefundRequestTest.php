@@ -24,6 +24,7 @@ class TutorRefundRequestTest extends TestCase
         Schema::create('tai_khoan', function (Blueprint $table) {
             $table->unsignedBigInteger('mataikhoan')->primary();
             $table->string('ho_ten');
+            $table->softDeletes();
         });
 
         Schema::create('lop_hoc', function (Blueprint $table) {

@@ -97,6 +97,7 @@ class AuditLoggerTest extends TestCase
             $table->string('ho_ten');
             $table->string('email')->nullable();
             $table->string('mat_khau');
+            $table->softDeletes();
         });
     }
 
