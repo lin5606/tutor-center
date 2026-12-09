@@ -153,7 +153,7 @@
 
 .payment-refund-page .table {
     margin-bottom: 0;
-    font-size: 12px;
+    font-size: 14px;
     color: #334155;
     white-space: nowrap;
 }
@@ -252,7 +252,8 @@
 
 .btn-approve-refund,
 .btn-reject-refund,
-.btn-confirm-payment {
+.btn-confirm-payment,
+.btn-reject-payment {
     border: none;
     border-radius: 5px;
     padding: 6px 9px;
@@ -305,6 +306,7 @@
 
 .payment-class-name {
     display: inline-block;
+    min-width:120px;
     max-width: 170px;
     white-space: normal;
     font-weight: 700;
@@ -350,4 +352,11 @@
 }
 .text-not-processed {
     color: #dc2626 !important;
+}
+.payment-refund-page .payment-table tbody td:first-child > strong,
+.payment-refund-page .refund-table .refund-original {
+    display: block;
+    max-width: 160px;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }

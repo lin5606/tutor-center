@@ -68,10 +68,11 @@
                 <div class="panel-heading">
                     <div>
                         <h5>Danh sách giao dịch thanh toán</h5>
-                        <p>Kiểm tra biên lai và xác nhận thanh toán nhận lớp</p>
                     </div>
                 </div>
-
+                @php
+                    $phieuHoanTheoGiaoDich = $danhSachHoanPhi->groupBy('ma_thanh_toan');
+                @endphp
                 <div class="table-responsive">
                     <table class="table payment-table align-middle">
                         <thead>
@@ -84,6 +85,7 @@
                                 <th>Biên lai</th>
                                 <th>Trạng thái</th>
                                 <th>Cập nhật</th>
+                                <th>Hoàn phí</th>
                             </tr>
                         </thead>
 
@@ -109,7 +111,7 @@
                                     <td class="payment-amount">
                                         {{ number_format($thanhToan->so_tien, 0, ',', '.') }} đ
                                     </td>
-
+                                    
                                     <td>
                                     @if ($thanhToan->anh_bien_lai)
                                         @php
@@ -118,13 +120,13 @@
                                                 : asset('images/payment/' . basename($thanhToan->anh_bien_lai));
                                         @endphp
 
-                                        <button type="button"
-                                            class="receipt-link"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#receiptModal"
-                                            data-image="{{ $anhBienLai }}">
-                                        <i class="bi bi-image"></i> Xem biên lai
-                                    </button>
+                                            <button type="button"
+                                                class="receipt-link"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#receiptModal"
+                                                data-image="{{ $anhBienLai }}">
+                                            <i class="bi bi-image"></i> Xem biên lai
+                                            </button>
                                     @else
                                         <span class="text-muted">Chưa có biên lai</span>
                                     @endif
@@ -141,7 +143,7 @@
                                             <span class="status-badge status-danger">Thất bại</span>
                                         @endif
                                     </td>
-
+                                    
                                     <td>
                                         @if ($thanhToan->trang_thai === 'cho_xac_nhan')
                                             <div class="d-flex flex-wrap gap-2">
@@ -162,7 +164,7 @@
                                                     @csrf
                                                     @method('PATCH')
 
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <button type="submit" class="btn-reject-payment">
                                                         <i class="bi bi-x-circle"></i>
                                                         Từ chối
                                                     </button>
@@ -181,11 +183,27 @@
                                         @else
                                             <span class="text-not-processed">Chưa xử lý</span>
                                         @endif
+                                        <td>
+                                        
+                                        @forelse ($phieuHoanTheoGiaoDich->get($thanhToan->ma_thanh_toan, []) as $phieuHoan)
+                                            @php
+                                                $trangThaiHoan = \App\Enums\TrangThaiHoanPhi::from($phieuHoan->trang_thai);
+                                            @endphp
+                                                <div class="mb-1">
+                                                {{ number_format($phieuHoan->so_tien_hoan, 0, ',', '.') }} đ
+                                                <span class="badge {{ $trangThaiHoan->badgeClass() }}">
+                                                    {{ $trangThaiHoan->label() }}
+                                                </span>
+                                            </div>
+                                        @empty
+                                            <span class="text-muted">—</span>
+                                        @endforelse
+                                    </td>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="empty-table">
+                                    <td colspan="9" class="empty-table">
                                         <p>Chưa có giao dịch thanh toán nào.</p>
                                     </td>
                                 </tr>
