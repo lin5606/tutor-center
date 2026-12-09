@@ -131,6 +131,16 @@
                                                 <i class="bi bi-person-check"></i> Ghép gia sư
                                             </button>
                                             @include('admin.partials.class_match_modal', ['lopHoc' => $lopHoc])
+                                            @elseif ($lopHoc->trang_thai === \App\Enums\TrangThaiLopHoc::DangDay)
+                                            <form method="POST"
+                                                  action="{{ route('admin.classes.complete', ['id' => $lopHoc->ma_lop_hoc]) }}"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('Xác nhận lớp học này đã hoàn thành?')">
+                                                @csrf
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    <i class="bi bi-check-circle"></i> Hoàn thành lớp
+                                                </button>
+                                            </form>
                                         @else
                                             <span class="text-muted">Không có thao tác</span>
                                         @endif

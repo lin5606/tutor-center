@@ -19,8 +19,14 @@ class ParentClassController extends Controller
     public function index($trangThai = null)
     {
         $query = Auth::user()
-            ->lopHocsPhuHuynh()
-            ->with(['monHoc', 'giaSuDuocGiao']);
+    ->lopHocsPhuHuynh()
+    ->select('lop_hoc.*')
+    ->with(['monHoc', 'giaSuDuocGiao'])
+    ->addSelect([
+        'da_danh_gia' => \App\Models\DanhGia::query()
+            ->select('ma_danh_gia')
+            ->whereColumn('danh_gia.ma_lop_hoc', 'lop_hoc.ma_lop_hoc'),
+    ]);
 
         if ($trangThai) {
             $trangThaiDb = str_replace('-', '_', $trangThai);

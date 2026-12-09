@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassPublicController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
 
 // Controllers Phụ huynh
@@ -20,8 +21,8 @@ use App\Http\Controllers\TutorProfileController;
 // Controllers Quản trị viên (Admin)
 use App\Http\Controllers\Admin\ClassManagementController;
 use App\Http\Controllers\Admin\DashboardController;
-//use App\Http\Controllers\Admin\PaymentRefundController;
-//use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\PaymentRefundController;
+use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TutorApprovalController;
 use App\Http\Controllers\Admin\UserRoleController;
 
@@ -32,6 +33,9 @@ use App\Http\Controllers\Admin\UserRoleController;
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/lien-he', [HomeController::class, 'contact'])->name('contact');
+Route::post('/notifications/{notificationId}/read', [NotificationController::class, 'markAsRead'])
+    ->middleware('auth')
+    ->name('notifications.read');
 
 // Các trang giới thiệu & chính sách
 Route::get('/gioi-thieu', [PageController::class, 'about'])->name('about');
@@ -68,6 +72,17 @@ Route::get('/doi-tai-khoan', [AuthController::class, 'showSwitchAccountForm'])
     ->middleware('auth')
     ->name('account.switch');
 
+Route::middleware('auth')->group(function () {
+    Route::get('/tai-khoan/chi-tiet', [AuthController::class, 'showAccount'])
+        ->name('account.detail');
+    Route::put('/tai-khoan/chi-tiet', [AuthController::class, 'updateAccount'])
+        ->name('account.update');
+    Route::get('/tai-khoan/doi-mat-khau', [AuthController::class, 'showChangePassword'])
+        ->name('account.password');
+    Route::put('/tai-khoan/doi-mat-khau', [AuthController::class, 'changePassword'])
+        ->name('account.password.update');
+});
+
 Route::post('/dang-xuat', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
@@ -97,6 +112,15 @@ Route::prefix('phu-huynh')
         Route::post('/lop-hoc/{id}/huy', [ParentClassController::class, 'cancel'])
             ->whereNumber('id')
             ->name('classes.cancel');
+            Route::delete('/lop-hoc/{id}', [ParentClassController::class, 'destroy'])
+    ->whereNumber('id')
+    ->name('classes.destroy');
+    Route::get('/lop-hoc/thung-rac', [ParentClassController::class, 'trash'])
+    ->name('classes.trash');
+
+Route::patch('/lop-hoc/{id}/khoi-phuc', [ParentClassController::class, 'restore'])
+    ->whereNumber('id')
+    ->name('classes.restore');
 
         // Đánh giá chất lượng gia sư
         Route::get('/lop-hoc/{maLopHoc}/danh-gia', [ReviewController::class, 'create'])
@@ -151,7 +175,7 @@ Route::prefix('admin')
             ->middleware('permission:tong_quan.xem')
             ->name('dashboard');
 
-        // Người dùng & Phân quyền RBAC (tên quyền khớp bảng quyen_han trong SQL)
+        // Người dùng & Phân quyền RBAC
         Route::middleware('permission:nguoi_dung.quan_ly')->group(function () {
             Route::get('/nguoi-dung', [UserRoleController::class, 'index'])->name('users.index');
             Route::match(['post', 'patch'], '/nguoi-dung/{taiKhoan}/trang-thai', [UserRoleController::class, 'toggleStatus'])
@@ -180,10 +204,19 @@ Route::prefix('admin')
                 ->name('tutors.reject');
         });
 
-        // Quản lý môn học (SubjectController chưa viết -> tạm tắt)
-        // Route::middleware('permission:mon_hoc.quan_ly')->group(function () { ... });
+        // Quản lý môn học
+        Route::middleware('permission:mon_hoc.quan_ly')->group(function () {
+            Route::get('/mon-hoc', [SubjectController::class, 'index'])->name('subjects.index');
+            Route::post('/mon-hoc', [SubjectController::class, 'store'])->name('subjects.store');
+            Route::put('/mon-hoc/{id}', [SubjectController::class, 'update'])
+                ->whereNumber('id')
+                ->name('subjects.update');
+            Route::delete('/mon-hoc/{id}', [SubjectController::class, 'destroy'])
+                ->whereNumber('id')
+                ->name('subjects.destroy');
+        });
 
-        // Duyệt tin lớp học
+        // Duyệt tin & Ghép lớp
         Route::middleware('permission:lop_hoc.duyet')->group(function () {
             Route::get('/lop-hoc', [ClassManagementController::class, 'index'])->name('classes.index');
             Route::post('/lop-hoc/{id}/duyet', [ClassManagementController::class, 'approve'])
@@ -199,8 +232,31 @@ Route::prefix('admin')
             Route::post('/lop-hoc/{id}/ghep-lop', [ClassManagementController::class, 'assign'])
                 ->whereNumber('id')
                 ->name('classes.assign');
+            Route::post('/lop-hoc/{id}/hoan-thanh', [ClassManagementController::class, 'complete'])
+    ->whereNumber('id')
+    ->name('classes.complete');
         });
 
-        // Thanh toán & Hoàn phí (PaymentRefundController chưa viết -> tạm tắt)
-        // Route::middleware('permission:thanh_toan.xac_nhan')->group(function () { ... });
+        // Thanh toán & Hoàn phí
+        Route::middleware('permission:thanh_toan.xac_nhan')->group(function () {
+            Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
+            Route::match(['post', 'patch'], '/thanh-toan/{id}/xac-nhan', [PaymentRefundController::class, 'confirmPayment'])
+                ->whereNumber('id')
+                ->name('payments.confirm');
+            Route::match(['post', 'patch'], '/thanh-toan/{id}/tu-choi', [PaymentRefundController::class, 'rejectPayment'])
+                ->whereNumber('id')
+                ->name('payments.reject');
+            Route::post('/hoan-phi', [PaymentRefundController::class, 'storeRefund'])->name('refunds.store');
+            Route::match(['post', 'patch'], '/hoan-phi/{id}/duyet', [PaymentRefundController::class, 'approveRefund'])
+                ->whereNumber('id')
+                ->name('refunds.approve');
+            Route::match(['post', 'patch'], '/hoan-phi/{id}/tu-choi', [PaymentRefundController::class, 'rejectRefund'])
+                ->whereNumber('id')
+                ->name('refunds.reject');
+        });
     });
+
+    Route::post('/lien-he', [HomeController::class, 'sendContact'])
+    ->name('contact.send');
+
+    
