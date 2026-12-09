@@ -122,17 +122,30 @@
 
                                     <td>
                                         @if ($thanhToan->trang_thai === 'cho_xac_nhan')
-                                            <form action="{{ route('admin.payments.confirm', $thanhToan->ma_thanh_toan) }}"
-                                                  method="POST"
-                                                  onsubmit="return confirm('Xác nhận giao dịch thanh toán này?');">
-                                                @csrf
-                                                @method('PATCH')
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <form action="{{ route('admin.payments.confirm', $thanhToan->ma_thanh_toan) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Xác nhận giao dịch thanh toán này?');">
+                                                    @csrf
+                                                    @method('PATCH')
 
-                                                <button type="submit" class="btn-confirm-payment">
-                                                    <i class="bi bi-check-circle"></i>
-                                                    Xác nhận
-                                                </button>
-                                            </form>
+                                                    <button type="submit" class="btn-confirm-payment">
+                                                        <i class="bi bi-check-circle"></i>
+                                                        Xác nhận
+                                                    </button>
+                                                </form>
+                                                <form action="{{ route('admin.payments.reject', $thanhToan->ma_thanh_toan) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Từ chối biên lai thanh toán này?');">
+                                                    @csrf
+                                                    @method('PATCH')
+
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-x-circle"></i>
+                                                        Từ chối
+                                                    </button>
+                                                </form>
+                                            </div>
                                         @elseif ($thanhToan->trang_thai === 'da_xac_nhan')
                                             <span class="text-success small">
                                                 <i class="bi bi-check-circle-fill"></i>

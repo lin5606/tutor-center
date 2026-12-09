@@ -69,14 +69,9 @@ class ClassPublicController extends Controller
             'ngay_tao',
         ])
         ->with(['monHoc', 'lichHocs'])
-        ->where('ma_lop_hoc', $id)
+        ->whereKey($id)
         ->where('trang_thai', TrangThaiLopHoc::DaDang->value)
-        ->first();
-
-    // Không tồn tại hoặc lớp không ở trạng thái đang mở (da_dang) -> trả về 404
-    if (!$lopHoc) {
-        abort(404);
-    }
+        ->firstOrFail();
 
     // Kiểm tra gia sư đang đăng nhập đã từng ứng tuyển lớp này chưa (nếu đã đăng nhập)
     $daUngTuyen = false;

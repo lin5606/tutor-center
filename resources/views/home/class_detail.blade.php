@@ -105,9 +105,9 @@
                         @endif
                     </div>
 
-                    {{-- Khung thông báo bảo mật thông tin phụ huynh --}}
+                    {{-- Thông báo về quyền xem thông tin liên hệ --}}
                     <div class="alert alert-warning mb-0">
-                        <strong>Lưu ý bảo mật:</strong> Địa chỉ chi tiết và số điện thoại phụ huynh được bảo mật cho đến khi gia sư được duyệt nhận lớp và hoàn tất phí nhận lớp.
+                        <strong>Lưu ý:</strong> Địa chỉ nhà đầy đủ và số điện thoại phụ huynh không hiển thị công khai. Sau khi được giao lớp và phí nhận lớp được xác nhận, gia sư có thể xem các thông tin này tại trang quản lý lớp dành cho gia sư.
                     </div>
                 </div>
             </div>

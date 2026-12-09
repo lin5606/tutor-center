@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TrangThaiDuyetHoSo;
+use App\Enums\TrangThaiLopHoc;
 use App\Models\LopHoc;
 use App\Models\HoSoGiaSu;
 use App\Models\DanhGia;
@@ -12,119 +13,39 @@ class HomeController extends Controller
 {
     public function index()
     {
-        // // Lấy 6 lớp học mới nhất
-        // $danhSachLop = LopHoc::latest()
-        //     ->take(6)
-        //     ->get();
+        $danhSachLop = LopHoc::query()
+            ->select([
+                'ma_lop_hoc',
+                'ma_mon_hoc',
+                'tieu_de',
+                'khoi_lop',
+                'hinh_thuc_day',
+                'quan_huyen',
+                'muc_gia',
+                'don_vi_gia',
+                'trang_thai',
+                'ngay_tao',
+            ])
+            ->with('monHoc')
+            ->where('trang_thai', TrangThaiLopHoc::DaDang->value)
+            ->orderByDesc('ngay_tao')
+            ->take(3)
+            ->get();
 
-        // // Lấy 6 gia sư nổi bật
-        // $danhSachGiaSu = HoSoGiaSu::take(6)->get();
+        $danhSachGiaSu = HoSoGiaSu::with('taiKhoan')
+            ->withAvg('danhGias as so_sao', 'so_sao')
+            ->withCount('danhGias as so_luot_danh_gia')
+            ->where('trang_thai_duyet', TrangThaiDuyetHoSo::DaDuyet->value)
+            ->orderByDesc('so_sao')
+            ->orderBy('ma_ho_so')
+            ->take(3)
+            ->get();
 
-        // // Lấy 6 đánh giá mới nhất
-        // $danhSachDanhGia = DanhGia::latest()
-        //     ->take(6)
-        //     ->get();
-        // 3 lớp học mới nhất
-         $danhSachLop = collect([
-            [
-                'ma_lop_hoc' => 1,
-                'tieu_de' => 'Tìm gia sư Toán lớp 9',
-                'khoi_lop' => 'Lớp 9',
-                'hinh_thuc_day' => 'truc_tiep',
-                'quan_huyen' => 'Cầu Giấy',
-                'muc_gia' => 200000,
-                'don_vi_gia' => 'theo_buoi',
-                'monHoc' => [
-                    'ten_mon_hoc' => 'Toán học',
-                ],
-            ],
-            [
-                'ma_lop_hoc' => 2,
-                'tieu_de' => 'Tìm gia sư Tiếng Anh cơ bản',
-                'khoi_lop' => 'Lớp 8',
-                'hinh_thuc_day' => 'truc_tuyen',
-                'quan_huyen' => null,
-                'muc_gia' => 150000,
-                'don_vi_gia' => 'theo_buoi',
-                'monHoc' => [
-                    'ten_mon_hoc' => 'Tiếng Anh',
-                ],
-            ],
-            [
-                'ma_lop_hoc' => 3,
-                'tieu_de' => 'Tìm gia sư Ngữ văn lớp 7',
-                'khoi_lop' => 'Lớp 7',
-                'hinh_thuc_day' => 'truc_tiep',
-                'quan_huyen' => 'Đống Đa',
-                'muc_gia' => 180000,
-                'don_vi_gia' => 'theo_buoi',
-                'monHoc' => [
-                    'ten_mon_hoc' => 'Ngữ văn',
-                ],
-            ],
-        ]);
+        $danhSachDanhGia = DanhGia::with('phuHuynh')
+            ->orderByDesc('ma_danh_gia')
+            ->take(3)
+            ->get();
 
-        // Dữ liệu mẫu gia sư
-        $danhSachGiaSu = collect([
-            [
-                'ma_ho_so' => 1,
-                'truong_hoc' => 'Đại học Bách khoa Hà Nội',
-                'chuyen_nganh' => 'Toán học',
-                'nam_tot_nghiep' => 2024,
-                'gioi_thieu' => 'Có kinh nghiệm giảng dạy Toán, nhiệt tình và tận tâm.',
-                'taiKhoan' => [
-                    'ho_ten' => 'Nguyễn Minh Tuấn',
-                ],
-            ],
-            [
-                'ma_ho_so' => 2,
-                'truong_hoc' => 'Đại học Ngoại ngữ',
-                'chuyen_nganh' => 'Tiếng Anh',
-                'nam_tot_nghiep' => 2023,
-                'gioi_thieu' => 'Có phương pháp giảng dạy dễ hiểu, chú trọng thực hành.',
-                'taiKhoan' => [
-                    'ho_ten' => 'Trần Minh Anh',
-                ],
-            ],
-            [
-                'ma_ho_so' => 3,
-                'truong_hoc' => 'Đại học Sư phạm Hà Nội',
-                'chuyen_nganh' => 'Ngữ văn',
-                'nam_tot_nghiep' => 2022,
-                'gioi_thieu' => 'Tận tâm, có kinh nghiệm ôn tập và bồi dưỡng học sinh.',
-                'taiKhoan' => [
-                    'ho_ten' => 'Lê Thu Hà',
-                ],
-            ],
-        ]);
-
-        // Dữ liệu mẫu đánh giá
-        $danhSachDanhGia = collect([
-            [
-                'ma_danh_gia' => 1,
-                'so_sao' => 5,
-                'nhan_xet' => 'Gia sư nhiệt tình, giảng bài dễ hiểu và có trách nhiệm.',
-                'phuHuynh' => [
-                    'ho_ten' => 'Trần Thu Hương',
-                ],
-            ],
-            [
-                'ma_danh_gia' => 2,
-                'so_sao' => 5,
-                'nhan_xet' => 'Phương pháp giảng dạy phù hợp, con tôi tiến bộ rõ rệt.',
-                'phuHuynh' => [
-                    'ho_ten' => 'Nguyễn Thị Lan',
-                ],
-            ],
-            [
-                'ma_danh_gia' => 3,
-                'so_sao' => 4,
-                'nhan_xet' => 'Gia sư tận tâm, giải thích kiến thức rất cặn kẽ.',
-                'phuHuynh' => [
-                    'ho_ten' => 'Phạm Minh Trang',
-                ],
-            ],
-        ]);
         // Truyền dữ liệu sang trang chủ
         return view('home.index', compact(
             'danhSachLop',

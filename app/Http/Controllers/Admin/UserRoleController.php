@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\QuyenHan;
 use App\Models\TaiKhoan;
 use App\Models\VaiTro;
+use App\Support\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -64,7 +65,19 @@ class UserRoleController extends Controller
             ? TrangThaiTaiKhoan::BiKhoa
             : TrangThaiTaiKhoan::HoatDong;
 
-        $taiKhoan->update(['trang_thai' => $trangThaiMoi]);
+        $hanhDong = $trangThaiMoi === TrangThaiTaiKhoan::BiKhoa
+            ? 'khoa_tai_khoan'
+            : 'mo_khoa_tai_khoan';
+        DB::transaction(function () use ($taiKhoan, $trangThaiMoi, $hanhDong) {
+            $taiKhoan->update(['trang_thai' => $trangThaiMoi]);
+
+            AuditLogger::log(
+                $hanhDong,
+                "TaiKhoan #{$taiKhoan->mataikhoan}",
+                ($trangThaiMoi === TrangThaiTaiKhoan::BiKhoa ? 'Khóa' : 'Mở khóa')
+                    . " tài khoản \"{$taiKhoan->ho_ten}\".",
+            );
+        });
 
         $thongBao = $trangThaiMoi === TrangThaiTaiKhoan::BiKhoa
             ? "Đã khóa tài khoản {$taiKhoan->ho_ten}."
