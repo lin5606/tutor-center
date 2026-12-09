@@ -36,14 +36,55 @@ class TutorApplicationController extends Controller
             return redirect()->back()->with('error', 'Lớp học này hiện không còn nhận ứng tuyển.');
         }
 
-        $daUngTuyen = DonUngTuyen::where('ma_lop_hoc', $id)
-            ->where('ma_gia_su', $user->mataikhoan)
-            ->exists();
+        // === KIỂM TRA TRÙNG LỊCH DẠY ===
+        $cacLopHienTai = LopHoc::with('lichHocs')
+            ->where('ma_gia_su_duoc_giao', $user->mataikhoan)
+            ->whereIn('trang_thai', [TrangThaiLopHoc::DangDay, TrangThaiLopHoc::ChoDongPhi])
+            ->get();
 
-        if ($daUngTuyen) {
-            return redirect()->back()->with('error', 'Bạn đã ứng tuyển lớp học này rồi.');
+        $lichMoi = $lopHoc->lichHocs;
+
+        foreach ($cacLopHienTai as $lopCu) {
+            foreach ($lopCu->lichHocs as $lichCu) {
+                foreach ($lichMoi as $lichNew) {
+                    if ($lichCu->thu_trong_tuan === $lichNew->thu_trong_tuan) {
+                        $startCu = strtotime($lichCu->gio_bat_dau);
+                        $endCu = strtotime($lichCu->gio_ket_thuc);
+                        $startNew = strtotime($lichNew->gio_bat_dau);
+                        $endNew = strtotime($lichNew->gio_ket_thuc);
+
+                        if ($startNew < $endCu && $startCu < $endNew) {
+                            return redirect()->back()->with('error',
+                                'Lịch dạy của lớp này bị trùng với lớp "' . $lopCu->tieu_de . '". Vui lòng kiểm tra lại.'
+                            );
+                        }
+                    }
+                }
+            }
         }
 
+        // Tìm đơn ứng tuyển cũ (nếu có)
+        $donCu = DonUngTuyen::where('ma_lop_hoc', $id)
+            ->where('ma_gia_su', $user->mataikhoan)
+            ->first();
+
+        if ($donCu) {
+            if ($donCu->trang_thai === TrangThaiUngTuyen::ChoDuyet) {
+                return redirect()->back()->with('error', 'Bạn đã ứng tuyển lớp học này rồi.');
+            }
+            if ($donCu->trang_thai === TrangThaiUngTuyen::DaRut) {
+                $donCu->update([
+                    'loi_nhan' => $request->input('loi_nhan'),
+                    'trang_thai' => TrangThaiUngTuyen::ChoDuyet,
+                    'ngay_tao' => now(),
+                ]);
+                return redirect()->route('tutor.applications.index')
+                    ->with('success', 'Đã gửi lại đơn ứng tuyển thành công! Vui lòng chờ quản trị viên xét duyệt.');
+            }
+            return redirect()->back()->with('error', 'Không thể ứng tuyển lại lớp học này.');
+        }
+
+        // Nếu chưa từng có đơn -> tạo mới
         DonUngTuyen::create([
             'ma_lop_hoc' => $id,
             'ma_gia_su'  => $user->mataikhoan,
@@ -71,5 +112,17 @@ class TutorApplicationController extends Controller
         $don->update(['trang_thai' => TrangThaiUngTuyen::DaRut]);
 
         return redirect()->back()->with('success', 'Đã rút đơn ứng tuyển.');
+    }
+
+    public function activeClasses(Request $request)
+    {
+        $user = $request->user();
+
+        $lopDangDay = LopHoc::with(['monHoc', 'lichHocs', 'phuHuynh'])
+            ->where('ma_gia_su_duoc_giao', $user->mataikhoan)
+            ->where('trang_thai', TrangThaiLopHoc::DangDay)
+            ->get();
+
+        return view('tutor.active_classes', compact('lopDangDay'));
     }
 }
