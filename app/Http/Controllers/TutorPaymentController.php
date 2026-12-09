@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TrangThaiHoanPhi;
 use App\Enums\TrangThaiLopHoc;
 use App\Enums\TrangThaiThanhToan;
+use App\Models\HoanPhi;
 use App\Models\LopHoc;
 use App\Models\ThanhToan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TutorPaymentController extends Controller
 {
@@ -17,7 +20,17 @@ class TutorPaymentController extends Controller
         $lichSuThanhToan = ThanhToan::with(['lopHoc', 'hoanPhi'])
             ->where('ma_gia_su', $user->mataikhoan)
             ->orderByDesc('ngay_tao')
-            ->get();
+            ->get()
+            ->each(function (ThanhToan $thanhToan) {
+                $soTienDaYeuCau = $thanhToan->hoanPhi
+                    ->reject(fn (HoanPhi $hoanPhi) => $hoanPhi->trang_thai === TrangThaiHoanPhi::TuChoi)
+                    ->sum(fn (HoanPhi $hoanPhi) => (float) $hoanPhi->so_tien_hoan);
+
+                $thanhToan->setAttribute(
+                    'so_tien_con_lai_hoan_phi',
+                    max(0, round((float) $thanhToan->so_tien - $soTienDaYeuCau, 2))
+                );
+            });
 
         $lopChoDongPhi = LopHoc::where('ma_gia_su_duoc_giao', $user->mataikhoan)
             ->where('trang_thai', TrangThaiLopHoc::ChoDongPhi)
@@ -29,10 +42,10 @@ class TutorPaymentController extends Controller
     public function submitProof(Request $request, $id)
     {
         $request->validate([
-            'so_tien'       => 'required|numeric|min:0',
-            'phuong_thuc'   => 'required|in:chuyen_khoan,tien_mat,vi_dien_tu',
-            'ma_giao_dich'  => 'required|string|max:100',
-            'anh_bien_lai'  => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'so_tien' => 'required|numeric|min:0',
+            'phuong_thuc' => 'required|in:chuyen_khoan,tien_mat,vi_dien_tu',
+            'ma_giao_dich' => 'required|string|max:100',
+            'anh_bien_lai' => 'required|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $user = $request->user();
@@ -46,16 +59,66 @@ class TutorPaymentController extends Controller
         $path = $request->file('anh_bien_lai')->store('bien_lai', 'public');
 
         ThanhToan::create([
-            'ma_lop_hoc'    => $lopHoc->ma_lop_hoc,
-            'ma_gia_su'     => $user->mataikhoan,
-            'so_tien'       => $request->so_tien,
-            'phuong_thuc'   => $request->phuong_thuc,
-            'ma_giao_dich'  => $request->ma_giao_dich,
-            'anh_bien_lai'  => $path,
-            'trang_thai'    => TrangThaiThanhToan::ChoXacNhan,
-            'ngay_tao'      => now(),
+            'ma_lop_hoc' => $lopHoc->ma_lop_hoc,
+            'ma_gia_su' => $user->mataikhoan,
+            'so_tien' => $request->so_tien,
+            'phuong_thuc' => $request->phuong_thuc,
+            'ma_giao_dich' => $request->ma_giao_dich,
+            'anh_bien_lai' => $path,
+            'trang_thai' => TrangThaiThanhToan::ChoXacNhan,
+            'ngay_tao' => now(),
         ]);
 
         return redirect()->back()->with('success', 'Đã gửi thông tin thanh toán, vui lòng chờ quản trị viên xác nhận.');
+    }
+
+    public function requestRefund(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'so_tien_hoan' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],
+            'ly_do_hoan' => ['required', 'string', 'max:2000'],
+        ], [
+            'so_tien_hoan.required' => 'Vui lòng nhập số tiền đề xuất hoàn.',
+            'so_tien_hoan.numeric' => 'Số tiền đề xuất phải là số.',
+            'so_tien_hoan.min' => 'Số tiền đề xuất phải lớn hơn 0.',
+            'so_tien_hoan.max' => 'Số tiền đề xuất vượt quá giới hạn cho phép.',
+            'ly_do_hoan.required' => 'Vui lòng nhập lý do yêu cầu hoàn phí.',
+        ]);
+
+        $user = $request->user();
+
+        DB::transaction(function () use ($validated, $user, $id) {
+            $thanhToan = DB::table('thanh_toan')
+                ->where('ma_thanh_toan', $id)
+                ->where('ma_gia_su', $user->mataikhoan)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if(! $thanhToan, 404, 'Không tìm thấy giao dịch thanh toán của bạn.');
+
+            if ($thanhToan->trang_thai !== TrangThaiThanhToan::DaXacNhan->value) {
+                abort(422, 'Chỉ có thể yêu cầu hoàn phí cho giao dịch đã được xác nhận.');
+            }
+
+            $soTienDaYeuCau = DB::table('hoan_phi')
+                ->where('ma_thanh_toan', $thanhToan->ma_thanh_toan)
+                ->where('trang_thai', '!=', TrangThaiHoanPhi::TuChoi->value)
+                ->sum('so_tien_hoan');
+            $soTienConLai = round((float) $thanhToan->so_tien - (float) $soTienDaYeuCau, 2);
+
+            if (round((float) $validated['so_tien_hoan'], 2) > $soTienConLai) {
+                abort(422, 'Số tiền đề xuất vượt quá số tiền còn lại có thể hoàn.');
+            }
+
+            DB::table('hoan_phi')->insert([
+                'ma_thanh_toan' => $thanhToan->ma_thanh_toan,
+                'so_tien_hoan' => $validated['so_tien_hoan'],
+                'ly_do_hoan' => $validated['ly_do_hoan'],
+                'trang_thai' => TrangThaiHoanPhi::ChoDuyet->value,
+                'ngay_tao' => now(),
+            ]);
+        });
+
+        return back()->with('success', 'Đã gửi yêu cầu hoàn phí. Vui lòng chờ quản trị viên xử lý.');
     }
 }

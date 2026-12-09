@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassPublicController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
 
 // Controllers Phụ huynh
@@ -32,6 +33,9 @@ use App\Http\Controllers\Admin\UserRoleController;
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/lien-he', [HomeController::class, 'contact'])->name('contact');
+Route::post('/notifications/{notificationId}/read', [NotificationController::class, 'markAsRead'])
+    ->middleware('auth')
+    ->name('notifications.read');
 
 // Các trang giới thiệu & chính sách
 Route::get('/gioi-thieu', [PageController::class, 'about'])->name('about');
@@ -108,6 +112,15 @@ Route::prefix('phu-huynh')
         Route::post('/lop-hoc/{id}/huy', [ParentClassController::class, 'cancel'])
             ->whereNumber('id')
             ->name('classes.cancel');
+            Route::delete('/lop-hoc/{id}', [ParentClassController::class, 'destroy'])
+    ->whereNumber('id')
+    ->name('classes.destroy');
+    Route::get('/lop-hoc/thung-rac', [ParentClassController::class, 'trash'])
+    ->name('classes.trash');
+
+Route::patch('/lop-hoc/{id}/khoi-phuc', [ParentClassController::class, 'restore'])
+    ->whereNumber('id')
+    ->name('classes.restore');
 
         // Đánh giá chất lượng gia sư
         Route::get('/lop-hoc/{maLopHoc}/danh-gia', [ReviewController::class, 'create'])
@@ -146,6 +159,9 @@ Route::prefix('gia-su')
         Route::post('/thanh-toan/{id}/nop-minh-chung', [TutorPaymentController::class, 'submitProof'])
             ->whereNumber('id')
             ->name('payments.submit');
+        Route::post('/thanh-toan/{id}/yeu-cau-hoan-phi', [TutorPaymentController::class, 'requestRefund'])
+            ->whereNumber('id')
+            ->name('payments.refunds.store');
     });
 
 /*
@@ -225,6 +241,9 @@ Route::prefix('admin')
             Route::post('/lop-hoc/{id}/ghep-lop', [ClassManagementController::class, 'assign'])
                 ->whereNumber('id')
                 ->name('classes.assign');
+            Route::post('/lop-hoc/{id}/hoan-thanh', [ClassManagementController::class, 'complete'])
+                ->whereNumber('id')
+                ->name('classes.complete');
         });
 
         // Thanh toán & Hoàn phí

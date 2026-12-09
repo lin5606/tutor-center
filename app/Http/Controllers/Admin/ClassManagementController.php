@@ -8,7 +8,9 @@ use App\Enums\TrangThaiUngTuyen;
 use App\Http\Controllers\Controller;
 use App\Models\DonUngTuyen;
 use App\Models\LopHoc;
+use App\Models\TaiKhoan;
 use App\Models\ThanhToan;
+use App\Notifications\SystemNotification;
 use App\Support\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +55,11 @@ class ClassManagementController extends Controller
             );
         });
 
+        $lopHoc->phuHuynh->notify(new SystemNotification(
+            "Tin lớp học \"{$lopHoc->tieu_de}\" đã được duyệt và đăng công khai.",
+            route('parent.classes.index', [], false),
+        ));
+
         return redirect()->route('admin.classes.index')->with('success', 'Đã duyệt tin lớp học.');
     }
 
@@ -79,6 +86,10 @@ class ClassManagementController extends Controller
             );
         });
 
+        $lopHoc->phuHuynh->notify(new SystemNotification(
+            "Tin lớp học \"{$lopHoc->tieu_de}\" đã bị từ chối. Lý do: {$request->ly_do_tu_choi}",
+            route('parent.classes.index', [], false),
+        ));
 
         return redirect()->route('admin.classes.index')->with('success', 'Đã từ chối tin lớp học.');
     }
@@ -88,7 +99,7 @@ class ClassManagementController extends Controller
     {
         $validated = $request->validate([
             'ma_gia_su' => 'required|integer|exists:tai_khoan,mataikhoan',
-            'so_tien'   => 'required|numeric|min:0',
+            'so_tien' => 'required|numeric|min:0',
         ]);
 
         $lopHoc = LopHoc::findOrFail($id);
@@ -109,11 +120,13 @@ class ClassManagementController extends Controller
             return back()->with('error', 'Gia sư này chưa có đơn ứng tuyển hợp lệ cho lớp học.');
         }
 
+        $giaSu = TaiKhoan::findOrFail($validated['ma_gia_su']);
+        $hanDongPhi = now()->addDays(7);
 
-        DB::transaction(function () use ($lopHoc, $validated) {
+        DB::transaction(function () use ($lopHoc, $validated, $giaSu, $hanDongPhi) {
             $lopHoc->update([
                 'ma_gia_su_duoc_giao' => $validated['ma_gia_su'],
-                'trang_thai'          => TrangThaiLopHoc::ChoDongPhi,
+                'trang_thai' => TrangThaiLopHoc::ChoDongPhi,
             ]);
 
             DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
@@ -127,8 +140,8 @@ class ClassManagementController extends Controller
 
             ThanhToan::create([
                 'ma_lop_hoc' => $lopHoc->ma_lop_hoc,
-                'ma_gia_su'  => $validated['ma_gia_su'],
-                'so_tien'    => $validated['so_tien'],
+                'ma_gia_su' => $validated['ma_gia_su'],
+                'so_tien' => $validated['so_tien'],
                 'trang_thai' => TrangThaiThanhToan::ChoThanhToan,
             ]);
 
@@ -136,11 +149,45 @@ class ClassManagementController extends Controller
                 'ghep_lop',
                 "LopHoc #{$lopHoc->ma_lop_hoc}",
                 "Giao lớp \"{$lopHoc->tieu_de}\" cho gia sư #{$validated['ma_gia_su']}; phí nhận lớp "
-                    . number_format((float) $validated['so_tien'], 0, ',', '.') . ' đ.',
+                    .number_format((float) $validated['so_tien'], 0, ',', '.').' đ.',
             );
 
+            $giaSu->notify(new SystemNotification(
+                "Bạn đã được chọn nhận lớp \"{$lopHoc->tieu_de}\". Vui lòng đóng phí nhận lớp trước "
+                    .$hanDongPhi->format('d/m/Y H:i').' (trong vòng 7 ngày).',
+                route('tutor.payments.index', [], false),
+                $hanDongPhi->toIso8601String(),
+            ));
         });
 
         return redirect()->route('admin.classes.index')->with('success', 'Đã ghép lớp thành công!');
+    }
+
+    public function complete($id)
+    {
+        $completed = DB::transaction(function () use ($id) {
+            $lopHoc = LopHoc::query()->lockForUpdate()->findOrFail($id);
+
+            if ($lopHoc->trang_thai !== TrangThaiLopHoc::DangDay) {
+                return false;
+            }
+
+            $lopHoc->trang_thai = TrangThaiLopHoc::HoanThanh;
+            $lopHoc->save();
+
+            AuditLogger::log(
+                'hoan_thanh_lop',
+                "LopHoc #{$lopHoc->ma_lop_hoc}",
+                "Đã xác nhận hoàn thành lớp \"{$lopHoc->tieu_de}\".",
+            );
+
+            return true;
+        });
+
+        if (! $completed) {
+            return back()->with('error', 'Chỉ có thể hoàn thành lớp đang dạy.');
+        }
+
+        return back()->with('success', 'Đã xác nhận hoàn thành lớp học.');
     }
 }

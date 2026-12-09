@@ -305,12 +305,12 @@
                 </div>
 
 
-                {{-- DANH SÁCH PHIẾU HOÀN --}}
+                {{-- YÊU CẦU HOÀN PHÍ CHỜ DUYỆT --}}
                 <div class="refund-list-card">
                     <div class="panel-heading">
                         <div>
-                            <h5>Danh sách phiếu hoàn phí</h5>
-                            <p>Theo dõi và xử lý các phiếu hoàn tiền</p>
+                            <h5>Yêu cầu hoàn phí chờ duyệt</h5>
+                            <p>Kiểm tra gia sư, giao dịch gốc, lý do và số tiền đề xuất trước khi xử lý</p>
                         </div>
                     </div>
 
@@ -319,92 +319,126 @@
                             <thead>
                                 <tr>
                                     <th>Mã</th>
+                                    <th>Gia sư / Lớp học</th>
                                     <th>Giao dịch gốc</th>
                                     <th>Số tiền đề xuất</th>
-                                    <th>Trạng thái</th>
-                                    <th>Cập nhật</th>
+                                    <th>Lý do</th>
+                                    <th>Ngày gửi</th>
+                                    <th>Xử lý</th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                @forelse ($danhSachHoanPhi as $phieu)
+                                @forelse ($danhSachYeuCauHoanPhi as $phieu)
                                     <tr>
                                         <td>
                                             <strong>#RF-{{ str_pad($phieu->ma_hoan_phi, 2, '0', STR_PAD_LEFT) }}</strong>
                                         </td>
 
                                         <td>
-                                            <div class="refund-original">
-                                                {{ $phieu->ma_giao_dich ?: '#PAY-' . $phieu->ma_thanh_toan }}
-                                            </div>
-                                            <small class="text-muted">
-                                                {{ $phieu->ten_gia_su }}
-                                            </small>
+                                            <strong>{{ $phieu->ten_gia_su }}</strong>
+                                            <small class="d-block text-muted">{{ $phieu->tieu_de }}</small>
                                         </td>
+
+                                        <td>{{ $phieu->ma_giao_dich ?: '#PAY-' . $phieu->ma_thanh_toan }}</td>
 
                                         <td class="refund-amount">
                                             {{ number_format($phieu->so_tien_hoan, 0, ',', '.') }} đ
                                         </td>
 
-                                        <td>
-                                            @if ($phieu->trang_thai === 'cho_duyet')
-                                                <span class="status-badge status-warning">Chờ duyệt</span>
-                                            @elseif ($phieu->trang_thai === 'da_hoan_tien')
-                                                <span class="status-badge status-success">Hoàn thành</span>
-                                            @else
-                                                <span class="status-badge status-danger">Từ chối</span>
-                                            @endif
+                                        <td class="text-break">{{ $phieu->ly_do_hoan }}</td>
+                                        <td class="text-nowrap">
+                                            {{ $phieu->ngay_tao ? date('d/m/Y H:i', strtotime($phieu->ngay_tao)) : '—' }}
                                         </td>
 
                                         <td>
-                                            @if ($phieu->trang_thai === 'cho_duyet')
-                                                <div class="refund-actions">
-                                                    <form action="{{ route('admin.refunds.approve', $phieu->ma_hoan_phi) }}"
-                                                          method="POST"
-                                                          onsubmit="return confirm('Xác nhận duyệt phiếu hoàn phí này?');">
-                                                        @csrf
-                                                        @method('PATCH')
+                                            <div class="refund-actions">
+                                                <form action="{{ route('admin.refunds.approve', $phieu->ma_hoan_phi) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Xác nhận duyệt yêu cầu hoàn phí này?');">
+                                                    @csrf
+                                                    @method('PATCH')
 
-                                                        <button type="submit" class="btn-approve-refund">
-                                                            Duyệt
-                                                        </button>
-                                                    </form>
+                                                    <button type="submit" class="btn-approve-refund">Duyệt</button>
+                                                </form>
 
-                                                    <form action="{{ route('admin.refunds.reject', $phieu->ma_hoan_phi) }}"
-                                                          method="POST"
-                                                          onsubmit="return confirm('Bạn có chắc muốn từ chối phiếu này?');">
-                                                        @csrf
-                                                        @method('PATCH')
+                                                <form action="{{ route('admin.refunds.reject', $phieu->ma_hoan_phi) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Bạn có chắc muốn từ chối yêu cầu này?');">
+                                                    @csrf
+                                                    @method('PATCH')
 
-                                                        <button type="submit" class="btn-reject-refund">
-                                                            Từ chối
-                                                        </button>
-                                                    </form>
-                                                </div>
-                                            @else
-                                                <div>
-                                                    <span class="text-muted">Đã xử lý</span>
-                                                    @if ($phieu->trang_thai === 'da_hoan_tien')
-                                                        <a class="d-block small" href="{{ route('admin.refunds.print', $phieu->ma_hoan_phi) }}" target="_blank" rel="noopener">
-                                                            <i class="bi bi-printer"></i> In biên nhận
-                                                        </a>
-                                                    @endif
-                                                </div>
-                                            @endif
-                                        </td>
-                                    </tr>
-
-                                    <tr class="refund-reason-row">
-                                        <td colspan="5">
-                                            <span class="reason-label">Lý do:</span>
-                                            {{ $phieu->ly_do_hoan }}
+                                                    <button type="submit" class="btn-reject-refund">Từ chối</button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="empty-table">
+                                        <td colspan="7" class="empty-table">
                                             <i class="bi bi-arrow-counterclockwise"></i>
-                                            <p>Chưa có phiếu hoàn phí nào.</p>
+                                            <p>Hiện không có yêu cầu hoàn phí đang chờ duyệt.</p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- LỊCH SỬ XỬ LÝ --}}
+                <div class="refund-list-card mt-4">
+                    <div class="panel-heading">
+                        <div>
+                            <h5>Lịch sử xử lý hoàn phí</h5>
+                            <p>Các yêu cầu đã được duyệt hoặc từ chối</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table refund-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Gia sư / Lớp học</th>
+                                    <th>Giao dịch gốc</th>
+                                    <th>Số tiền</th>
+                                    <th>Lý do</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày xử lý</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($danhSachHoanPhi as $phieu)
+                                    <tr>
+                                        <td><strong>#RF-{{ str_pad($phieu->ma_hoan_phi, 2, '0', STR_PAD_LEFT) }}</strong></td>
+                                        <td>
+                                            <strong>{{ $phieu->ten_gia_su }}</strong>
+                                            <small class="d-block text-muted">{{ $phieu->tieu_de }}</small>
+                                        </td>
+                                        <td>{{ $phieu->ma_giao_dich ?: '#PAY-' . $phieu->ma_thanh_toan }}</td>
+                                        <td class="refund-amount">{{ number_format($phieu->so_tien_hoan, 0, ',', '.') }} đ</td>
+                                        <td class="text-break">{{ $phieu->ly_do_hoan }}</td>
+                                        <td>
+                                            @if ($phieu->trang_thai === 'da_hoan_tien')
+                                                <span class="status-badge status-success">Đã hoàn tiền</span>
+                                            @else
+                                                <span class="status-badge status-danger">Đã từ chối</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            {{ $phieu->ngay_tao ? date('d/m/Y H:i', strtotime($phieu->ngay_tao)) : '—' }}
+                                            @if ($phieu->trang_thai === 'da_hoan_tien')
+                                                <a class="d-block small" href="{{ route('admin.refunds.print', $phieu->ma_hoan_phi) }}" target="_blank" rel="noopener">
+                                                    <i class="bi bi-printer"></i> In biên nhận
+                                                </a>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="empty-table">
+                                            <p>Chưa có yêu cầu hoàn phí nào được xử lý.</p>
                                         </td>
                                     </tr>
                                 @endforelse

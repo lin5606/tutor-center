@@ -58,24 +58,37 @@ class PaymentRefundController extends Controller
             ->filter(fn ($giaoDich) => $giaoDich->so_tien_con_lai > 0)
             ->values();
 
-        // Danh sách phiếu hoàn phí
-        $danhSachHoanPhi = DB::table('hoan_phi as hp')
-            ->join('thanh_toan as tt', 'hp.ma_thanh_toan', '=', 'tt.ma_thanh_toan')
-            ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
-            ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
-            ->select(
-                'hp.*',
-                'tt.ma_giao_dich',
-                'tt.ma_thanh_toan',
-                'gs.ho_ten as ten_gia_su',
-                'lh.tieu_de'
-            )
+        $queryHoanPhi = function () {
+            return DB::table('hoan_phi as hp')
+                ->join('thanh_toan as tt', 'hp.ma_thanh_toan', '=', 'tt.ma_thanh_toan')
+                ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
+                ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
+                ->select(
+                    'hp.*',
+                    'tt.ma_giao_dich',
+                    'tt.ma_thanh_toan',
+                    'tt.so_tien as so_tien_thanh_toan',
+                    'tt.ma_gia_su',
+                    'gs.ho_ten as ten_gia_su',
+                    'lh.ma_lop_hoc',
+                    'lh.tieu_de'
+                );
+        };
+
+        $danhSachYeuCauHoanPhi = $queryHoanPhi()
+            ->where('hp.trang_thai', 'cho_duyet')
+            ->orderBy('hp.ngay_tao')
+            ->get();
+
+        $danhSachHoanPhi = $queryHoanPhi()
+            ->where('hp.trang_thai', '!=', 'cho_duyet')
             ->orderByDesc('hp.ngay_tao')
             ->get();
 
         return view('admin.payments_refunds', compact(
             'danhSachThanhToan',
             'giaoDichCoTheHoan',
+            'danhSachYeuCauHoanPhi',
             'danhSachHoanPhi'
         ));
     }
@@ -401,6 +414,27 @@ class PaymentRefundController extends Controller
                 abort(422, 'Phiếu hoàn phí này đã được xử lý.');
             }
 
+            $thanhToan = DB::table('thanh_toan')
+                ->where('ma_thanh_toan', $phieu->ma_thanh_toan)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if(! $thanhToan, 404, 'Không tìm thấy giao dịch thanh toán gốc.');
+
+            if ($thanhToan->trang_thai !== 'da_xac_nhan') {
+                abort(422, 'Chỉ có thể duyệt hoàn phí cho giao dịch đã xác nhận.');
+            }
+
+            $soTienDaHoan = DB::table('hoan_phi')
+                ->where('ma_thanh_toan', $phieu->ma_thanh_toan)
+                ->where('trang_thai', 'da_hoan_tien')
+                ->sum('so_tien_hoan');
+            $soTienConLai = round((float) $thanhToan->so_tien - (float) $soTienDaHoan, 2);
+
+            if (round((float) $phieu->so_tien_hoan, 2) > $soTienConLai) {
+                abort(422, 'Số tiền hoàn vượt quá số tiền còn lại của giao dịch.');
+            }
+
             DB::table('hoan_phi')
                 ->where('ma_hoan_phi', $id)
                 ->update([
@@ -416,21 +450,30 @@ class PaymentRefundController extends Controller
      */
     public function rejectRefund($id)
     {
-        $phieu = DB::table('hoan_phi')
-            ->where('ma_hoan_phi', $id)
-            ->first();
+        $rejected = DB::transaction(function () use ($id) {
+            $phieu = DB::table('hoan_phi')
+                ->where('ma_hoan_phi', $id)
+                ->lockForUpdate()
+                ->first();
 
-        abort_if(! $phieu, 404, 'Không tìm thấy phiếu hoàn phí.');
+            abort_if(! $phieu, 404, 'Không tìm thấy phiếu hoàn phí.');
 
-        if ($phieu->trang_thai !== 'cho_duyet') {
+            if ($phieu->trang_thai !== 'cho_duyet') {
+                return false;
+            }
+
+            DB::table('hoan_phi')
+                ->where('ma_hoan_phi', $id)
+                ->update([
+                    'trang_thai' => 'tu_choi',
+                ]);
+
+            return true;
+        });
+
+        if (! $rejected) {
             return back()->with('error', 'Phiếu hoàn phí này đã được xử lý.');
         }
-
-        DB::table('hoan_phi')
-            ->where('ma_hoan_phi', $id)
-            ->update([
-                'trang_thai' => 'tu_choi',
-            ]);
 
         return back()->with('success', 'Đã từ chối phiếu hoàn phí.');
     }

@@ -15,12 +15,11 @@
             </p>
         </div>
 
-        <button type="button"
-                class="btn btn-warning text-white fw-semibold"
-                disabled>
-            <i class="bi bi-plus-circle"></i>
-            Đăng tìm gia sư mới
-        </button>
+    <a href="{{ route('parent.classes.create') }}"
+   class="btn btn-warning text-white fw-semibold">
+    <i class="bi bi-plus-circle"></i>
+    Đăng tìm gia sư mới
+</a>
     </div>
 
     {{-- THÔNG BÁO THÀNH CÔNG --}}
@@ -32,6 +31,9 @@
     @endif
 
     {{-- THÔNG BÁO LỖI --}}
+    @if (session('error'))
+    <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+@endif
     @if($errors->any())
         <div class="alert alert-danger">
             <ul class="mb-0">
@@ -67,6 +69,9 @@
             </a>
 
         @endforeach
+        <a href="{{ route('parent.classes.trash') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-trash"></i> Thùng rác
+</a>
 
     </div>
 
@@ -187,8 +192,6 @@
                                   onsubmit="return confirm('Bạn có chắc chắn muốn hủy lớp học này không?')">
 
                                 @csrf
-                                @method('PATCH')
-
                                 <button type="submit"
                                         class="btn btn-outline-danger btn-sm">
 
@@ -198,9 +201,31 @@
                                 </button>
 
                             </form>
+                            @if ($status === 'cho_duyet')
+    <form action="{{ route('parent.classes.destroy', $lop->ma_lop_hoc) }}"
+          method="POST"
+          onsubmit="return confirm('Chuyển lớp học này vào thùng rác?')">
+        @csrf
+        @method('DELETE')
 
+        <button type="submit" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-trash"></i> Xóa
+        </button>
+    </form>
+
+@endif
                         @endif
-
+                        @if (
+    !$chuaGhepGiaSu
+    && in_array($status, ['dang_day', 'hoan_thanh'], true)
+    && !$lop->da_danh_gia
+)
+    <a href="{{ route('parent.reviews.create', ['maLopHoc' => $lop->ma_lop_hoc]) }}"
+       class="btn btn-outline-warning btn-sm">
+        <i class="bi bi-star"></i>
+        Đánh giá gia sư
+    </a>
+@endif
                         {{-- TRẠNG THÁI ĐANG DẠY --}}
                         @if($status == 'dang_day')
 

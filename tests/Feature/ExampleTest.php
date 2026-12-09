@@ -41,6 +41,7 @@ class ExampleTest extends TestCase
             $table->string('don_vi_gia');
             $table->string('trang_thai');
             $table->timestamp('ngay_tao')->nullable();
+            $table->softDeletes();
         });
         Schema::create('ho_so_gia_su', function (Blueprint $table) {
             $table->id('ma_ho_so');
@@ -136,6 +137,7 @@ class ExampleTest extends TestCase
             $table->string('trang_thai');
             $table->text('ly_do_tu_choi')->nullable();
             $table->timestamp('ngay_tao')->nullable();
+            $table->softDeletes();
         });
         Schema::create('lich_hoc', function (Blueprint $table) {
             $table->id('ma_lich_hoc');
