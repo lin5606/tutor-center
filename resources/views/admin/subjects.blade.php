@@ -132,6 +132,7 @@
                     @endforelse
                 </tbody>
             </table>
+            {{ $danhSachMonHoc->links() }}
         </div>
 
     </div>

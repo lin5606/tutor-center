@@ -88,10 +88,6 @@ class AuditLoggerTest extends TestCase
             'hanh_dong' => 'tu_choi_bien_lai',
             'doi_tuong' => 'ThanhToan #4',
         ]);
-        $this->assertDatabaseHas('notifications', [
-            'notifiable_id' => $tutor->mataikhoan,
-            'type' => SystemNotification::class,
-        ]);
     }
 
     private function createAccountSchema(): void

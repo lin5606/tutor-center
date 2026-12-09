@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HoSoGiaSu;
-use App\Notifications\SystemNotification;
 use App\Support\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -81,11 +80,6 @@ class TutorApprovalController extends Controller
             );
         });
 
-        $hoSo->taiKhoan->notify(new SystemNotification(
-            'Hồ sơ gia sư của bạn đã được duyệt.',
-            route('tutor.profile.edit', [], false),
-        ));
-
         return redirect()
             ->route('admin.tutors.index')
             ->with('success', 'Đã duyệt hồ sơ gia sư thành công!');
@@ -123,10 +117,6 @@ class TutorApprovalController extends Controller
             );
         });
 
-        $hoSo->taiKhoan->notify(new SystemNotification(
-            'Hồ sơ gia sư của bạn đã bị từ chối. Lý do: ' . $request->ly_do_tu_choi,
-            route('tutor.profile.edit', [], false),
-        ));
 
         return redirect()
             ->route('admin.tutors.index')

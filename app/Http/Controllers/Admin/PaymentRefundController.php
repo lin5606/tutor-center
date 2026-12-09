@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\TaiKhoan;
-use App\Notifications\SystemNotification;
 use App\Support\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +85,7 @@ class PaymentRefundController extends Controller
      */
     public function confirmPayment($id)
     {
-        $maGiaSu = DB::transaction(function () use ($id) {
+        DB::transaction(function () use ($id) {
             $thanhToan = DB::table('thanh_toan')
                 ->where('ma_thanh_toan', $id)
                 ->lockForUpdate()
@@ -118,13 +116,7 @@ class PaymentRefundController extends Controller
                 "Đã xác nhận biên lai cho lớp #{$thanhToan->ma_lop_hoc}.",
             );
 
-            return $thanhToan->ma_gia_su;
         });
-
-        TaiKhoan::findOrFail($maGiaSu)->notify(new SystemNotification(
-            "Thanh toán cho lớp #{$id} đã được xác nhận. Lớp học đã chuyển sang trạng thái đang dạy.",
-            route('tutor.payments.index', [], false),
-        ));
 
         return back()->with(
             'success',
@@ -137,7 +129,7 @@ class PaymentRefundController extends Controller
      */
     public function rejectPayment($id)
     {
-        $maGiaSu = DB::transaction(function () use ($id) {
+        DB::transaction(function () use ($id) {
             $thanhToan = DB::table('thanh_toan')
                 ->where('ma_thanh_toan', $id)
                 ->lockForUpdate()
@@ -161,13 +153,7 @@ class PaymentRefundController extends Controller
                 "Đã từ chối biên lai thanh toán cho lớp #{$thanhToan->ma_lop_hoc}.",
             );
 
-            return $thanhToan->ma_gia_su;
         });
-
-        TaiKhoan::findOrFail($maGiaSu)->notify(new SystemNotification(
-            "Biên lai thanh toán cho lớp #{$id} đã bị từ chối. Vui lòng kiểm tra và gửi lại thông tin thanh toán.",
-            route('tutor.payments.index', [], false),
-        ));
 
         return back()->with('success', 'Đã từ chối biên lai thanh toán.');
     }
@@ -220,11 +206,6 @@ class PaymentRefundController extends Controller
                 'trang_thai' => 'cho_duyet',
                 'ngay_tao' => now(),
             ]);
-
-            TaiKhoan::findOrFail($thanhToan->ma_gia_su)->notify(new SystemNotification(
-                "Đã tạo yêu cầu hoàn phí cho giao dịch #{$thanhToan->ma_thanh_toan}.",
-                route('tutor.payments.index', [], false),
-            ));
         });
 
         return back()->with('success', 'Đã tạo phiếu hoàn phí thành công.');
@@ -252,15 +233,6 @@ class PaymentRefundController extends Controller
                 ->update([
                     'trang_thai' => 'da_hoan_tien',
                 ]);
-
-            $maGiaSu = DB::table('thanh_toan')
-                ->where('ma_thanh_toan', $phieu->ma_thanh_toan)
-                ->value('ma_gia_su');
-
-            TaiKhoan::findOrFail($maGiaSu)->notify(new SystemNotification(
-                "Yêu cầu hoàn phí #{$id} đã được duyệt.",
-                route('tutor.payments.index', [], false),
-            ));
         });
 
         return back()->with('success', 'Đã duyệt phiếu hoàn phí.');
@@ -286,15 +258,6 @@ class PaymentRefundController extends Controller
             ->update([
                 'trang_thai' => 'tu_choi',
             ]);
-
-        $maGiaSu = DB::table('thanh_toan')
-            ->where('ma_thanh_toan', $phieu->ma_thanh_toan)
-            ->value('ma_gia_su');
-
-        TaiKhoan::findOrFail($maGiaSu)->notify(new SystemNotification(
-            "Yêu cầu hoàn phí #{$id} đã bị từ chối.",
-            route('tutor.payments.index', [], false),
-        ));
 
         return back()->with('success', 'Đã từ chối phiếu hoàn phí.');
     }

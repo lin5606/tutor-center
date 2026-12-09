@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassPublicController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
 
 // Controllers Phụ huynh
@@ -33,9 +32,6 @@ use App\Http\Controllers\Admin\UserRoleController;
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/lien-he', [HomeController::class, 'contact'])->name('contact');
-Route::post('/notifications/{notificationId}/read', [NotificationController::class, 'markAsRead'])
-    ->middleware('auth')
-    ->name('notifications.read');
 
 // Các trang giới thiệu & chính sách
 Route::get('/gioi-thieu', [PageController::class, 'about'])->name('about');
@@ -234,6 +230,8 @@ Route::prefix('admin')
             Route::match(['post', 'patch'], '/thanh-toan/{id}/tu-choi', [PaymentRefundController::class, 'rejectPayment'])
                 ->whereNumber('id')
                 ->name('payments.reject');
+        });
+        Route::middleware('permission:hoan_phi.xu_ly')->group(function () {
             Route::post('/hoan-phi', [PaymentRefundController::class, 'storeRefund'])->name('refunds.store');
             Route::match(['post', 'patch'], '/hoan-phi/{id}/duyet', [PaymentRefundController::class, 'approveRefund'])
                 ->whereNumber('id')

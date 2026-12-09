@@ -25,12 +25,6 @@
         default => 'Khách',
     };
 
-    $notifications = collect();
-    $unreadNotificationCount = 0;
-    if ($user) {
-        $notifications = $user->notifications()->latest()->take(5)->get();
-        $unreadNotificationCount = $user->unreadNotifications()->count();
-    }
 @endphp
 
 <nav class="navbar navbar-expand-xl navbar-light main-header">
@@ -192,44 +186,6 @@
                             Đăng ký
                         </a>
                     @else
-                        <div class="dropdown">
-                            <button class="btn header-btn position-relative"
-                                    type="button"
-                                    data-bs-toggle="dropdown"
-                                    aria-expanded="false"
-                                    aria-label="Thông báo">
-                                <i class="bi bi-bell"></i>
-                                @if ($unreadNotificationCount > 0)
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                        {{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}
-                                    </span>
-                                @endif
-                            </button>
-
-                            <ul class="dropdown-menu dropdown-menu-end shadow p-0 mt-2"
-                                style="width: 22rem; max-width: 90vw;">
-                                <li class="px-3 py-2 fw-semibold border-bottom">Thông báo</li>
-                                @forelse ($notifications as $notification)
-                                    <li>
-                                        <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
-                                            @csrf
-                                            <button type="submit"
-                                                    class="dropdown-item text-wrap py-2 {{ $notification->read_at ? '' : 'bg-light' }}">
-                                                <span class="d-block">{{ $notification->data['message'] ?? 'Bạn có thông báo mới.' }}</span>
-                                                <small class="text-muted">
-                                                    {{ $notification->created_at->diffForHumans() }}
-                                                    @unless ($notification->read_at)
-                                                        · Chưa đọc
-                                                    @endunless
-                                                </small>
-                                            </button>
-                                        </form>
-                                    </li>
-                                @empty
-                                    <li class="px-3 py-3 text-muted small">Bạn chưa có thông báo nào.</li>
-                                @endforelse
-                            </ul>
-                        </div>
 
                         <div class="dropdown">
                             <button class="btn header-btn account-toggle dropdown-toggle"

@@ -12,7 +12,7 @@ class SubjectController extends Controller
     {
         $danhSachMonHoc = DB::table('mon_hoc')
             ->orderBy('ma_mon_hoc')
-            ->get();
+            ->paginate(10);
 
         return view('admin.subjects', compact('danhSachMonHoc'));
     }
@@ -26,11 +26,12 @@ class SubjectController extends Controller
                 'max:100',
                 'unique:mon_hoc,ten_mon_hoc',
             ],
-            'mo_ta' => ['nullable', 'string'],
+            'mo_ta' => ['nullable', 'string', 'max:2000'],
         ], [
             'ten_mon_hoc.required' => 'Vui lòng nhập tên môn học.',
             'ten_mon_hoc.max' => 'Tên môn học không được vượt quá 100 ký tự.',
             'ten_mon_hoc.unique' => 'Môn học này đã tồn tại.',
+            'mo_ta.max' => 'Mô tả môn học không được vượt quá 2.000 ký tự.',
         ]);
 
         DB::table('mon_hoc')->insert([
@@ -61,11 +62,12 @@ class SubjectController extends Controller
                 Rule::unique('mon_hoc', 'ten_mon_hoc')
                     ->ignore($id, 'ma_mon_hoc'),
             ],
-            'mo_ta' => ['nullable', 'string'],
+            'mo_ta' => ['nullable', 'string', 'max:2000'],
         ], [
             'ten_mon_hoc.required' => 'Vui lòng nhập tên môn học.',
             'ten_mon_hoc.max' => 'Tên môn học không được vượt quá 100 ký tự.',
             'ten_mon_hoc.unique' => 'Tên môn học này đã tồn tại.',
+            'mo_ta.max' => 'Mô tả môn học không được vượt quá 2.000 ký tự.',
         ]);
 
         DB::table('mon_hoc')
