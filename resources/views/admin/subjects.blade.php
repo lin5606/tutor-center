@@ -1,5 +1,7 @@
 @extends('layouts.admin')
-
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/pages/admin/subject.css') }}">
+@endpush
 @section('title', 'Quản lý môn học')
 
 @section('content')
@@ -10,22 +12,6 @@
             Thêm môn học
         </button>
     </div>
-
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
-    @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     @php($showTrash = request('tab') === 'trash')
     <ul class="nav nav-tabs mb-3" role="tablist">
@@ -46,22 +32,22 @@
     <div class="tab-content">
         <section class="tab-pane fade {{ $showTrash ? '' : 'show active' }}" id="subjects-active" role="tabpanel">
             <div class="table-responsive">
-                <table class="table table-striped align-middle">
+                <table class="table table-striped align-middle subject-table">
                     <thead>
                         <tr>
-                            <th>Mã</th>
+                            <th class="text-center">Mã</th>
                             <th>Tên môn học</th>
                             <th>Mô tả</th>
-                            <th class="text-end">Thao tác</th>
+                            <td class="subject-actions fw-bold">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($danhSachMonHoc as $monHoc)
                             <tr>
-                                <td>{{ $monHoc->ma_mon_hoc }}</td>
+                                <td class="text-center align-middle">{{ $monHoc->ma_mon_hoc }}</td>
                                 <td>{{ $monHoc->ten_mon_hoc }}</td>
-                                <td>{{ $monHoc->mo_ta ?: 'Chưa có mô tả' }}</td>
-                                <td class="text-end">
+                                <td class="subject-description">{{ $monHoc->mo_ta ?: 'Chưa có mô tả' }}</td>
+                                <td class="subject-actions">
                                     <button class="btn btn-sm btn-outline-primary" type="button"
                                             data-bs-toggle="modal"
                                             data-bs-target="#editSubject{{ $monHoc->ma_mon_hoc }}">
@@ -87,24 +73,24 @@
 
         <section class="tab-pane fade {{ $showTrash ? 'show active' : '' }}" id="subjects-trash" role="tabpanel">
             <div class="table-responsive">
-                <table class="table table-striped align-middle">
+                <table class="table table-striped align-middle subject-table">
                     <thead>
                         <tr>
-                            <th>Mã</th>
+                            <th class="text-center">Mã</th>
                             <th>Tên môn học</th>
-                            <th>Mô tả</th>
+                            <th >Mô tả</th>
                             <th>Ngày xóa</th>
-                            <th class="text-end">Thao tác</th>
+                            <td class="subject-actions fw-bold">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($danhSachMonHocDaXoa as $monHoc)
                             <tr>
-                                <td>{{ $monHoc->ma_mon_hoc }}</td>
+                                <td class="text-center">{{ $monHoc->ma_mon_hoc }}</td>
                                 <td>{{ $monHoc->ten_mon_hoc }}</td>
-                                <td>{{ $monHoc->mo_ta ?: 'Chưa có mô tả' }}</td>
-                                <td>{{ \Illuminate\Support\Carbon::parse($monHoc->deleted_at)->format('d/m/Y H:i') }}</td>
-                                <td class="text-end">
+                                <td class="subject-description">{{ $monHoc->mo_ta ?: 'Chưa có mô tả' }}</td>
+                                <td class="subject-delete-date">{{ \Illuminate\Support\Carbon::parse($monHoc->deleted_at)->format('d/m/Y H:i') }}</td>
+                                <td class="subject-actions fw-bold">
                                     <form action="{{ route('admin.subjects.restore', $monHoc->ma_mon_hoc) }}"
                                           method="POST" class="d-inline">
                                         @csrf
