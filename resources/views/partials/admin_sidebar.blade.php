@@ -66,7 +66,7 @@
         <header class="admin-header">
             <h1 class="admin-page-title">
                 <i class="@yield('page_icon', 'bi bi-speedometer2') me-2"></i>
-                @yield('page_title', 'Dashboard Tổng quan')
+                <span id="adminPageTitle">@yield('page_title', 'Dashboard Tổng quan')</span>
             </h1>
 
             <div class="admin-header-actions">
@@ -97,3 +97,11 @@
         </main>
     </div>
 </div>
+<script>
+    const activeMenuLabel = document.querySelector('.admin-menu a.active span');
+    const adminPageTitle = document.getElementById('adminPageTitle');
+
+    if (activeMenuLabel && adminPageTitle) {
+        adminPageTitle.textContent = activeMenuLabel.textContent.trim();
+    }
+</script>
