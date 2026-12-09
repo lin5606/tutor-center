@@ -40,13 +40,10 @@
                         <form action="{{ route('tutor.payments.submit', $firstLop->ma_lop_hoc) }}"
                               method="POST" enctype="multipart/form-data" id="form-thanh-toan">
                             @csrf
-                            <div class="mb-3">
-                                <label class="form-label">Số tiền (VNĐ)</label>
-                                <input type="number" name="so_tien"
-                                       class="form-control @error('so_tien') is-invalid @enderror"
-                                       value="{{ old('so_tien') }}" min="0" step="1000" required>
-                                @error('so_tien') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <div class="alert alert-info py-2">
+                                Số tiền phí nhận lớp sẽ được hiển thị khi bạn chọn lớp cần thanh toán.
                             </div>
+        
                             <div class="mb-3">
                                 <label class="form-label">Phương thức thanh toán</label>
                                 <select name="phuong_thuc"
@@ -95,6 +92,7 @@
                                     <th>Phương thức</th>
                                     <th>Trạng thái</th>
                                     <th>Ngày tạo</th>
+                                    <th>Hoàn phí</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -114,10 +112,40 @@
                                             </span>
                                         </td>
                                         <td>{{ $tt->ngay_tao?->format('d/m/Y') }}</td>
+                                        <td>
+                                            @foreach($tt->hoanPhi as $hoanPhi)
+                                                <div class="small mb-1">
+                                                    <span class="badge {{ $hoanPhi->trang_thai->badgeClass() }}">
+                                                        {{ $hoanPhi->trang_thai->label() }}
+                                                    </span>
+                                                    {{ number_format($hoanPhi->so_tien_hoan, 0, ',', '.') }} đ
+                                                </div>
+                                            @endforeach
+
+                                            @if ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::DaXacNhan
+                                                && $tt->so_tien_con_lai_hoan_phi > 0)
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-primary mt-1"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#requestRefundModal"
+                                                        data-payment-id="{{ $tt->ma_thanh_toan }}"
+                                                        data-remaining="{{ number_format($tt->so_tien_con_lai_hoan_phi, 2, '.', '') }}"
+                                                        data-payment-code="{{ $tt->ma_giao_dich ?: '#PAY-' . $tt->ma_thanh_toan }}">
+                                                    Yêu cầu hoàn phí
+                                                </button>
+                                                <div class="small text-muted mt-1">
+                                                    Còn tối đa {{ number_format($tt->so_tien_con_lai_hoan_phi, 0, ',', '.') }} đ
+                                                </div>
+                                            @elseif ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::DaXacNhan)
+                                                <span class="small text-muted">Đã yêu cầu hết số tiền có thể hoàn</span>
+                                            @else
+                                                <span class="small text-muted">Chỉ áp dụng với giao dịch đã xác nhận</span>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="text-center py-3 text-muted">Chưa có giao dịch.</td>
+                                        <td colspan="7" class="text-center py-3 text-muted">Chưa có giao dịch.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -128,6 +156,111 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="requestRefundModal" tabindex="-1" aria-labelledby="requestRefundModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="requestRefundForm"
+                  action="{{ route('tutor.payments.refunds.store', ['id' => '__PAYMENT_ID__']) }}"
+                  method="POST">
+                @csrf
+                <input type="hidden" name="refund_payment_id" id="refund_payment_id" value="{{ old('refund_payment_id') }}">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="requestRefundModalLabel">Yêu cầu hoàn phí</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">
+                        Giao dịch <strong id="refundPaymentCode"></strong>.
+                        Yêu cầu sẽ được gửi Admin duyệt.
+                    </p>
+
+                    <div class="mb-3">
+                        <label for="refundAmount" class="form-label">Số tiền đề xuất (VNĐ)</label>
+                        <input type="number"
+                               class="form-control @error('so_tien_hoan') is-invalid @enderror"
+                               id="refundAmount"
+                               name="so_tien_hoan"
+                               min="0.01"
+                               step="0.01"
+                               value="{{ old('so_tien_hoan') }}"
+                               required>
+                        <small class="form-text text-muted" id="refundRemaining"></small>
+                        @error('so_tien_hoan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="refundReason" class="form-label">Lý do hoàn phí</label>
+                        <textarea class="form-control @error('ly_do_hoan') is-invalid @enderror"
+                                  id="refundReason"
+                                  name="ly_do_hoan"
+                                  rows="4"
+                                  maxlength="2000"
+                                  required>{{ old('ly_do_hoan') }}</textarea>
+                        @error('ly_do_hoan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('requestRefundModal');
+    const form = document.getElementById('requestRefundForm');
+    const amount = document.getElementById('refundAmount');
+    const paymentId = document.getElementById('refund_payment_id');
+    const paymentCode = document.getElementById('refundPaymentCode');
+    const remaining = document.getElementById('refundRemaining');
+    const actionTemplate = @json(route('tutor.payments.refunds.store', ['id' => '__PAYMENT_ID__']));
+
+    function selectPayment(button, preserveValues) {
+        const id = button.dataset.paymentId;
+        const maxAmount = button.dataset.remaining;
+
+        form.action = actionTemplate.replace('__PAYMENT_ID__', id);
+        paymentId.value = id;
+        amount.max = maxAmount;
+        paymentCode.textContent = button.dataset.paymentCode;
+        remaining.textContent = 'Số tiền còn có thể yêu cầu: ' + Number(maxAmount).toLocaleString('vi-VN') + ' đ.';
+
+        if (!preserveValues) {
+            amount.value = '';
+            document.getElementById('refundReason').value = '';
+        }
+    }
+
+    document.querySelectorAll('[data-bs-toggle="modal"][data-payment-id]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            selectPayment(button, false);
+        });
+    });
+
+    const oldPaymentId = @json(old('refund_payment_id'));
+    if (oldPaymentId) {
+        const button = Array.from(document.querySelectorAll('[data-bs-toggle="modal"][data-payment-id]'))
+            .find(function (candidate) {
+                return candidate.dataset.paymentId === String(oldPaymentId);
+            });
+        if (button) {
+            selectPayment(button, true);
+            bootstrap.Modal.getOrCreateInstance(modal).show();
+        }
+    }
+});
+</script>
+@endpush
 
 @if($lopChoDongPhi->count() > 1)
 @push('scripts')
