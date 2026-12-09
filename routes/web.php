@@ -182,16 +182,20 @@ Route::prefix('gia-su')
 */
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'role:Quản trị viên'])
+    ->middleware(['auth', 'admin.access'])
     ->group(function () {
+        Route::get('/', [DashboardController::class, 'home'])->name('home');
+
         // Dashboard tổng quan
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->middleware('permission:tong_quan.xem')
             ->name('dashboard');
 
         // Người dùng & Phân quyền RBAC
-        Route::middleware('permission:nguoi_dung.quan_ly')->group(function () {
+        Route::middleware(['role:Quản trị viên', 'permission:nguoi_dung.quan_ly'])->group(function () {
             Route::get('/nguoi-dung', [UserRoleController::class, 'index'])->name('users.index');
+            Route::post('/nguoi-dung/nhan-vien-quan-ly', [UserRoleController::class, 'storeManagerAccount'])
+                ->name('users.store_manager');
             Route::delete('/nguoi-dung/{taiKhoan}', [UserRoleController::class, 'destroy'])
                 ->whereNumber('taiKhoan')
                 ->name('users.destroy');
@@ -209,7 +213,7 @@ Route::prefix('admin')
                 ->name('users.roles');
         });
 
-        Route::middleware('permission:vai_tro.phan_quyen')->group(function () {
+        Route::middleware(['role:Quản trị viên', 'permission:vai_tro.phan_quyen'])->group(function () {
             Route::post('/vai-tro', [UserRoleController::class, 'storeRole'])->name('roles.store');
             Route::match(['post', 'put'], '/vai-tro/{vaiTro}/quyen-han', [UserRoleController::class, 'updateRolePermissions'])
                 ->whereNumber('vaiTro')
@@ -249,7 +253,6 @@ Route::prefix('admin')
         Route::middleware('permission:lop_hoc.duyet')->group(function () {
             Route::get('/lop-hoc/xuat-csv', [ClassManagementController::class, 'exportCsv'])
                 ->name('classes.export');
-            Route::get('/lop-hoc', [ClassManagementController::class, 'index'])->name('classes.index');
             Route::post('/lop-hoc/{id}/duyet', [ClassManagementController::class, 'approve'])
                 ->whereNumber('id')
                 ->name('classes.approve');
@@ -260,6 +263,10 @@ Route::prefix('admin')
                 ->whereNumber('id')
                 ->name('classes.print');
         });
+
+        Route::get('/lop-hoc', [ClassManagementController::class, 'index'])
+            ->middleware('permission.any:lop_hoc.duyet,lop_hoc.ghep_lop')
+            ->name('classes.index');
 
         // Ghép lớp
         Route::middleware('permission:lop_hoc.ghep_lop')->group(function () {
@@ -273,9 +280,12 @@ Route::prefix('admin')
 
         // Thanh toán & Hoàn phí
         Route::get('/thanh-toan/xuat-csv', [PaymentRefundController::class, 'exportReport'])
+            ->middleware('permission.any:thanh_toan.xac_nhan,hoan_phi.xu_ly')
             ->name('payments.export');
+        Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])
+            ->middleware('permission.any:thanh_toan.xac_nhan,hoan_phi.xu_ly')
+            ->name('payments.index');
         Route::middleware('permission:thanh_toan.xac_nhan')->group(function () {
-            Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
             Route::get('/thanh-toan/{id}/in', [PaymentRefundController::class, 'printPaymentReceipt'])
                 ->whereNumber('id')
                 ->name('payments.print');
@@ -287,7 +297,6 @@ Route::prefix('admin')
                 ->name('payments.reject');
         });
         Route::middleware('permission:hoan_phi.xu_ly')->group(function () {
-            Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
             Route::get('/hoan-phi/{id}/in', [PaymentRefundController::class, 'printRefundReceipt'])
                 ->whereNumber('id')
                 ->name('refunds.print');

@@ -36,25 +36,29 @@
 
     {{-- TABS --}}
     <ul class="nav nav-tabs payment-tabs" role="tablist">
-        <li class="nav-item">
-            <button class="nav-link active"
-                    data-bs-toggle="tab"
-                    data-bs-target="#payment-tab"
-                    type="button">
-                <i class="bi bi-wallet2 me-1"></i>
-                Thu phí nhận lớp
-            </button>
-        </li>
+        @if ($canManagePayments)
+            <li class="nav-item">
+                <button class="nav-link {{ $canManageRefunds ? '' : 'active' }}"
+                        data-bs-toggle="tab"
+                        data-bs-target="#payment-tab"
+                        type="button">
+                    <i class="bi bi-wallet2 me-1"></i>
+                    Thu phí nhận lớp
+                </button>
+            </li>
+        @endif
 
-        <li class="nav-item">
-            <button class="nav-link"
-                    data-bs-toggle="tab"
-                    data-bs-target="#refund-tab"
-                    type="button">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>
-                Hoàn phí&nbsp;
-            </button>
-        </li>
+        @if ($canManageRefunds)
+            <li class="nav-item">
+                <button class="nav-link {{ $canManagePayments ? '' : 'active' }}"
+                        data-bs-toggle="tab"
+                        data-bs-target="#refund-tab"
+                        type="button">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Hoàn phí&nbsp;
+                </button>
+            </li>
+        @endif
     </ul>
 
     <div class="tab-content">
@@ -62,7 +66,8 @@
         {{-- ================================================= --}}
         {{-- TAB 1: THANH TOÁN --}}
         {{-- ================================================= --}}
-        <div class="tab-pane fade show active" id="payment-tab" role="tabpanel">
+        @if ($canManagePayments)
+        <div class="tab-pane fade {{ $canManageRefunds ? '' : 'show active' }}" id="payment-tab" role="tabpanel">
 
             <div class="payment-panel">
                 <div class="panel-heading">
@@ -148,35 +153,39 @@
                                     <td>
                                         @if ($thanhToan->trang_thai === 'cho_xac_nhan')
                                             <div class="d-flex flex-wrap gap-2">
-                                                <form action="{{ route('admin.payments.confirm', $thanhToan->ma_thanh_toan) }}"
-                                                      method="POST"
-                                                      onsubmit="return confirm('Xác nhận giao dịch thanh toán này?');">
-                                                    @csrf
-                                                    @method('PATCH')
+                                                @if (auth()->user()->hasPermission('thanh_toan.xac_nhan'))
+                                                    <form action="{{ route('admin.payments.confirm', $thanhToan->ma_thanh_toan) }}"
+                                                          method="POST"
+                                                          onsubmit="return confirm('Xác nhận giao dịch thanh toán này?');">
+                                                        @csrf
+                                                        @method('PATCH')
 
-                                                    <button type="submit" class="btn-confirm-payment">
-                                                        <i class="bi bi-check-circle"></i>
-                                                        Xác nhận
-                                                    </button>
-                                                </form>
-                                                <form action="{{ route('admin.payments.reject', $thanhToan->ma_thanh_toan) }}"
-                                                      method="POST"
-                                                      onsubmit="return confirm('Từ chối biên lai thanh toán này?');">
-                                                    @csrf
-                                                    @method('PATCH')
+                                                        <button type="submit" class="btn-confirm-payment">
+                                                            <i class="bi bi-check-circle"></i>
+                                                            Xác nhận
+                                                        </button>
+                                                    </form>
+                                                    <form action="{{ route('admin.payments.reject', $thanhToan->ma_thanh_toan) }}"
+                                                          method="POST"
+                                                          onsubmit="return confirm('Từ chối biên lai thanh toán này?');">
+                                                        @csrf
+                                                        @method('PATCH')
 
-                                                    <button type="submit" class="btn-reject-payment">
-                                                        <i class="bi bi-x-circle"></i>
-                                                        Từ chối
-                                                    </button>
-                                                </form>
+                                                        <button type="submit" class="btn-reject-payment">
+                                                            <i class="bi bi-x-circle"></i>
+                                                            Từ chối
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             </div>
                                         @elseif ($thanhToan->trang_thai === 'da_xac_nhan')
                                             <div>
                                                 <span class="text-success">Đã xử lý</span>
-                                                <a class="d-block small" href="{{ route('admin.payments.print', $thanhToan->ma_thanh_toan) }}" target="_blank" rel="noopener">
-                                                    <i class="bi bi-printer"></i> In biên nhận
-                                                </a>
+                                                @if (auth()->user()->hasPermission('thanh_toan.xac_nhan'))
+                                                    <a class="d-block small" href="{{ route('admin.payments.print', $thanhToan->ma_thanh_toan) }}" target="_blank" rel="noopener">
+                                                        <i class="bi bi-printer"></i> In biên nhận
+                                                    </a>
+                                                @endif
                                             </div>
 
                                         @elseif ($thanhToan->trang_thai === 'that_bai')
@@ -230,12 +239,14 @@
             </div>
 
         </div>
+        @endif
 
 
         {{-- ================================================= --}}
         {{-- TAB 2: HOÀN PHÍ --}}
         {{-- ================================================= --}}
-        <div class="tab-pane fade" id="refund-tab" role="tabpanel">
+        @if ($canManageRefunds)
+        <div class="tab-pane fade {{ $canManagePayments ? '' : 'show active' }}" id="refund-tab" role="tabpanel">
 
             <div class="refund-layout">
 
@@ -371,23 +382,25 @@
 
                                         <td>
                                             <div class="refund-actions">
-                                                <form action="{{ route('admin.refunds.approve', $phieu->ma_hoan_phi) }}"
-                                                      method="POST"
-                                                      onsubmit="return confirm('Xác nhận duyệt yêu cầu hoàn phí này?');">
-                                                    @csrf
-                                                    @method('PATCH')
+                                                @if (auth()->user()->hasPermission('hoan_phi.xu_ly'))
+                                                    <form action="{{ route('admin.refunds.approve', $phieu->ma_hoan_phi) }}"
+                                                          method="POST"
+                                                          onsubmit="return confirm('Xác nhận duyệt yêu cầu hoàn phí này?');">
+                                                        @csrf
+                                                        @method('PATCH')
 
-                                                    <button type="submit" class="btn-approve-refund">Duyệt</button>
-                                                </form>
+                                                        <button type="submit" class="btn-approve-refund">Duyệt</button>
+                                                    </form>
 
-                                                <form action="{{ route('admin.refunds.reject', $phieu->ma_hoan_phi) }}"
-                                                      method="POST"
-                                                      onsubmit="return confirm('Bạn có chắc muốn từ chối yêu cầu này?');">
-                                                    @csrf
-                                                    @method('PATCH')
+                                                    <form action="{{ route('admin.refunds.reject', $phieu->ma_hoan_phi) }}"
+                                                          method="POST"
+                                                          onsubmit="return confirm('Bạn có chắc muốn từ chối yêu cầu này?');">
+                                                        @csrf
+                                                        @method('PATCH')
 
-                                                    <button type="submit" class="btn-reject-refund">Từ chối</button>
-                                                </form>
+                                                        <button type="submit" class="btn-reject-refund">Từ chối</button>
+                                                    </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>
@@ -467,6 +480,7 @@
 
             </div>
         </div>
+        @endif
     </div>
 </div>
 

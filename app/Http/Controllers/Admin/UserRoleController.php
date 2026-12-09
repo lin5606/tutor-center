@@ -8,9 +8,11 @@ use App\Models\QuyenHan;
 use App\Models\TaiKhoan;
 use App\Models\VaiTro;
 use App\Support\AuditLogger;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class UserRoleController extends Controller
 {
@@ -44,6 +46,7 @@ class UserRoleController extends Controller
 
         $taiKhoans = $query->paginate(10)->withQueryString();
         $vaiTros   = VaiTro::with('quyenHans')->orderBy('ma_vai_tro')->get();
+        $vaiTroNhanVien = $this->managerRoleQuery()->with('quyenHans')->orderBy('ma_vai_tro')->get();
 
         // Nhóm quyền hạn theo nhom_chuc_nang để hiển thị checkbox theo nhóm
         $quyenTheoNhom = QuyenHan::orderBy('nhom_chuc_nang')
@@ -59,14 +62,72 @@ class UserRoleController extends Controller
             'taiKhoans',
             'taiKhoanTrongThungRac',
             'vaiTros',
+            'vaiTroNhanVien',
             'quyenTheoNhom',
         ));
+    }
+
+    public function storeManagerAccount(Request $request)
+    {
+        $validated = $request->validate([
+            'ho_ten' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:100', 'unique:tai_khoan,email'],
+            'so_dien_thoai' => ['required', 'regex:/^0[0-9]{9,10}$/', 'unique:tai_khoan,so_dien_thoai'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'vai_tros' => ['required', 'array', 'min:1'],
+            'vai_tros.*' => ['required', 'integer', 'distinct', 'exists:vai_tro,ma_vai_tro'],
+        ], [
+            'ho_ten.required' => 'Vui lòng nhập họ và tên nhân viên.',
+            'email.required' => 'Vui lòng nhập email.',
+            'email.email' => 'Email không đúng định dạng.',
+            'email.unique' => 'Email này đã được sử dụng.',
+            'so_dien_thoai.required' => 'Vui lòng nhập số điện thoại.',
+            'so_dien_thoai.regex' => 'Số điện thoại phải bắt đầu bằng số 0 và gồm 10–11 chữ số.',
+            'so_dien_thoai.unique' => 'Số điện thoại này đã được đăng ký.',
+            'password.min' => 'Mật khẩu phải có ít nhất 8 ký tự.',
+            'password.confirmed' => 'Mật khẩu xác nhận không khớp.',
+            'vai_tros.required' => 'Vui lòng chọn ít nhất một vai trò đã được cấp quyền quản lý.',
+        ]);
+
+        $selectedRoleIds = array_map('intval', $validated['vai_tros']);
+        $allowedRoleIds = $this->managerRoleQuery()
+            ->whereIn('ma_vai_tro', $selectedRoleIds)
+            ->pluck('ma_vai_tro')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        if (count($allowedRoleIds) !== count($selectedRoleIds)) {
+            return back()
+                ->withErrors(['vai_tros' => 'Chỉ có thể gán vai trò nhân viên quản lý đã được cấp quyền chức năng.'])
+                ->withInput($request->except(['password', 'password_confirmation']));
+        }
+
+        $taiKhoan = DB::transaction(function () use ($validated, $selectedRoleIds) {
+            $taiKhoan = TaiKhoan::create([
+                'ho_ten' => $validated['ho_ten'],
+                'email' => $validated['email'],
+                'so_dien_thoai' => $validated['so_dien_thoai'],
+                'mat_khau' => Hash::make($validated['password']),
+                'trang_thai' => TrangThaiTaiKhoan::HoatDong,
+            ]);
+
+            $taiKhoan->vaiTros()->sync($selectedRoleIds);
+
+            return $taiKhoan;
+        });
+
+        return redirect()->route('admin.users.index')
+            ->with('success', "Đã tạo tài khoản nhân viên quản lý cho {$taiKhoan->ho_ten}.");
     }
 
     public function destroy(TaiKhoan $taiKhoan)
     {
         if ($taiKhoan->mataikhoan === Auth::id()) {
             return back()->with('error', 'Bạn không thể xóa tài khoản đang đăng nhập.');
+        }
+
+        if ($taiKhoan->hasRole('Quản trị viên')) {
+            return back()->with('error', 'Không thể đưa tài khoản Quản trị viên vào thùng rác.');
         }
 
         $taiKhoan->delete();
@@ -100,6 +161,11 @@ class UserRoleController extends Controller
         if ($taiKhoan->mataikhoan === Auth::id()) {
             return redirect()->route('admin.users.index', ['tab' => 'trash'])
                 ->with('error', 'Bạn không thể xóa vĩnh viễn tài khoản đang đăng nhập.');
+        }
+
+        if ($taiKhoan->hasRole('Quản trị viên')) {
+            return redirect()->route('admin.users.index', ['tab' => 'trash'])
+                ->with('error', 'Không thể xóa vĩnh viễn tài khoản Quản trị viên.');
         }
 
         $hasClasses = DB::table('lop_hoc')
@@ -136,6 +202,10 @@ class UserRoleController extends Controller
     {
         if ($taiKhoan->mataikhoan === Auth::id()) {
             return back()->with('error', 'Bạn không thể tự khóa tài khoản đang đăng nhập.');
+        }
+
+        if ($taiKhoan->hasRole('Quản trị viên')) {
+            return back()->with('error', 'Không thể khóa tài khoản Quản trị viên.');
         }
 
         $trangThaiMoi = $taiKhoan->trang_thai === TrangThaiTaiKhoan::HoatDong
@@ -177,16 +247,16 @@ class UserRoleController extends Controller
             return back()->with('error', 'Không thể cập nhật vai trò cho tài khoản đang bị khóa.');
         }
 
-        if (
-            (int) $taiKhoan->getKey() === (int) Auth::id()
-            && $taiKhoan->hasRole('Quản trị viên')
-        ) {
-            $adminRoleId = VaiTro::where('ten_vai_tro', 'Quản trị viên')->value('ma_vai_tro');
-            $submittedRoleIds = array_map('intval', $validated['vai_tros']);
+        $adminRoleId = (int) VaiTro::where('ten_vai_tro', 'Quản trị viên')->value('ma_vai_tro');
+        $submittedRoleIds = array_map('intval', $validated['vai_tros']);
+        $isAdminAccount = $taiKhoan->hasRole('Quản trị viên');
 
-            if (! in_array((int) $adminRoleId, $submittedRoleIds, true)) {
-                return back()->with('error', 'Bạn không thể tự gỡ vai trò Quản trị viên của tài khoản đang đăng nhập.');
-            }
+        if (! $isAdminAccount && $adminRoleId && in_array($adminRoleId, $submittedRoleIds, true)) {
+            return back()->with('error', 'Không thể gán vai trò toàn quyền Quản trị viên cho nhân viên.');
+        }
+
+        if ($isAdminAccount && ! in_array($adminRoleId, $submittedRoleIds, true)) {
+            return back()->with('error', 'Không thể gỡ vai trò toàn quyền khỏi tài khoản Quản trị viên.');
         }
 
         DB::transaction(function () use ($taiKhoan, $validated) {
@@ -214,15 +284,41 @@ class UserRoleController extends Controller
     // Cập nhật danh sách quyền hạn cho một vai trò
     public function updateRolePermissions(Request $request, VaiTro $vaiTro)
     {
+        if ($vaiTro->ten_vai_tro === 'Quản trị viên') {
+            return back()->with('error', 'Vai trò Quản trị viên luôn có toàn quyền và không thể chỉnh sửa.');
+        }
+
         $validated = $request->validate([
             'quyen_hans'   => ['nullable', 'array'],
             'quyen_hans.*' => ['exists:quyen_han,ma_quyen'],
         ]);
+
+        $quyenQuanTriHeThong = QuyenHan::whereIn('ten_quyen', [
+            'nguoi_dung.quan_ly',
+            'vai_tro.phan_quyen',
+        ])->whereIn('ma_quyen', $validated['quyen_hans'] ?? [])->exists();
+
+        if ($quyenQuanTriHeThong) {
+            return back()->with(
+                'error',
+                'Quyền quản lý tài khoản và phân quyền chỉ dành cho Quản trị viên.',
+            );
+        }
 
         DB::transaction(function () use ($vaiTro, $validated) {
             $vaiTro->quyenHans()->sync($validated['quyen_hans'] ?? []);
         });
 
         return back()->with('success', "Đã cập nhật quyền hạn cho vai trò \"{$vaiTro->ten_vai_tro}\".");
+    }
+
+    private function managerRoleQuery(): Builder
+    {
+        return VaiTro::query()
+            ->whereNotIn('ten_vai_tro', ['Quản trị viên', 'Gia sư', 'Phụ huynh'])
+            ->whereHas('quyenHans', fn ($query) => $query->whereIn(
+                'ten_quyen',
+                TaiKhoan::ADMIN_PANEL_PERMISSIONS,
+            ));
     }
 }

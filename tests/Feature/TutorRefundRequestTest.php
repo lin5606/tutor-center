@@ -188,10 +188,21 @@ class TutorRefundRequestTest extends TestCase
             ],
         ]);
 
-        $view = (new PaymentRefundController)->index();
+        $request = Request::create('/admin/thanh-toan');
+        $request->setUserResolver(fn () => new class
+        {
+            public function hasPermission(string $permission): bool
+            {
+                return $permission === 'hoan_phi.xu_ly';
+            }
+        });
+
+        $view = (new PaymentRefundController)->index($request);
 
         $this->assertCount(1, $view->getData()['danhSachYeuCauHoanPhi']);
         $this->assertCount(1, $view->getData()['danhSachHoanPhi']);
+        $this->assertCount(0, $view->getData()['danhSachThanhToan']);
+        $this->assertFalse($view->getData()['canManagePayments']);
         $this->assertSame(
             'Gia sư',
             $view->getData()['danhSachYeuCauHoanPhi']->first()->ten_gia_su

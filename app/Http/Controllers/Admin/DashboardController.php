@@ -13,9 +13,33 @@ use App\Models\LopHoc;
 use App\Models\TaiKhoan;
 use App\Models\ThanhToan;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    public function home(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $pages = [
+            'tong_quan.xem' => 'admin.dashboard',
+            'gia_su.duyet' => 'admin.tutors.index',
+            'mon_hoc.quan_ly' => 'admin.subjects.index',
+            'lop_hoc.duyet' => 'admin.classes.index',
+            'lop_hoc.ghep_lop' => 'admin.classes.index',
+            'thanh_toan.xac_nhan' => 'admin.payments.index',
+            'hoan_phi.xu_ly' => 'admin.payments.index',
+        ];
+
+        foreach ($pages as $permission => $route) {
+            if ($user->hasPermission($permission)) {
+                return redirect()->route($route);
+            }
+        }
+
+        abort(403);
+    }
+
     public function index(): View
     {
         $thoiDiemBaoCao = now();

@@ -13,50 +13,58 @@ class PaymentRefundController extends Controller
     /**
      * Trang quản lý thanh toán và hoàn phí.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $user = $request->user();
+        $canManagePayments = $user->hasPermission('thanh_toan.xac_nhan');
+        $canManageRefunds = $user->hasPermission('hoan_phi.xu_ly');
+
         // Danh sách giao dịch thanh toán
-        $danhSachThanhToan = DB::table('thanh_toan as tt')
-            ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
-            ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
-            ->join('tai_khoan as ph', 'lh.ma_phu_huynh', '=', 'ph.mataikhoan')
-            ->select(
-                'tt.*',
-                'lh.tieu_de',
-                'lh.trang_thai as trang_thai_lop',
-                'gs.ho_ten as ten_gia_su',
-                'ph.ho_ten as ten_phu_huynh'
-            )
-            ->orderByDesc('tt.ngay_tao')
-            ->get();
+        $danhSachThanhToan = $canManagePayments
+            ? DB::table('thanh_toan as tt')
+                ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
+                ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
+                ->join('tai_khoan as ph', 'lh.ma_phu_huynh', '=', 'ph.mataikhoan')
+                ->select(
+                    'tt.*',
+                    'lh.tieu_de',
+                    'lh.trang_thai as trang_thai_lop',
+                    'gs.ho_ten as ten_gia_su',
+                    'ph.ho_ten as ten_phu_huynh'
+                )
+                ->orderByDesc('tt.ngay_tao')
+                ->get()
+            : collect();
 
         // Chỉ giao dịch đã xác nhận mới được chọn để tạo phiếu hoàn phí
-        $giaoDichCoTheHoan = DB::table('thanh_toan as tt')
-            ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
-            ->where('tt.trang_thai', 'da_xac_nhan')
-            ->select(
-                'tt.ma_thanh_toan',
-                'tt.so_tien',
-                'tt.ma_giao_dich',
-                'gs.ho_ten as ten_gia_su',
-            )
-            ->orderByDesc('tt.ngay_tao')
-            ->get()
-            ->map(function ($giaoDich) {
-                $daHoan = DB::table('hoan_phi')
-                    ->where('ma_thanh_toan', $giaoDich->ma_thanh_toan)
-                    ->where('trang_thai', '!=', 'tu_choi')
-                    ->sum('so_tien_hoan');
+        $giaoDichCoTheHoan = $canManageRefunds
+            ? DB::table('thanh_toan as tt')
+                ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
+                ->where('tt.trang_thai', 'da_xac_nhan')
+                ->select(
+                    'tt.ma_thanh_toan',
+                    'tt.so_tien',
+                    'tt.ma_giao_dich',
+                    'gs.ho_ten as ten_gia_su',
+                )
+                ->orderByDesc('tt.ngay_tao')
+                ->get()
+                ->map(function ($giaoDich) {
+                    $daHoan = DB::table('hoan_phi')
+                        ->where('ma_thanh_toan', $giaoDich->ma_thanh_toan)
+                        ->where('trang_thai', '!=', 'tu_choi')
+                        ->sum('so_tien_hoan');
 
-                $giaoDich->so_tien_con_lai = max(
-                    0,
-                    (float) $giaoDich->so_tien - (float) $daHoan
-                );
+                    $giaoDich->so_tien_con_lai = max(
+                        0,
+                        (float) $giaoDich->so_tien - (float) $daHoan
+                    );
 
-                return $giaoDich;
-            })
-            ->filter(fn ($giaoDich) => $giaoDich->so_tien_con_lai > 0)
-            ->values();
+                    return $giaoDich;
+                })
+                ->filter(fn ($giaoDich) => $giaoDich->so_tien_con_lai > 0)
+                ->values()
+            : collect();
 
         $queryHoanPhi = function () {
             return DB::table('hoan_phi as hp')
@@ -75,17 +83,23 @@ class PaymentRefundController extends Controller
                 );
         };
 
-        $danhSachYeuCauHoanPhi = $queryHoanPhi()
-            ->where('hp.trang_thai', 'cho_duyet')
-            ->orderBy('hp.ngay_tao')
-            ->get();
+        $danhSachYeuCauHoanPhi = $canManageRefunds
+            ? $queryHoanPhi()
+                ->where('hp.trang_thai', 'cho_duyet')
+                ->orderBy('hp.ngay_tao')
+                ->get()
+            : collect();
 
-        $danhSachHoanPhi = $queryHoanPhi()
-            ->where('hp.trang_thai', '!=', 'cho_duyet')
-            ->orderByDesc('hp.ngay_tao')
-            ->get();
+        $danhSachHoanPhi = $canManageRefunds
+            ? $queryHoanPhi()
+                ->where('hp.trang_thai', '!=', 'cho_duyet')
+                ->orderByDesc('hp.ngay_tao')
+                ->get()
+            : collect();
 
         return view('admin.payments_refunds', compact(
+            'canManagePayments',
+            'canManageRefunds',
             'danhSachThanhToan',
             'giaoDichCoTheHoan',
             'danhSachYeuCauHoanPhi',
@@ -142,54 +156,61 @@ class PaymentRefundController extends Controller
             ? $filters['from'].'_den_'.$filters['to']
             : $filters['month'];
 
-        return response()->streamDownload(function () use ($applyDateFilter) {
+        $canManagePayments = $user->hasPermission('thanh_toan.xac_nhan');
+        $canManageRefunds = $user->hasPermission('hoan_phi.xu_ly');
+
+        return response()->streamDownload(function () use ($applyDateFilter, $canManagePayments, $canManageRefunds) {
             $output = fopen('php://output', 'w');
             fwrite($output, "\xEF\xBB\xBF");
             fputcsv($output, ['Loại giao dịch', 'Mã phiếu', 'Mã giao dịch', 'Lớp học', 'Gia sư', 'Ngày', 'Số tiền (VND)', 'Trạng thái']);
 
-            $thanhToans = $applyDateFilter(
-                DB::table('thanh_toan as tt')
-                    ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
-                    ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
-                    ->where('tt.trang_thai', 'da_xac_nhan')
-                    ->select('tt.ma_thanh_toan', 'tt.ma_giao_dich', 'tt.so_tien', 'tt.ngay_tao', 'lh.tieu_de', 'gs.ho_ten as ten_gia_su'),
-                'tt.ngay_tao'
-            )->orderBy('tt.ngay_tao')->cursor();
+            if ($canManagePayments) {
+                $thanhToans = $applyDateFilter(
+                    DB::table('thanh_toan as tt')
+                        ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
+                        ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
+                        ->where('tt.trang_thai', 'da_xac_nhan')
+                        ->select('tt.ma_thanh_toan', 'tt.ma_giao_dich', 'tt.so_tien', 'tt.ngay_tao', 'lh.tieu_de', 'gs.ho_ten as ten_gia_su'),
+                    'tt.ngay_tao'
+                )->orderBy('tt.ngay_tao')->cursor();
 
-            foreach ($thanhToans as $thanhToan) {
-                fputcsv($output, [
-                    'Thu phí',
-                    '#PAY-'.$thanhToan->ma_thanh_toan,
-                    $this->safeCsvValue($thanhToan->ma_giao_dich),
-                    $this->safeCsvValue($thanhToan->tieu_de),
-                    $this->safeCsvValue($thanhToan->ten_gia_su),
-                    $thanhToan->ngay_tao,
-                    $thanhToan->so_tien,
-                    'Đã xác nhận',
-                ]);
+                foreach ($thanhToans as $thanhToan) {
+                    fputcsv($output, [
+                        'Thu phí',
+                        '#PAY-'.$thanhToan->ma_thanh_toan,
+                        $this->safeCsvValue($thanhToan->ma_giao_dich),
+                        $this->safeCsvValue($thanhToan->tieu_de),
+                        $this->safeCsvValue($thanhToan->ten_gia_su),
+                        $thanhToan->ngay_tao,
+                        $thanhToan->so_tien,
+                        'Đã xác nhận',
+                    ]);
+                }
             }
 
-            $hoanPhis = $applyDateFilter(
-                DB::table('hoan_phi as hp')
-                    ->join('thanh_toan as tt', 'hp.ma_thanh_toan', '=', 'tt.ma_thanh_toan')
-                    ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
-                    ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
-                    ->where('hp.trang_thai', 'da_hoan_tien')
-                    ->select('hp.ma_hoan_phi', 'hp.so_tien_hoan', 'hp.ngay_tao', 'tt.ma_giao_dich', 'tt.ma_thanh_toan', 'lh.tieu_de', 'gs.ho_ten as ten_gia_su'),
-                'hp.ngay_tao'
-            )->orderBy('hp.ngay_tao')->cursor();
+            if ($canManageRefunds) {
+                $hoanPhis = $applyDateFilter(
+                    DB::table('hoan_phi as hp')
+                        ->join('thanh_toan as tt', 'hp.ma_thanh_toan', '=', 'tt.ma_thanh_toan')
+                        ->join('lop_hoc as lh', 'tt.ma_lop_hoc', '=', 'lh.ma_lop_hoc')
+                        ->join('tai_khoan as gs', 'tt.ma_gia_su', '=', 'gs.mataikhoan')
+                        ->where('hp.trang_thai', 'da_hoan_tien')
+                        ->select('hp.ma_hoan_phi', 'hp.so_tien_hoan', 'hp.ngay_tao', 'tt.ma_giao_dich', 'tt.ma_thanh_toan', 'lh.tieu_de', 'gs.ho_ten as ten_gia_su'),
+                    'hp.ngay_tao'
+                )->orderBy('hp.ngay_tao')->cursor();
 
-            foreach ($hoanPhis as $hoanPhi) {
-                fputcsv($output, [
-                    'Hoàn phí',
-                    '#RF-'.$hoanPhi->ma_hoan_phi,
-                    $this->safeCsvValue($hoanPhi->ma_giao_dich ?: '#PAY-'.$hoanPhi->ma_thanh_toan),
-                    $this->safeCsvValue($hoanPhi->tieu_de),
-                    $this->safeCsvValue($hoanPhi->ten_gia_su),
-                    $hoanPhi->ngay_tao,
-                    $hoanPhi->so_tien_hoan,
-                    'Đã hoàn tiền',
-                ]);
+                foreach ($hoanPhis as $hoanPhi) {
+                    fputcsv($output, [
+                        'Hoàn phí',
+                        '#RF-'.$hoanPhi->ma_hoan_phi,
+                        $this->safeCsvValue($hoanPhi->ma_giao_dich ?: '#PAY-'.$hoanPhi->ma_thanh_toan),
+                        $this->safeCsvValue($hoanPhi->tieu_de),
+                        $this->safeCsvValue($hoanPhi->ten_gia_su),
+                        $hoanPhi->ngay_tao,
+                        $hoanPhi->so_tien_hoan,
+                        'Đã hoàn tiền',
+                    ]);
+                }
             }
 
             fclose($output);

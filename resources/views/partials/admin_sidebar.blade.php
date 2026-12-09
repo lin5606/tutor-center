@@ -1,4 +1,6 @@
 <div class="admin-layout">
+    @php($adminUser = auth()->user())
+
     {{-- SIDEBAR BÊN TRÁI --}}
     <aside class="admin-sidebar">
         <div class="admin-brand">
@@ -22,41 +24,53 @@
         </div>
 
         <nav class="admin-menu">
-            <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : '#' }}"
-               class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                <i class="bi bi-speedometer2"></i>
-                <span>Dashboard Tổng quan</span>
-            </a>
+            @if ($adminUser->hasPermission('tong_quan.xem'))
+                <a href="{{ route('admin.dashboard') }}"
+                   class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard Tổng quan</span>
+                </a>
+            @endif
 
-            <a href="{{ Route::has('admin.users.index') ? route('admin.users.index') : '#' }}"
-               class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                <i class="bi bi-people-fill"></i>
-                <span>Người dùng và Phân quyền</span>
-            </a>
+            @if ($adminUser->hasRole('Quản trị viên'))
+                <a href="{{ route('admin.users.index') }}"
+                   class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Người dùng và Phân quyền</span>
+                </a>
+            @endif
 
-            <a href="{{ Route::has('admin.tutors.index') ? route('admin.tutors.index') : '#' }}"
-               class="{{ request()->routeIs('admin.tutors.*') ? 'active' : '' }}">
-                <i class="bi bi-person-vcard-fill"></i>
-                <span>Duyệt hồ sơ gia sư</span>
-            </a>
+            @if ($adminUser->hasPermission('gia_su.duyet'))
+                <a href="{{ route('admin.tutors.index') }}"
+                   class="{{ request()->routeIs('admin.tutors.*') ? 'active' : '' }}">
+                    <i class="bi bi-person-vcard-fill"></i>
+                    <span>Duyệt hồ sơ gia sư</span>
+                </a>
+            @endif
 
-            <a href="{{ Route::has('admin.subjects.index') ? route('admin.subjects.index') : '#' }}"
-               class="{{ request()->routeIs('admin.subjects.*') ? 'active' : '' }}">
-                <i class="bi bi-book-half"></i>
-                <span>Quản lý Môn học</span>
-            </a>
+            @if ($adminUser->hasPermission('mon_hoc.quan_ly'))
+                <a href="{{ route('admin.subjects.index') }}"
+                   class="{{ request()->routeIs('admin.subjects.*') ? 'active' : '' }}">
+                    <i class="bi bi-book-half"></i>
+                    <span>Quản lý Môn học</span>
+                </a>
+            @endif
 
-            <a href="{{ Route::has('admin.classes.index') ? route('admin.classes.index') : '#' }}"
-               class="{{ request()->routeIs('admin.classes.*') ? 'active' : '' }}">
-                <i class="bi bi-journal-check"></i>
-                <span>Duyệt tin và Ghép lớp</span>
-            </a>
+            @if ($adminUser->hasAnyPermission(['lop_hoc.duyet', 'lop_hoc.ghep_lop']))
+                <a href="{{ route('admin.classes.index') }}"
+                   class="{{ request()->routeIs('admin.classes.*') ? 'active' : '' }}">
+                    <i class="bi bi-journal-check"></i>
+                    <span>Duyệt tin và Ghép lớp</span>
+                </a>
+            @endif
 
-            <a href="{{ Route::has('admin.payments.index') ? route('admin.payments.index') : '#' }}"
-               class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
-                <i class="bi bi-cash-coin"></i>
-                <span>Thanh toán và Hoàn phí</span>
-            </a>
+            @if ($adminUser->hasAnyPermission(['thanh_toan.xac_nhan', 'hoan_phi.xu_ly']))
+                <a href="{{ route('admin.payments.index') }}"
+                   class="{{ request()->routeIs('admin.payments.*', 'admin.refunds.*') ? 'active' : '' }}">
+                    <i class="bi bi-cash-coin"></i>
+                    <span>Thanh toán và Hoàn phí</span>
+                </a>
+            @endif
         </nav>
     </aside>
 

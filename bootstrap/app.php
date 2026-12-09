@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
             'permission' => \App\Http\Middleware\CheckPermission::class,
+            'permission.any' => \App\Http\Middleware\CheckAnyPermission::class,
+            'admin.access' => \App\Http\Middleware\CheckAdminAccess::class,
             'tutor.approved' => \App\Http\Middleware\EnsureTutorApproved::class,
         ]);
     })

@@ -65,6 +65,76 @@
         {{-- TAB 1: DANH SÁCH TÀI KHOẢN --}}
         <div class="tab-pane fade {{ $showTrash ? '' : 'show active' }}" id="tabAdminUsers">
             <div class="brand-card shadow-sm p-4">
+                <div class="border rounded-3 p-3 p-md-4 mb-4 bg-light">
+                    <h5 class="fw-bold mb-1">Tạo tài khoản nhân viên quản lý</h5>
+                    <p class="text-muted small mb-3">
+                        Tạo vai trò và cấp quyền chức năng ở tab “Vai trò &amp; Ma trận phân quyền” trước,
+                        sau đó chọn vai trò phù hợp cho nhân viên. Vai trò Quản trị viên toàn quyền không thể gán tại đây.
+                    </p>
+
+                    <form method="POST" action="{{ route('admin.users.store_manager') }}">
+                        @csrf
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="manager-name" class="form-label">Họ tên</label>
+                                <input id="manager-name" name="ho_ten" value="{{ old('ho_ten') }}"
+                                       class="form-control @error('ho_ten') is-invalid @enderror" required maxlength="100">
+                                @error('ho_ten') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6">
+                                <label for="manager-email" class="form-label">Email đăng nhập</label>
+                                <input id="manager-email" type="email" name="email" value="{{ old('email') }}"
+                                       class="form-control @error('email') is-invalid @enderror" required maxlength="100">
+                                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6">
+                                <label for="manager-phone" class="form-label">Số điện thoại</label>
+                                <input id="manager-phone" name="so_dien_thoai" value="{{ old('so_dien_thoai') }}"
+                                       class="form-control @error('so_dien_thoai') is-invalid @enderror"
+                                       required inputmode="numeric" maxlength="11">
+                                @error('so_dien_thoai') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6">
+                                <label for="manager-role" class="form-label">Vai trò / quyền được giao</label>
+                                @if ($vaiTroNhanVien->isNotEmpty())
+                                    @php($selectedManagerRoles = array_map('strval', (array) old('vai_tros', [])))
+                                    <select id="manager-role" name="vai_tros[]" multiple size="3"
+                                            class="form-select @error('vai_tros') is-invalid @enderror" required>
+                                        @foreach ($vaiTroNhanVien as $vaiTroNhanVienItem)
+                                            <option value="{{ $vaiTroNhanVienItem->ma_vai_tro }}"
+                                                @selected(in_array((string) $vaiTroNhanVienItem->ma_vai_tro, $selectedManagerRoles, true))>
+                                                {{ $vaiTroNhanVienItem->ten_vai_tro }}
+                                                ({{ $vaiTroNhanVienItem->quyenHans->count() }} quyền)
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <small class="text-muted">Giữ Ctrl để chọn nhiều vai trò.</small>
+                                @else
+                                    <div class="form-control bg-white text-muted">
+                                        Chưa có vai trò quản lý nào được cấp quyền chức năng.
+                                    </div>
+                                @endif
+                                @error('vai_tros') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6">
+                                <label for="manager-password" class="form-label">Mật khẩu khởi tạo</label>
+                                <input id="manager-password" type="password" name="password"
+                                       class="form-control @error('password') is-invalid @enderror" required minlength="8"
+                                       autocomplete="new-password">
+                                @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6">
+                                <label for="manager-password-confirmation" class="form-label">Xác nhận mật khẩu</label>
+                                <input id="manager-password-confirmation" type="password" name="password_confirmation"
+                                       class="form-control" required minlength="8" autocomplete="new-password">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-brand mt-3" {{ $vaiTroNhanVien->isEmpty() ? 'disabled' : '' }}>
+                            <i class="bi bi-person-plus-fill me-1"></i>Tạo tài khoản quản lý
+                        </button>
+                    </form>
+                </div>
+
                 <form method="GET" action="{{ route('admin.users.index') }}"
                       class="row g-2 align-items-center mb-4 pb-3" style="border-bottom: 1px solid var(--brand-border, #e2e8f0);">
                     <div class="col-md-4">
@@ -131,16 +201,23 @@
                                               class="d-flex flex-wrap align-items-center gap-2">
                                             @csrf
                                             @foreach ($vaiTros as $vt)
-                                                <div class="form-check form-check-inline mb-0">
-                                                    <input class="form-check-input" type="checkbox"
-                                                           name="vai_tros[]"
-                                                           value="{{ $vt->ma_vai_tro }}"
-                                                           id="u{{ $tk->mataikhoan }}_r{{ $vt->ma_vai_tro }}"
-                                                           {{ $tk->vaiTros->contains('ma_vai_tro', $vt->ma_vai_tro) ? 'checked' : '' }}>
-                                                    <label class="form-check-label small" for="u{{ $tk->mataikhoan }}_r{{ $vt->ma_vai_tro }}">
-                                                        {{ $vt->ten_vai_tro }}
-                                                    </label>
-                                                </div>
+                                                @if ($vt->ten_vai_tro === 'Quản trị viên')
+                                                    @if ($tk->vaiTros->contains('ten_vai_tro', 'Quản trị viên'))
+                                                        <input type="hidden" name="vai_tros[]" value="{{ $vt->ma_vai_tro }}">
+                                                        <span class="badge text-bg-danger">Quản trị viên toàn quyền</span>
+                                                    @endif
+                                                @else
+                                                    <div class="form-check form-check-inline mb-0">
+                                                        <input class="form-check-input" type="checkbox"
+                                                               name="vai_tros[]"
+                                                               value="{{ $vt->ma_vai_tro }}"
+                                                               id="u{{ $tk->mataikhoan }}_r{{ $vt->ma_vai_tro }}"
+                                                               {{ $tk->vaiTros->contains('ma_vai_tro', $vt->ma_vai_tro) ? 'checked' : '' }}>
+                                                        <label class="form-check-label small" for="u{{ $tk->mataikhoan }}_r{{ $vt->ma_vai_tro }}">
+                                                            {{ $vt->ten_vai_tro }}
+                                                        </label>
+                                                    </div>
+                                                @endif
                                             @endforeach
                                             <button type="submit" class="btn btn-sm btn-outline-primary">
                                                 <i class="bi bi-save me-1"></i>Lưu
@@ -279,7 +356,7 @@
                                     <i class="bi bi-person-badge me-2 text-primary"></i>
                                     {{ $vt->ten_vai_tro }}
                                     <span class="badge bg-primary rounded-pill ms-2">
-                                        {{ $vt->quyenHans->count() }} quyền
+                                        {{ $vt->ten_vai_tro === 'Quản trị viên' ? 'Toàn quyền' : $vt->quyenHans->count().' quyền' }}
                                     </span>
                                 </button>
                             </h2>
@@ -287,6 +364,11 @@
                                  class="accordion-collapse collapse {{ $idx === 0 ? 'show' : '' }}"
                                  data-bs-parent="#rolesAccordion">
                                 <div class="accordion-body" style="background-color: var(--brand-bg, #f8fafc);">
+                                    @if ($vt->ten_vai_tro === 'Quản trị viên')
+                                    <div class="alert alert-info mb-0">
+                                        Vai trò này luôn có toàn quyền trong hệ thống và không thể bị giới hạn.
+                                    </div>
+                                    @else
                                     <form method="POST" action="{{ route('admin.roles.permissions', $vt->ma_vai_tro) }}">
                                         @csrf
                                         <div class="row g-3">
@@ -298,16 +380,22 @@
                                                             <i class="bi bi-folder2-open me-1"></i>Nhóm: {{ str_replace('_', ' ', $nhom) }}
                                                         </div>
                                                         @foreach ($danhSachQuyen as $qh)
-                                                            <div class="form-check mb-1">
-                                                                <input class="form-check-input" type="checkbox"
-                                                                       name="quyen_hans[]"
-                                                                       value="{{ $qh->ma_quyen }}"
-                                                                       id="r{{ $vt->ma_vai_tro }}_p{{ $qh->ma_quyen }}"
-                                                                       {{ $vt->quyenHans->contains('ma_quyen', $qh->ma_quyen) ? 'checked' : '' }}>
-                                                                <label class="form-check-label small" for="r{{ $vt->ma_vai_tro }}_p{{ $qh->ma_quyen }}">
-                                                                    {{ $qh->ten_quyen }}
-                                                                </label>
-                                                            </div>
+                                                            @if (in_array($qh->ten_quyen, ['nguoi_dung.quan_ly', 'vai_tro.phan_quyen'], true))
+                                                                <div class="small text-muted mb-1">
+                                                                    <i class="bi bi-lock-fill me-1"></i>{{ $qh->ten_quyen }} — chỉ Quản trị viên
+                                                                </div>
+                                                            @else
+                                                                <div class="form-check mb-1">
+                                                                    <input class="form-check-input" type="checkbox"
+                                                                           name="quyen_hans[]"
+                                                                           value="{{ $qh->ma_quyen }}"
+                                                                           id="r{{ $vt->ma_vai_tro }}_p{{ $qh->ma_quyen }}"
+                                                                           {{ $vt->quyenHans->contains('ma_quyen', $qh->ma_quyen) ? 'checked' : '' }}>
+                                                                    <label class="form-check-label small" for="r{{ $vt->ma_vai_tro }}_p{{ $qh->ma_quyen }}">
+                                                                        {{ $qh->ten_quyen }}
+                                                                    </label>
+                                                                </div>
+                                                            @endif
                                                         @endforeach
                                                     </div>
                                                 </div>
@@ -319,6 +407,7 @@
                                             </button>
                                         </div>
                                     </form>
+                                    @endif
                                 </div>
                             </div>
                         </div>

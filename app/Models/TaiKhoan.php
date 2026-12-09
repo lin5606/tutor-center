@@ -14,6 +14,16 @@ class TaiKhoan extends Authenticatable
 {
     use Notifiable, SoftDeletes;
 
+    public const ADMIN_PANEL_PERMISSIONS = [
+        'tong_quan.xem',
+        'gia_su.duyet',
+        'mon_hoc.quan_ly',
+        'lop_hoc.duyet',
+        'lop_hoc.ghep_lop',
+        'thanh_toan.xac_nhan',
+        'hoan_phi.xu_ly',
+    ];
+
     protected $table = 'tai_khoan';
     protected $primaryKey = 'mataikhoan';
     public $timestamps = false;
@@ -77,8 +87,40 @@ class TaiKhoan extends Authenticatable
 
     public function hasPermission(string $tenQuyen): bool
     {
+        if ($this->hasRole('Quản trị viên')) {
+            return true;
+        }
+
         return $this->vaiTros()
             ->whereHas('quyenHans', fn ($q) => $q->where('ten_quyen', $tenQuyen))
             ->exists();
+    }
+
+    public function hasAnyPermission(array $tenQuyens): bool
+    {
+        if ($this->hasRole('Quản trị viên')) {
+            return true;
+        }
+
+        if ($tenQuyens === []) {
+            return false;
+        }
+
+        return $this->vaiTros()
+            ->whereHas('quyenHans', fn ($q) => $q->whereIn('ten_quyen', $tenQuyens))
+            ->exists();
+    }
+
+    public function canAccessAdminPanel(): bool
+    {
+        if ($this->hasRole('Quản trị viên')) {
+            return true;
+        }
+
+        $hasManagerRole = $this->vaiTros()
+            ->whereNotIn('ten_vai_tro', ['Gia sư', 'Phụ huynh'])
+            ->exists();
+
+        return $hasManagerRole && $this->hasAnyPermission(self::ADMIN_PANEL_PERMISSIONS);
     }
 }

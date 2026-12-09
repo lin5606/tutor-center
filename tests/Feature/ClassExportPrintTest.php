@@ -22,6 +22,7 @@ class ClassExportPrintTest extends TestCase
             $table->unsignedBigInteger('mataikhoan')->primary();
             $table->string('ho_ten');
             $table->string('so_dien_thoai')->nullable();
+            $table->softDeletes();
         });
 
         Schema::create('mon_hoc', function (Blueprint $table) {

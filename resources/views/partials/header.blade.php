@@ -6,11 +6,13 @@
         $role = strtolower((string) $testRole);
         $isLoggedIn = $role !== 'guest';
         $isAdmin = in_array($role, ['admin', 'quản trị viên']);
+        $isRootAdmin = $isAdmin;
         $isTutor = in_array($role, ['gia_su', 'gia sư']);
         $isParent = in_array($role, ['phu_huynh', 'phụ huynh']);
     } else {
         $isLoggedIn = auth()->check();
-        $isAdmin = $user && method_exists($user, 'hasRole') && $user->hasRole('Quản trị viên');
+        $isRootAdmin = $user && method_exists($user, 'hasRole') && $user->hasRole('Quản trị viên');
+        $isAdmin = $user && method_exists($user, 'canAccessAdminPanel') && $user->canAccessAdminPanel();
         $isTutor = $user && method_exists($user, 'hasRole') && $user->hasRole('Gia sư');
         $isParent = $user && method_exists($user, 'hasRole') && $user->hasRole('Phụ huynh');
     }
@@ -19,7 +21,8 @@
     $email = $user?->email ?? 'demo@educonnect.vn';
 
     $roleName = match (true) {
-        $isAdmin => 'Quản trị viên',
+        $isRootAdmin => 'Quản trị viên',
+        $isAdmin => 'Nhân viên quản lý',
         $isTutor => 'Gia sư',
         $isParent => 'Phụ huynh',
         default => 'Khách',
@@ -125,7 +128,7 @@
                     {{-- Menu Admin --}}
                     @if ($isAdmin)
                         <li class="nav-item">
-                            <a class="nav-link admin-link" href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : '#' }}">
+                            <a class="nav-link admin-link" href="{{ route('admin.home') }}">
                                 <i class="bi bi-shield-lock-fill"></i>
                                 <span class="application-label">
                                     <span>Admin</span>

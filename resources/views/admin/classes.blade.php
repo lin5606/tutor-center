@@ -34,12 +34,14 @@
                             Làm mới
                         </a>
                     </div>
-                    <div class="col-md-3">
-                        <a href="{{ route('admin.classes.export', request()->only('trang_thai')) }}"
-                           class="btn btn-outline-success w-100">
-                            <i class="bi bi-file-earmark-spreadsheet"></i> Xuất CSV
-                        </a>
-                    </div>
+                    @if (auth()->user()->hasPermission('lop_hoc.duyet'))
+                        <div class="col-md-3">
+                            <a href="{{ route('admin.classes.export', request()->only('trang_thai')) }}"
+                               class="btn btn-outline-success w-100">
+                                <i class="bi bi-file-earmark-spreadsheet"></i> Xuất CSV
+                            </a>
+                        </div>
+                    @endif
                 </form>
 
                 <div class="table-responsive">
@@ -81,7 +83,7 @@
                                         @endif
                                     </td>
                                     <td class="text-end">
-                                        @if ($lopHoc->ma_gia_su_duoc_giao)
+                                        @if ($lopHoc->ma_gia_su_duoc_giao && auth()->user()->hasPermission('lop_hoc.duyet'))
                                             <a href="{{ route('admin.classes.print', $lopHoc->ma_lop_hoc) }}"
                                                class="btn btn-outline-dark btn-sm mb-1"
                                                target="_blank"
@@ -91,71 +93,83 @@
                                         @endif
 
                                         @if ($lopHoc->trang_thai === \App\Enums\TrangThaiLopHoc::ChoDuyet)
-                                            <form method="POST"
-                                                  action="{{ route('admin.classes.approve', $lopHoc->ma_lop_hoc) }}"
-                                                  class="d-inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-success btn-sm">
-                                                    <i class="bi bi-check-lg"></i> Duyệt
+                                            @if (auth()->user()->hasPermission('lop_hoc.duyet'))
+                                                <form method="POST"
+                                                      action="{{ route('admin.classes.approve', $lopHoc->ma_lop_hoc) }}"
+                                                      class="d-inline">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-success btn-sm">
+                                                        <i class="bi bi-check-lg"></i> Duyệt
+                                                    </button>
+                                                </form>
+                                                <button type="button"
+                                                        class="btn btn-outline-danger btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#rejectClassModal{{ $lopHoc->ma_lop_hoc }}">
+                                                    <i class="bi bi-x-lg"></i> Từ chối
                                                 </button>
-                                            </form>
-                                            <button type="button"
-                                                    class="btn btn-outline-danger btn-sm"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#rejectClassModal{{ $lopHoc->ma_lop_hoc }}">
-                                                <i class="bi bi-x-lg"></i> Từ chối
-                                            </button>
 
-                                            <div class="modal fade"
-                                                 id="rejectClassModal{{ $lopHoc->ma_lop_hoc }}"
-                                                 tabindex="-1"
-                                                 aria-hidden="true">
-                                                <div class="modal-dialog modal-dialog-centered">
-                                                    <div class="modal-content text-start">
-                                                        <form method="POST"
-                                                              action="{{ route('admin.classes.reject', $lopHoc->ma_lop_hoc) }}">
-                                                            @csrf
-                                                            <div class="modal-header">
-                                                                <h5 class="modal-title">Từ chối tin lớp học</h5>
-                                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                            </div>
-                                                            <div class="modal-body">
-                                                                <label for="rejectReason{{ $lopHoc->ma_lop_hoc }}" class="form-label fw-semibold">
-                                                                    Lý do từ chối
-                                                                </label>
-                                                                <textarea id="rejectReason{{ $lopHoc->ma_lop_hoc }}"
-                                                                          name="ly_do_tu_choi"
-                                                                          class="form-control"
-                                                                          rows="4"
-                                                                          required
-                                                                          maxlength="1000"></textarea>
-                                                            </div>
-                                                            <div class="modal-footer">
-                                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
-                                                                <button type="submit" class="btn btn-danger">Từ chối tin</button>
-                                                            </div>
-                                                        </form>
+                                                <div class="modal fade"
+                                                     id="rejectClassModal{{ $lopHoc->ma_lop_hoc }}"
+                                                     tabindex="-1"
+                                                     aria-hidden="true">
+                                                    <div class="modal-dialog modal-dialog-centered">
+                                                        <div class="modal-content text-start">
+                                                            <form method="POST"
+                                                                  action="{{ route('admin.classes.reject', $lopHoc->ma_lop_hoc) }}">
+                                                                @csrf
+                                                                <div class="modal-header">
+                                                                    <h5 class="modal-title">Từ chối tin lớp học</h5>
+                                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    <label for="rejectReason{{ $lopHoc->ma_lop_hoc }}" class="form-label fw-semibold">
+                                                                        Lý do từ chối
+                                                                    </label>
+                                                                    <textarea id="rejectReason{{ $lopHoc->ma_lop_hoc }}"
+                                                                              name="ly_do_tu_choi"
+                                                                              class="form-control"
+                                                                              rows="4"
+                                                                              required
+                                                                              maxlength="1000"></textarea>
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                                                                    <button type="submit" class="btn btn-danger">Từ chối tin</button>
+                                                                </div>
+                                                            </form>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            @else
+                                                <span class="text-muted">Không có quyền duyệt</span>
+                                            @endif
                                         @elseif ($lopHoc->trang_thai === \App\Enums\TrangThaiLopHoc::DaDang)
-                                            <button type="button"
-                                                    class="btn btn-primary btn-sm"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#matchModal{{ $lopHoc->ma_lop_hoc }}">
-                                                <i class="bi bi-person-check"></i> Ghép gia sư
-                                            </button>
-                                            @include('admin.partials.class_match_modal', ['lopHoc' => $lopHoc])
-                                            @elseif ($lopHoc->trang_thai === \App\Enums\TrangThaiLopHoc::DangDay)
-                                            <form method="POST"
-                                                  action="{{ route('admin.classes.complete', ['id' => $lopHoc->ma_lop_hoc]) }}"
-                                                  class="d-inline"
-                                                  onsubmit="return confirm('Xác nhận lớp học này đã hoàn thành?')">
-                                                @csrf
-                                                <button type="submit" class="btn btn-success btn-sm">
-                                                    <i class="bi bi-check-circle"></i> Hoàn thành lớp
+                                            @if (auth()->user()->hasPermission('lop_hoc.ghep_lop'))
+                                                <button type="button"
+                                                        class="btn btn-primary btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#matchModal{{ $lopHoc->ma_lop_hoc }}">
+                                                    <i class="bi bi-person-check"></i> Ghép gia sư
                                                 </button>
-                                            </form>
+                                                @include('admin.partials.class_match_modal', ['lopHoc' => $lopHoc])
+                                            @else
+                                                <span class="text-muted">Không có quyền ghép lớp</span>
+                                            @endif
+                                            @elseif ($lopHoc->trang_thai === \App\Enums\TrangThaiLopHoc::DangDay)
+                                            @if (auth()->user()->hasPermission('lop_hoc.ghep_lop'))
+                                                <form method="POST"
+                                                      action="{{ route('admin.classes.complete', ['id' => $lopHoc->ma_lop_hoc]) }}"
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('Xác nhận lớp học này đã hoàn thành?')">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-success btn-sm">
+                                                        <i class="bi bi-check-circle"></i> Hoàn thành lớp
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <span class="text-muted">Không có quyền ghép lớp</span>
+                                            @endif
                                         @elseif (! $lopHoc->ma_gia_su_duoc_giao)
                                             <span class="text-muted">Không có thao tác</span>
                                         @endif

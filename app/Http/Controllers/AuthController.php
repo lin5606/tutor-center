@@ -295,10 +295,9 @@ class AuthController extends Controller
         Auth::login($taiKhoan, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        // Admin luôn vào dashboard; tài khoản khác trở về URL định truy cập hoặc trang chủ.
-        if ($taiKhoan->hasRole('Quản trị viên')) {
-            return redirect()->route('admin.dashboard')
-                ->with('success', 'Đăng nhập quản trị thành công!');
+        if ($taiKhoan->canAccessAdminPanel()) {
+            return redirect()->route('admin.home')
+                ->with('success', 'Đăng nhập trang quản lý thành công!');
         }
 
         return redirect()->intended(url('/'))
