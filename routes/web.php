@@ -227,6 +227,8 @@ Route::prefix('admin')
 
         // Duyệt tin & Ghép lớp
         Route::middleware('permission:lop_hoc.duyet')->group(function () {
+            Route::get('/lop-hoc/xuat-csv', [ClassManagementController::class, 'exportCsv'])
+                ->name('classes.export');
             Route::get('/lop-hoc', [ClassManagementController::class, 'index'])->name('classes.index');
             Route::post('/lop-hoc/{id}/duyet', [ClassManagementController::class, 'approve'])
                 ->whereNumber('id')
@@ -234,6 +236,9 @@ Route::prefix('admin')
             Route::post('/lop-hoc/{id}/tu-choi', [ClassManagementController::class, 'reject'])
                 ->whereNumber('id')
                 ->name('classes.reject');
+            Route::get('/lop-hoc/{id}/in-phieu', [ClassManagementController::class, 'printAssignment'])
+                ->whereNumber('id')
+                ->name('classes.print');
         });
 
         // Ghép lớp

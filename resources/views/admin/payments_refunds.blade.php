@@ -71,7 +71,8 @@
                     </div>
                 </div>
                 @php
-                    $phieuHoanTheoGiaoDich = $danhSachHoanPhi->groupBy('ma_thanh_toan');
+                    $tatCaPhieuHoanPhi = $danhSachYeuCauHoanPhi->concat($danhSachHoanPhi);
+                    $phieuHoanTheoGiaoDich = $tatCaPhieuHoanPhi->groupBy('ma_thanh_toan');
                 @endphp
                 <div class="table-responsive">
                     <table class="table payment-table align-middle">
@@ -183,14 +184,14 @@
                                         @else
                                             <span class="text-not-processed">Chưa xử lý</span>
                                         @endif
-                                        <td>
-                                        
+                                    </td>
+                                    <td>
                                         @forelse ($phieuHoanTheoGiaoDich->get($thanhToan->ma_thanh_toan, []) as $phieuHoan)
                                             @php
                                                 $trangThaiHoan = \App\Enums\TrangThaiHoanPhi::from($phieuHoan->trang_thai);
                                             @endphp
-                                                <div class="mb-1">
-                                                {{ number_format($phieuHoan->so_tien_hoan, 0, ',', '.') }} đ
+                                            <div class="mb-1">
+                                                <span class="text-nowrap">{{ number_format($phieuHoan->so_tien_hoan, 0, ',', '.') }} đ</span>
                                                 <span class="badge {{ $trangThaiHoan->badgeClass() }}">
                                                     {{ $trangThaiHoan->label() }}
                                                 </span>
@@ -198,7 +199,6 @@
                                         @empty
                                             <span class="text-muted">—</span>
                                         @endforelse
-                                    </td>
                                     </td>
                                 </tr>
                             @empty

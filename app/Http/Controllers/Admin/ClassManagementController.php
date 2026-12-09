@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\DonViGia;
+use App\Enums\HinhThucDay;
 use App\Enums\TrangThaiLopHoc;
 use App\Enums\TrangThaiThanhToan;
 use App\Enums\TrangThaiUngTuyen;
@@ -34,6 +36,91 @@ class ClassManagementController extends Controller
         $lopHocs = $query->orderByDesc('ma_lop_hoc')->paginate(10)->withQueryString();
 
         return view('admin.classes', compact('lopHocs'));
+    }
+
+    public function exportCsv(Request $request)
+    {
+        $query = DB::table('lop_hoc as lh')
+            ->leftJoin('mon_hoc as mh', 'lh.ma_mon_hoc', '=', 'mh.ma_mon_hoc')
+            ->leftJoin('tai_khoan as ph', 'lh.ma_phu_huynh', '=', 'ph.mataikhoan')
+            ->leftJoin('tai_khoan as gs', 'lh.ma_gia_su_duoc_giao', '=', 'gs.mataikhoan')
+            ->whereNull('lh.deleted_at')
+            ->select(
+                'lh.ma_lop_hoc',
+                'lh.tieu_de',
+                'mh.ten_mon_hoc',
+                'lh.khoi_lop',
+                'lh.hinh_thuc_day',
+                'lh.quan_huyen',
+                'ph.ho_ten as ten_phu_huynh',
+                'gs.ho_ten as ten_gia_su',
+                'lh.muc_gia',
+                'lh.don_vi_gia',
+                'lh.trang_thai',
+                'lh.ngay_tao'
+            );
+
+        if ($request->filled('trang_thai')) {
+            $query->where('lh.trang_thai', $request->input('trang_thai'));
+        }
+
+        return response()->streamDownload(function () use ($query) {
+            $output = fopen('php://output', 'w');
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, [
+                'Mã lớp',
+                'Tên lớp',
+                'Môn học',
+                'Khối lớp',
+                'Hình thức dạy',
+                'Quận/Huyện',
+                'Phụ huynh',
+                'Gia sư được giao',
+                'Mức giá',
+                'Đơn vị giá',
+                'Trạng thái',
+                'Ngày tạo',
+            ]);
+
+            foreach ($query->orderByDesc('lh.ma_lop_hoc')->cursor() as $lopHoc) {
+                fputcsv($output, [
+                    '#L'.$lopHoc->ma_lop_hoc,
+                    $this->safeCsvValue($lopHoc->tieu_de),
+                    $this->safeCsvValue($lopHoc->ten_mon_hoc),
+                    $this->safeCsvValue($lopHoc->khoi_lop),
+                    HinhThucDay::from($lopHoc->hinh_thuc_day)->label(),
+                    $this->safeCsvValue($lopHoc->quan_huyen),
+                    $this->safeCsvValue($lopHoc->ten_phu_huynh),
+                    $this->safeCsvValue($lopHoc->ten_gia_su),
+                    $lopHoc->muc_gia,
+                    DonViGia::from($lopHoc->don_vi_gia)->label(),
+                    TrangThaiLopHoc::from($lopHoc->trang_thai)->label(),
+                    $lopHoc->ngay_tao,
+                ]);
+            }
+
+            fclose($output);
+        }, 'danh-sach-lop-hoc-'.now()->format('Ymd-His').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function printAssignment($id)
+    {
+        $lopHoc = LopHoc::with([
+            'phuHuynh',
+            'monHoc',
+            'giaSuDuocGiao',
+            'lichHocs',
+            'thanhToans' => fn ($query) => $query->orderByDesc('ma_thanh_toan'),
+        ])->findOrFail($id);
+
+        abort_unless($lopHoc->giaSuDuocGiao, 404, 'Lớp học chưa được giao cho gia sư.');
+
+        return view('admin.print_class_assignment', [
+            'lopHoc' => $lopHoc,
+            'phieuThu' => $lopHoc->thanhToans->first(),
+        ]);
     }
 
     // Duyệt tin lớp học
@@ -189,5 +276,12 @@ class ClassManagementController extends Controller
         }
 
         return back()->with('success', 'Đã xác nhận hoàn thành lớp học.');
+    }
+
+    private function safeCsvValue(?string $value): string
+    {
+        $value = (string) $value;
+
+        return preg_match('/^[\s]*[=+\-@]/u', $value) ? "'".$value : $value;
     }
 }

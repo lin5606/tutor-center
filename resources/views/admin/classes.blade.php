@@ -34,6 +34,12 @@
                             Làm mới
                         </a>
                     </div>
+                    <div class="col-md-3">
+                        <a href="{{ route('admin.classes.export', request()->only('trang_thai')) }}"
+                           class="btn btn-outline-success w-100">
+                            <i class="bi bi-file-earmark-spreadsheet"></i> Xuất CSV
+                        </a>
+                    </div>
                 </form>
 
                 <div class="table-responsive">
@@ -75,6 +81,15 @@
                                         @endif
                                     </td>
                                     <td class="text-end">
+                                        @if ($lopHoc->ma_gia_su_duoc_giao)
+                                            <a href="{{ route('admin.classes.print', $lopHoc->ma_lop_hoc) }}"
+                                               class="btn btn-outline-dark btn-sm mb-1"
+                                               target="_blank"
+                                               rel="noopener">
+                                                <i class="bi bi-printer"></i> In phiếu giao lớp
+                                            </a>
+                                        @endif
+
                                         @if ($lopHoc->trang_thai === \App\Enums\TrangThaiLopHoc::ChoDuyet)
                                             <form method="POST"
                                                   action="{{ route('admin.classes.approve', $lopHoc->ma_lop_hoc) }}"
@@ -141,7 +156,7 @@
                                                     <i class="bi bi-check-circle"></i> Hoàn thành lớp
                                                 </button>
                                             </form>
-                                        @else
+                                        @elseif (! $lopHoc->ma_gia_su_duoc_giao)
                                             <span class="text-muted">Không có thao tác</span>
                                         @endif
                                     </td>

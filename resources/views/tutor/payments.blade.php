@@ -2,6 +2,19 @@
 
 @section('title', 'Thanh toán & Hoàn phí')
 
+@push('styles')
+<style>
+    .tutor-payment-history-table {
+        min-width: 980px;
+    }
+
+    .tutor-payment-history-table th:last-child,
+    .tutor-payment-history-table td:last-child {
+        min-width: 220px;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="container py-4">
     <h2 class="fw-bold mb-4">Thanh toán & Hoàn phí</h2>
@@ -79,31 +92,33 @@
                 </div>
             </div>
         </div>
+    </div>
 
-        {{-- LỊCH SỬ THANH TOÁN --}}
-        <div class="col-lg-7">
-            <div class="card shadow-sm border-0 h-100">
+    {{-- LỊCH SỬ THANH TOÁN --}}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
                 <div class="card-header bg-white fw-bold">Lịch sử thanh toán</div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 tutor-payment-history-table">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Mã TT</th>
+                                    <th class="text-nowrap">Mã TT</th>
                                     <th>Lớp học</th>
-                                    <th>Số tiền</th>
-                                    <th>Phương thức</th>
-                                    <th>Trạng thái</th>
-                                    <th>Ngày tạo</th>
-                                    <th>Hoàn phí</th>
+                                    <th class="text-nowrap">Số tiền</th>
+                                    <th class="text-nowrap">Phương thức</th>
+                                    <th class="text-nowrap">Trạng thái</th>
+                                    <th class="text-nowrap">Ngày tạo</th>
+                                    <th class="text-nowrap">Hoàn phí</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse($lichSuThanhToan as $tt)
                                     <tr>
-                                        <td>#{{ $tt->ma_thanh_toan }}</td>
+                                        <td class="text-nowrap">#{{ $tt->ma_thanh_toan }}</td>
                                         <td>{{ $tt->lopHoc->tieu_de ?? 'N/A' }}</td>
-                                        <td>{{ number_format($tt->so_tien, 0, ',', '.') }} đ</td>
+                                        <td class="text-nowrap">{{ number_format($tt->so_tien, 0, ',', '.') }} đ</td>
                                         <td>
                                             <span class="badge {{ $tt->phuong_thuc->badgeClass() }}">
                                                 {{ $tt->phuong_thuc->label() }}
@@ -114,16 +129,18 @@
                                                 {{ $tt->trang_thai->label() }}
                                             </span>
                                         </td>
-                                        <td>{{ $tt->ngay_tao?->format('d/m/Y') }}</td>
+                                        <td class="text-nowrap">{{ $tt->ngay_tao?->format('d/m/Y') }}</td>
                                         <td>
-                                            @foreach($tt->hoanPhi as $hoanPhi)
-                                                <div class="small mb-1">
+                                            @forelse($tt->hoanPhi as $hoanPhi)
+                                                <div class="small mb-1 text-nowrap">
+                                                    {{ number_format($hoanPhi->so_tien_hoan, 0, ',', '.') }} đ
                                                     <span class="badge {{ $hoanPhi->trang_thai->badgeClass() }}">
                                                         {{ $hoanPhi->trang_thai->label() }}
                                                     </span>
-                                                    {{ number_format($hoanPhi->so_tien_hoan, 0, ',', '.') }} đ
                                                 </div>
-                                            @endforeach
+                                            @empty
+                                                <span class="text-muted">—</span>
+                                            @endforelse
 
                                             @if ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::DaXacNhan
                                                 && $tt->so_tien_con_lai_hoan_phi > 0)
@@ -141,8 +158,6 @@
                                                 </div>
                                             @elseif ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::DaXacNhan)
                                                 <span class="small text-muted">Đã yêu cầu hết số tiền có thể hoàn</span>
-                                            @else
-                                                <span class="small text-muted">Chỉ áp dụng với giao dịch đã xác nhận</span>
                                             @endif
                                         </td>
                                     </tr>
