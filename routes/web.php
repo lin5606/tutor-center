@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassPublicController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
 
 // Controllers Phụ huynh
@@ -32,6 +33,9 @@ use App\Http\Controllers\Admin\UserRoleController;
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/lien-he', [HomeController::class, 'contact'])->name('contact');
+Route::post('/notifications/{notificationId}/read', [NotificationController::class, 'markAsRead'])
+    ->middleware('auth')
+    ->name('notifications.read');
 
 // Các trang giới thiệu & chính sách
 Route::get('/gioi-thieu', [PageController::class, 'about'])->name('about');
@@ -108,6 +112,15 @@ Route::prefix('phu-huynh')
         Route::post('/lop-hoc/{id}/huy', [ParentClassController::class, 'cancel'])
             ->whereNumber('id')
             ->name('classes.cancel');
+            Route::delete('/lop-hoc/{id}', [ParentClassController::class, 'destroy'])
+    ->whereNumber('id')
+    ->name('classes.destroy');
+    Route::get('/lop-hoc/thung-rac', [ParentClassController::class, 'trash'])
+    ->name('classes.trash');
+
+Route::patch('/lop-hoc/{id}/khoi-phuc', [ParentClassController::class, 'restore'])
+    ->whereNumber('id')
+    ->name('classes.restore');
 
         // Đánh giá chất lượng gia sư
         Route::get('/lop-hoc/{maLopHoc}/danh-gia', [ReviewController::class, 'create'])
@@ -141,11 +154,16 @@ Route::prefix('gia-su')
             ->whereNumber('id')
             ->name('applications.withdraw');
 
+        Route::get('/lop-dang-day', [TutorApplicationController::class, 'activeClasses'])->name('active_classes');
+
         // Thanh toán phí nhận lớp & xem lịch sử hoàn phí
         Route::get('/thanh-toan', [TutorPaymentController::class, 'index'])->name('payments.index');
         Route::post('/thanh-toan/{id}/nop-minh-chung', [TutorPaymentController::class, 'submitProof'])
             ->whereNumber('id')
             ->name('payments.submit');
+        Route::post('/thanh-toan/{id}/yeu-cau-hoan-phi', [TutorPaymentController::class, 'requestRefund'])
+            ->whereNumber('id')
+            ->name('payments.refunds.store');
     });
 
 /*
@@ -201,6 +219,12 @@ Route::prefix('admin')
             Route::delete('/mon-hoc/{id}', [SubjectController::class, 'destroy'])
                 ->whereNumber('id')
                 ->name('subjects.destroy');
+            Route::post('/mon-hoc/{id}/restore', [SubjectController::class, 'restore'])
+                ->whereNumber('id')
+                ->name('subjects.restore');
+            Route::delete('/mon-hoc/{id}/force', [SubjectController::class, 'forceDelete'])
+                ->whereNumber('id')
+                ->name('subjects.force-delete');
         });
 
         // Duyệt tin & Ghép lớp
@@ -219,14 +243,31 @@ Route::prefix('admin')
             Route::post('/lop-hoc/{id}/ghep-lop', [ClassManagementController::class, 'assign'])
                 ->whereNumber('id')
                 ->name('classes.assign');
+            Route::post('/lop-hoc/{id}/hoan-thanh', [ClassManagementController::class, 'complete'])
+                ->whereNumber('id')
+                ->name('classes.complete');
         });
 
         // Thanh toán & Hoàn phí
+        Route::get('/thanh-toan/xuat-csv', [PaymentRefundController::class, 'exportReport'])
+            ->name('payments.export');
         Route::middleware('permission:thanh_toan.xac_nhan')->group(function () {
             Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
+            Route::get('/thanh-toan/{id}/in', [PaymentRefundController::class, 'printPaymentReceipt'])
+                ->whereNumber('id')
+                ->name('payments.print');
             Route::match(['post', 'patch'], '/thanh-toan/{id}/xac-nhan', [PaymentRefundController::class, 'confirmPayment'])
                 ->whereNumber('id')
                 ->name('payments.confirm');
+            Route::match(['post', 'patch'], '/thanh-toan/{id}/tu-choi', [PaymentRefundController::class, 'rejectPayment'])
+                ->whereNumber('id')
+                ->name('payments.reject');
+        });
+        Route::middleware('permission:hoan_phi.xu_ly')->group(function () {
+            Route::get('/thanh-toan', [PaymentRefundController::class, 'index'])->name('payments.index');
+            Route::get('/hoan-phi/{id}/in', [PaymentRefundController::class, 'printRefundReceipt'])
+                ->whereNumber('id')
+                ->name('refunds.print');
             Route::post('/hoan-phi', [PaymentRefundController::class, 'storeRefund'])->name('refunds.store');
             Route::match(['post', 'patch'], '/hoan-phi/{id}/duyet', [PaymentRefundController::class, 'approveRefund'])
                 ->whereNumber('id')
@@ -236,3 +277,6 @@ Route::prefix('admin')
                 ->name('refunds.reject');
         });
     });
+
+    Route::post('/lien-he', [HomeController::class, 'sendContact'])
+    ->name('contact.send');
