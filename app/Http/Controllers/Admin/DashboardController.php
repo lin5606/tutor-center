@@ -18,7 +18,8 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $nam = (int) date('Y');
+        $thoiDiemBaoCao = now();
+        $nam = $thoiDiemBaoCao->year;
 
         // 1. KPI
         $tongNguoiDung = TaiKhoan::count();
@@ -83,6 +84,7 @@ class DashboardController extends Controller
             'tyLeTrangThaiLop',
             'lopChoDuyets',
             'thanhToanChoXacNhans',
+            'thoiDiemBaoCao',
         ));
     }
 }

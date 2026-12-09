@@ -182,8 +182,8 @@
 
                         <div class="class-card-top">
                             <span class="class-badge">
-                                {{ $lop['monHoc']['ten_mon_hoc'] ?? 'Môn học' }}
-                                · {{ $lop['khoi_lop'] ?? 'Chưa rõ khối' }}
+                                {{ $lop->monHoc?->ten_mon_hoc ?? 'Môn học' }}
+                                · {{ $lop->khoi_lop ?? 'Chưa rõ khối' }}
                             </span>
 
                             <span class="class-status">
@@ -192,43 +192,37 @@
                         </div>
 
                         <h5 class="class-card-title">
-                            {{ $lop['tieu_de'] }}
+                            {{ $lop->tieu_de }}
                         </h5>
 
                         <div class="class-card-price">
-                            {{ number_format($lop['muc_gia'], 0, ',', '.') }} đ
+                            {{ number_format($lop->muc_gia, 0, ',', '.') }} đ
                             <span>
-                                / {{ ($lop['don_vi_gia'] ?? '') === 'theo_buoi' ? 'Mỗi buổi' : 'Mỗi tháng' }}
+                                / {{ $lop->don_vi_gia?->value === 'theo_buoi' ? 'Mỗi buổi' : 'Mỗi tháng' }}
                             </span>
                         </div>
 
                         <div class="class-card-info">
                             <p>
                                 <i class="bi bi-geo-alt-fill"></i>
-                                @if (($lop['hinh_thuc_day'] ?? '') === 'truc_tuyen')
+                                @if ($lop->hinh_thuc_day?->value === 'truc_tuyen')
                                     Học trực tuyến
                                 @else
-                                    {{ $lop['quan_huyen'] ?? 'Chưa cập nhật địa điểm' }}
+                                    {{ $lop->quan_huyen ?? 'Chưa cập nhật địa điểm' }}
                                 @endif
                             </p>
 
-                            @if (!empty($lop['lich_hoc']))
-                                <p>
-                                    <i class="bi bi-calendar3"></i>
-                                    {{ $lop['lich_hoc'] }}
-                                </p>
-                            @endif
                         </div>
 
                         <div class="class-card-footer">
                             <span>
                                 Mã lớp:
                                 <strong>
-                                    {{ $lop['ma_lop_hoc'] ?? 'L' . str_pad($loop->iteration, 3, '0', STR_PAD_LEFT) }}
+                                    {{ $lop->ma_lop_hoc }}
                                 </strong>
                             </span>
 
-                            <a href="{{ url('/lop-hoc/' . $lop->malophoc) }}" class="card-detail-link">
+                            <a href="{{ route('classes.show', $lop->ma_lop_hoc) }}" class="card-detail-link">
                                 Xem chi tiết <i class="bi bi-chevron-right"></i>
                             </a>
                         </div>
@@ -274,21 +268,21 @@
 
                             <div class="tutor-basic-info">
                                 <h5>
-                                    {{ $giaSu['taiKhoan']['ho_ten'] ?? 'Gia sư' }}
+                                    {{ $giaSu->taiKhoan?->ho_ten ?? 'Gia sư' }}
                                     <i class="bi bi-patch-check-fill tutor-verified"></i>
                                 </h5>
 
                                 <p class="tutor-school">
-                                    {{ $giaSu['truong_hoc'] ?? 'Chưa cập nhật trường học' }}
+                                    {{ $giaSu->truong_hoc ?? 'Chưa cập nhật trường học' }}
                                 </p>
 
-                                @if (!empty($giaSu['so_sao']))
+                                @if ($giaSu->so_sao !== null)
                                     <div class="tutor-rating">
                                         <i class="bi bi-star-fill"></i>
-                                        {{ number_format($giaSu['so_sao'], 1) }}
+                                        {{ number_format($giaSu->so_sao, 1) }}
 
-                                        @if (!empty($giaSu['so_luot_danh_gia']))
-                                            ({{ $giaSu['so_luot_danh_gia'] }} đánh giá)
+                                        @if ($giaSu->so_luot_danh_gia)
+                                            ({{ $giaSu->so_luot_danh_gia }} đánh giá)
                                         @endif
                                     </div>
                                 @endif
@@ -296,11 +290,11 @@
                         </div>
 
                         <div class="tutor-subjects">
-                            <span>{{ $giaSu['chuyen_nganh'] ?? 'Gia sư' }}</span>
+                            <span>{{ $giaSu->chuyen_nganh ?? 'Gia sư' }}</span>
                         </div>
 
                         <p class="tutor-description">
-                            {{ $giaSu['gioi_thieu'] ?? 'Gia sư luôn tận tâm, trách nhiệm và đồng hành cùng học viên trong quá trình học tập.' }}
+                            {{ $giaSu->gioi_thieu ?? 'Gia sư luôn tận tâm, trách nhiệm và đồng hành cùng học viên trong quá trình học tập.' }}
                         </p>
 
                         <a href="{{ url('/gia-su/' . $giaSu->mataikhoan) }}" class="card-detail-link">
@@ -340,16 +334,16 @@
                     <div class="review-card">
                         <div class="review-stars">
                             @for ($i = 1; $i <= 5; $i++)
-                                <i class="bi {{ $i <= 	$danhGia['so_sao'] ? 'bi-star-fill' : 'bi-star' }}"></i>
+                                <i class="bi {{ $i <= $danhGia->so_sao ? 'bi-star-fill' : 'bi-star' }}"></i>
                             @endfor
                         </div>
 
                         <p>
-                            {{ $danhGia['nhan_xet'] ?? 'Chưa có nội dung đánh giá.' }}
+                            {{ $danhGia->nhan_xet ?? 'Chưa có nội dung đánh giá.' }}
                         </p>
 
                         <strong>
-                            {{ $danhGia['phuHuynh']['ho_ten'] ?? 'Phụ huynh EduConnect' }}
+                            {{ $danhGia->phuHuynh?->ho_ten ?? 'Phụ huynh EduConnect' }}
                         </strong>
                     </div>
                 </div>

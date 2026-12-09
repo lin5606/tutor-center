@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 class TaiKhoan extends Authenticatable
 {
+    use Notifiable;
+
     protected $table = 'tai_khoan';
     protected $primaryKey = 'mataikhoan';
     public $timestamps = false;

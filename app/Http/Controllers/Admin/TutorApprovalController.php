@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HoSoGiaSu;
+use App\Notifications\SystemNotification;
+use App\Support\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TutorApprovalController extends Controller
 {
@@ -65,10 +68,23 @@ class TutorApprovalController extends Controller
             );
         }
 
-        $hoSo->update([
-            'trang_thai_duyet' => 'da_duyet',
-            'ly_do_tu_choi' => null
-        ]);
+        DB::transaction(function () use ($hoSo) {
+            $hoSo->update([
+                'trang_thai_duyet' => 'da_duyet',
+                'ly_do_tu_choi' => null
+            ]);
+
+            AuditLogger::log(
+                'duyet_ho_so',
+                "HoSoGiaSu #{$hoSo->ma_ho_so}",
+                "Đã duyệt hồ sơ gia sư cho tài khoản #{$hoSo->mataikhoan}.",
+            );
+        });
+
+        $hoSo->taiKhoan->notify(new SystemNotification(
+            'Hồ sơ gia sư của bạn đã được duyệt.',
+            route('tutor.profile.edit', [], false),
+        ));
 
         return redirect()
             ->route('admin.tutors.index')
@@ -94,10 +110,23 @@ class TutorApprovalController extends Controller
             );
         }
 
-        $hoSo->update([
-            'trang_thai_duyet' => 'tu_choi',
-            'ly_do_tu_choi' => $request->ly_do_tu_choi
-        ]);
+        DB::transaction(function () use ($hoSo, $request) {
+            $hoSo->update([
+                'trang_thai_duyet' => 'tu_choi',
+                'ly_do_tu_choi' => $request->ly_do_tu_choi
+            ]);
+
+            AuditLogger::log(
+                'tu_choi_ho_so',
+                "HoSoGiaSu #{$hoSo->ma_ho_so}",
+                "Từ chối hồ sơ gia sư cho tài khoản #{$hoSo->mataikhoan}. Lý do: {$request->ly_do_tu_choi}",
+            );
+        });
+
+        $hoSo->taiKhoan->notify(new SystemNotification(
+            'Hồ sơ gia sư của bạn đã bị từ chối. Lý do: ' . $request->ly_do_tu_choi,
+            route('tutor.profile.edit', [], false),
+        ));
 
         return redirect()
             ->route('admin.tutors.index')

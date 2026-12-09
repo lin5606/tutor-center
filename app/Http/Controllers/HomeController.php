@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Http\Mail\ContactMail;
 use Illuminate\Http\Request;
 use App\Enums\TrangThaiDuyetHoSo;
+use App\Enums\TrangThaiLopHoc;
 use App\Models\LopHoc;
 use App\Models\HoSoGiaSu;
 use App\Models\DanhGia;
@@ -13,19 +14,40 @@ class HomeController extends Controller
 {
     public function index()
     {
-        // Lấy 3 lớp học
-        $danhSachLop = LopHoc::where('trang_thai', 'da_dang')
-        ->take(3)
-        ->get();
+        $danhSachLop = LopHoc::query()
+            ->select([
+                'ma_lop_hoc',
+                'ma_mon_hoc',
+                'tieu_de',
+                'khoi_lop',
+                'hinh_thuc_day',
+                'quan_huyen',
+                'muc_gia',
+                'don_vi_gia',
+                'trang_thai',
+                'ngay_tao',
+            ])
+            ->with('monHoc')
+            ->where('trang_thai', TrangThaiLopHoc::DaDang->value)
+            ->orderByDesc('ngay_tao')
+            ->take(3)
+            ->get();
 
-        // Lấy 6 gia sư
-        $danhSachGiaSu = HoSoGiaSu::where('trang_thai_duyet', 'da_duyet')
-        ->take(6)
-        ->get();
+        $danhSachGiaSu = HoSoGiaSu::with('taiKhoan')
+            ->withAvg('danhGias as so_sao', 'so_sao')
+            ->withCount('danhGias as so_luot_danh_gia')
+            ->where('trang_thai_duyet', TrangThaiDuyetHoSo::DaDuyet->value)
+            ->orderByDesc('so_sao')
+            ->orderBy('ma_ho_so')
+            ->take(3)
+            ->get();
 
-        // Lấy 3 đánh giá
-        $danhSachDanhGia = DanhGia::take(3)->get();
+        $danhSachDanhGia = DanhGia::with('phuHuynh')
+            ->orderByDesc('ma_danh_gia')
+            ->take(3)
+            ->get();
 
+        // Truyền dữ liệu sang trang chủ
         return view('home.index', compact(
             'danhSachLop',
             'danhSachGiaSu',

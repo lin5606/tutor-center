@@ -207,6 +207,18 @@ CREATE TABLE danh_gia (
     CONSTRAINT fk_dg_gs FOREIGN KEY (ma_gia_su) REFERENCES tai_khoan(mataikhoan) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- 15. Bảng nhật ký hoạt động
+CREATE TABLE nhat_ky_hoat_dong (
+    ma_nhat_ky BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    mataikhoan BIGINT UNSIGNED NULL COMMENT 'Mã Admin thực hiện thao tác (NULL nếu tài khoản bị xóa)',
+    hanh_dong VARCHAR(100) NOT NULL COMMENT 'VD: duyet_ho_so, ghep_lop, xac_nhan_thanh_toan, khoa_tai_khoan',
+    doi_tuong VARCHAR(100) NOT NULL COMMENT 'VD: HoSoGiaSu #1, LopHoc #3, ThanhToan #2',
+    mo_ta TEXT NULL COMMENT 'Chi tiết hành động thực hiện',
+    ngay_tao TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_nkhd_tk FOREIGN KEY (mataikhoan)
+        REFERENCES tai_khoan(mataikhoan) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 -- 1. Thêm 3 vai trò mặc định
 INSERT INTO vai_tro (ma_vai_tro, ten_vai_tro) VALUES
 (1, 'Quản trị viên'),
