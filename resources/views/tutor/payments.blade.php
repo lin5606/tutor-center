@@ -53,13 +53,9 @@
                         <form action="{{ route('tutor.payments.submit', $firstLop->ma_lop_hoc) }}"
                               method="POST" enctype="multipart/form-data" id="form-thanh-toan">
                             @csrf
-                            <div class="mb-3">
-                                <label class="form-label">Số tiền (VNĐ)</label>
-                                <input type="number" name="so_tien"
-                                       class="form-control @error('so_tien') is-invalid @enderror"
-                                       value="{{ old('so_tien') }}" min="0" step="1000" required>
-                                @error('so_tien') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
+                            <p class="text-muted">
+                                Phí nhận lớp đã được quản trị viên xác định khi giao lớp.
+                            </p>
                             <div class="mb-3">
                                 <label class="form-label">Phương thức thanh toán</label>
                                 <select name="phuong_thuc"

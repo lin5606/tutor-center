@@ -8,8 +8,10 @@ use App\Models\TaiKhoan;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
@@ -29,8 +31,10 @@ class TutorRefundRequestTest extends TestCase
         Schema::create('lop_hoc', function (Blueprint $table) {
             $table->unsignedBigInteger('ma_lop_hoc')->primary();
             $table->unsignedBigInteger('ma_phu_huynh');
+            $table->unsignedBigInteger('ma_gia_su_duoc_giao')->nullable();
             $table->string('tieu_de');
             $table->string('trang_thai');
+            $table->timestamp('deleted_at')->nullable();
         });
 
         Schema::create('thanh_toan', function (Blueprint $table) {
@@ -39,6 +43,8 @@ class TutorRefundRequestTest extends TestCase
             $table->unsignedBigInteger('ma_gia_su');
             $table->string('ma_giao_dich')->nullable();
             $table->decimal('so_tien', 12, 2);
+            $table->string('phuong_thuc')->nullable();
+            $table->string('anh_bien_lai')->nullable();
             $table->string('trang_thai');
             $table->timestamp('ngay_tao')->nullable();
         });
@@ -72,6 +78,40 @@ class TutorRefundRequestTest extends TestCase
             'ly_do_hoan' => 'Lớp học đã kết thúc sớm.',
             'trang_thai' => 'cho_duyet',
         ]);
+    }
+
+    public function test_submitting_payment_proof_updates_the_assigned_fee_without_creating_a_duplicate(): void
+    {
+        Storage::fake('public');
+        $this->createPayment('cho_thanh_toan', 'cho_dong_phi');
+
+        $tutor = new TaiKhoan;
+        $tutor->mataikhoan = 7;
+        $request = Request::create(
+            '/gia-su/thanh-toan/21/nop-minh-chung',
+            'POST',
+            [
+                'phuong_thuc' => 'chuyen_khoan',
+                'ma_giao_dich' => 'BANK-001',
+            ],
+            [],
+            ['anh_bien_lai' => UploadedFile::fake()->image('receipt.png')]
+        );
+        $request->setUserResolver(fn () => $tutor);
+
+        (new TutorPaymentController)->submitProof($request, 21);
+
+        $this->assertDatabaseCount('thanh_toan', 1);
+        $this->assertDatabaseHas('thanh_toan', [
+            'ma_thanh_toan' => 11,
+            'so_tien' => '1000.00',
+            'phuong_thuc' => 'chuyen_khoan',
+            'ma_giao_dich' => 'BANK-001',
+            'trang_thai' => 'cho_xac_nhan',
+        ]);
+        Storage::disk('public')->assertExists(
+            DB::table('thanh_toan')->where('ma_thanh_toan', 11)->value('anh_bien_lai')
+        );
     }
 
     public function test_tutor_cannot_request_more_than_the_unreserved_payment_amount(): void
@@ -184,7 +224,7 @@ class TutorRefundRequestTest extends TestCase
         ]);
     }
 
-    private function createPayment(string $status = 'da_xac_nhan'): void
+    private function createPayment(string $status = 'da_xac_nhan', string $classStatus = 'dang_day'): void
     {
         DB::table('tai_khoan')->insert([
             'mataikhoan' => 7,
@@ -193,8 +233,9 @@ class TutorRefundRequestTest extends TestCase
         DB::table('lop_hoc')->insert([
             'ma_lop_hoc' => 21,
             'ma_phu_huynh' => 8,
+            'ma_gia_su_duoc_giao' => 7,
             'tieu_de' => 'Lớp Toán',
-            'trang_thai' => 'dang_day',
+            'trang_thai' => $classStatus,
         ]);
         DB::table('thanh_toan')->insert([
             'ma_thanh_toan' => 11,
