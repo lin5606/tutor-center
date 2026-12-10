@@ -39,7 +39,7 @@ class TutorPaymentController extends Controller
         return view('tutor.payments', compact('lichSuThanhToan', 'lopChoDongPhi'));
     }
 
-        public function submitProof(Request $request, $id)
+    public function submitProof(Request $request, $id)
     {
         // 1. Validate: BỎ 'so_tien' vì gia sư không được tự nhập
         $request->validate([
@@ -56,10 +56,14 @@ class TutorPaymentController extends Controller
             ->where('trang_thai', TrangThaiLopHoc::ChoDongPhi)
             ->firstOrFail();
 
-        // 3. Tìm phiếu thanh toán "cho_thanh_toan" đã có sẵn của lớp này (do Admin tạo khi ghép lớp)
+        // 3. Tìm phiếu thanh toán đã có sẵn của lớp này (do Admin tạo khi ghép lớp)
+        // SỬA LỖI 404: Cho phép tìm thấy phiếu đang "Chờ thanh toán" HOẶC "Thất bại" (để nộp lại)
         $thanhToan = ThanhToan::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
             ->where('ma_gia_su', $user->mataikhoan)
-            ->where('trang_thai', TrangThaiThanhToan::ChoThanhToan)
+            ->whereIn('trang_thai', [
+                TrangThaiThanhToan::ChoThanhToan,
+                TrangThaiThanhToan::ThatBai,
+            ])
             ->firstOrFail();
 
         // 4. Xử lý upload ảnh
@@ -92,37 +96,43 @@ class TutorPaymentController extends Controller
 
         $user = $request->user();
 
-        DB::transaction(function () use ($validated, $user, $id) {
-            $thanhToan = DB::table('thanh_toan')
-                ->where('ma_thanh_toan', $id)
-                ->where('ma_gia_su', $user->mataikhoan)
-                ->lockForUpdate()
-                ->first();
+        try {
+            DB::transaction(function () use ($validated, $user, $id) {
+                $thanhToan = DB::table('thanh_toan')
+                    ->where('ma_thanh_toan', $id)
+                    ->where('ma_gia_su', $user->mataikhoan)
+                    ->lockForUpdate()
+                    ->first();
 
-            abort_if(! $thanhToan, 404, 'Không tìm thấy giao dịch thanh toán của bạn.');
+                if (!$thanhToan) {
+                    throw new \Exception('Không tìm thấy giao dịch thanh toán của bạn.');
+                }
 
-            if ($thanhToan->trang_thai !== TrangThaiThanhToan::DaXacNhan->value) {
-                abort(422, 'Chỉ có thể yêu cầu hoàn phí cho giao dịch đã được xác nhận.');
-            }
+                if ($thanhToan->trang_thai !== TrangThaiThanhToan::DaXacNhan->value) {
+                    throw new \Exception('Chỉ có thể yêu cầu hoàn phí cho giao dịch đã được xác nhận.');
+                }
 
-            $soTienDaYeuCau = DB::table('hoan_phi')
-                ->where('ma_thanh_toan', $thanhToan->ma_thanh_toan)
-                ->where('trang_thai', '!=', TrangThaiHoanPhi::TuChoi->value)
-                ->sum('so_tien_hoan');
-            $soTienConLai = round((float) $thanhToan->so_tien - (float) $soTienDaYeuCau, 2);
+                $soTienDaYeuCau = DB::table('hoan_phi')
+                    ->where('ma_thanh_toan', $thanhToan->ma_thanh_toan)
+                    ->where('trang_thai', '!=', TrangThaiHoanPhi::TuChoi->value)
+                    ->sum('so_tien_hoan');
+                $soTienConLai = round((float) $thanhToan->so_tien - (float) $soTienDaYeuCau, 2);
 
-            if (round((float) $validated['so_tien_hoan'], 2) > $soTienConLai) {
-                abort(422, 'Số tiền đề xuất vượt quá số tiền còn lại có thể hoàn.');
-            }
+                if (round((float) $validated['so_tien_hoan'], 2) > $soTienConLai) {
+                    throw new \Exception('Số tiền đề xuất vượt quá số tiền còn lại có thể hoàn.');
+                }
 
-            DB::table('hoan_phi')->insert([
-                'ma_thanh_toan' => $thanhToan->ma_thanh_toan,
-                'so_tien_hoan' => $validated['so_tien_hoan'],
-                'ly_do_hoan' => $validated['ly_do_hoan'],
-                'trang_thai' => TrangThaiHoanPhi::ChoDuyet->value,
-                'ngay_tao' => now(),
-            ]);
-        });
+                DB::table('hoan_phi')->insert([
+                    'ma_thanh_toan' => $thanhToan->ma_thanh_toan,
+                    'so_tien_hoan' => $validated['so_tien_hoan'],
+                    'ly_do_hoan' => $validated['ly_do_hoan'],
+                    'trang_thai' => TrangThaiHoanPhi::ChoDuyet->value,
+                    'ngay_tao' => now(),
+                ]);
+            });
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return back()->with('success', 'Đã gửi yêu cầu hoàn phí. Vui lòng chờ quản trị viên xử lý.');
     }
