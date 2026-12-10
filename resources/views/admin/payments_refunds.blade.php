@@ -37,7 +37,7 @@
     {{-- TABS --}}
     <ul class="nav nav-tabs payment-tabs" role="tablist">
         @if ($canManagePayments)
-            <li class="nav-item">
+            <li class="nav-item active">
                 <button class="nav-link {{ $canManageRefunds ? '' : 'active' }}"
                         data-bs-toggle="tab"
                         data-bs-target="#payment-tab"
@@ -67,7 +67,7 @@
         {{-- TAB 1: THANH TOÁN --}}
         {{-- ================================================= --}}
         @if ($canManagePayments)
-        <div class="tab-pane fade {{ $canManageRefunds ? '' : 'show active' }}" id="payment-tab" role="tabpanel">
+        <div class="tab-pane fade show active" id="payment-tab" role="tabpanel">
 
             <div class="payment-panel">
                 <div class="panel-heading">
@@ -121,9 +121,15 @@
                                     <td>
                                     @if ($thanhToan->anh_bien_lai)
                                         @php
-                                            $anhBienLai = str_starts_with($thanhToan->anh_bien_lai, 'http')
-                                                ? $thanhToan->anh_bien_lai
-                                                : asset('images/payment/' . basename($thanhToan->anh_bien_lai));
+                                            $path = $thanhToan->anh_bien_lai;
+
+                                            if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                                                $anhBienLai = $path;
+                                            } elseif (str_starts_with($path, 'bien_lai/')) {
+                                                $anhBienLai = asset('storage/' . $path);
+                                            } else {
+                                                $anhBienLai = asset('images/payment/' . basename($path));
+                                            }
                                         @endphp
 
                                             <button type="button"
