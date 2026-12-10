@@ -85,9 +85,20 @@ class SubjectController extends Controller
     public function destroy($id)
     {
         $monHoc = MonHoc::find($id);
+
         if (! $monHoc) {
             return redirect()->route('admin.subjects.index')
                 ->with('error', 'Không tìm thấy môn học.');
+        }
+
+        if ($monHoc->lopHocs()->exists()) {
+            return redirect()->route('admin.subjects.index')
+                ->with('error', 'Không thể chuyển môn học vào thùng rác vì vẫn còn lớp học sử dụng môn này.');
+        }
+
+        if ($monHoc->hoSoGiaSus()->exists()) {
+            return redirect()->route('admin.subjects.index')
+                ->with('error', 'Không thể chuyển môn học vào thùng rác vì vẫn còn gia sư đăng ký dạy môn này.');
         }
 
         $monHoc->delete();
