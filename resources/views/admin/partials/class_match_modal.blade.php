@@ -1,4 +1,6 @@
+@use('App\Enums\TrangThaiUngTuyen')
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+
 <div class="modal fade text-start"
      id="matchModal{{ $lopHoc->ma_lop_hoc }}"
      tabindex="-1"
@@ -22,28 +24,40 @@
                         </p>
                     </div>
 
-                    <div class="col-md-4 mt-md-0">
+                    <form id="matchAssignForm{{ $lopHoc->ma_lop_hoc }}"
+                          action="{{ route('admin.classes.assign', $lopHoc->ma_lop_hoc) }}"
+                          method="POST"
+                          class="col-md-4 mt-md-0">
+                        @csrf
                         <label for="fee{{ $lopHoc->ma_lop_hoc }}" class="form-label small fw-semibold mb-1">
                             Phí nhận lớp (VNĐ) <span class="text-danger">*</span>
                         </label>
                         <input type="number"
                                id="fee{{ $lopHoc->ma_lop_hoc }}"
-                               class="form-control match-fee-input"
-                               aria-describedby="feeError{{ $lopHoc->ma_lop_hoc }}"
+                               name="so_tien"
+                               class="form-control"
                                min="1"
-                               step="1000"
+                               step="1"
                                value="750000"
                                required>
-                        <small id="feeError{{ $lopHoc->ma_lop_hoc }}" class="text-danger d-none fee-error">
-                            Vui lòng nhập phí nhận lớp hợp lệ.
-                        </small>
-                    </div>
+                    </form>
                 </div>
 
+                @php
+                    $donHienThi = $lopHoc->donUngTuyens
+                        ->whereNotNull('giaSu')
+                        ->where('trang_thai', '!==', TrangThaiUngTuyen::DaRut);
+                @endphp
+
                 <div class="d-grid gap-3">
-                    @forelse ($lopHoc->donUngTuyens->whereNotNull('giaSu') as $don)
+                    @forelse ($donHienThi as $don)
                         @php
                             $giaSu = $don->giaSu;
+                            $trangThaiDon = $don->trang_thai;
+                            $coTheChot = in_array($trangThaiDon, [
+                                TrangThaiUngTuyen::ChoDuyet,
+                                TrangThaiUngTuyen::DuocChon,
+                            ], true);
                             $hoSo = $giaSu->hoSoGiaSu;
                             $danhGias = $giaSu->danhGiasNhanDuoc;
                             $diemTrungBinh = $danhGias->avg('so_sao');
@@ -73,16 +87,22 @@
                                         </div>
                                     </div>
 
-                                    <form action="{{ route('admin.classes.assign', $lopHoc->ma_lop_hoc) }}"
-                                          method="POST"
-                                          class="match-assign-form flex-shrink-0">
-                                        @csrf
-                                        <input type="hidden" name="ma_gia_su" value="{{ $giaSu->mataikhoan }}">
-                                        <input type="hidden" name="so_tien" class="match-hidden-fee" value="750000">
-                                        <button type="submit" class="btn btn-success btn-sm">
-                                            Chốt giao lớp
-                                        </button>
-                                    </form>
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        @if ($trangThaiDon)
+                                            <span class="badge {{ $trangThaiDon->badgeClass() }}">
+                                                {{ $trangThaiDon->label() }}
+                                            </span>
+                                        @endif
+                                        @if ($coTheChot)
+                                            <button type="submit"
+                                                    form="matchAssignForm{{ $lopHoc->ma_lop_hoc }}"
+                                                    name="ma_gia_su"
+                                                    value="{{ $giaSu->mataikhoan }}"
+                                                    class="btn btn-success btn-sm">
+                                                Chốt giao lớp
+                                            </button>
+                                        @endif
+                                    </div>
                                 </div>
 
                                 <dl class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 border-top pt-3 mt-0 mb-0">
@@ -125,7 +145,7 @@
                     @empty
                         <div class="border rounded-3 bg-body text-center text-body-secondary p-4">
                             <i class="bi bi-people fs-4" aria-hidden="true"></i>
-                            <p class="mb-0">Hiện chưa có gia sư ứng tuyển lớp học này.</p>
+                            <p class="mb-0">Hiện không có ứng viên nào cho lớp này.</p>
                         </div>
                     @endforelse
                 </div>
@@ -139,79 +159,3 @@
         </div>
     </div>
 </div>
-
-{{-- ĐỒNG BỘ PHÍ VÀO FORM CỦA TỪNG ỨNG VIÊN --}}
-<script>
-(function () {
-
-    const modal = document.getElementById('matchModal{{ $lopHoc->ma_lop_hoc }}');
-
-    if (!modal) {
-        return;
-    }
-
-    const feeInput = modal.querySelector('.match-fee-input');
-    const forms = modal.querySelectorAll('.match-assign-form');
-    const feeError = modal.querySelector('.fee-error');
-
-    if (!feeInput) {
-        return;
-    }
-
-    // Đồng bộ phí nhận lớp vào form
-    function updateFee() {
-
-        const fee = feeInput.value;
-
-        forms.forEach(function (form) {
-
-            const hiddenFee = form.querySelector('.match-hidden-fee');
-
-            if (hiddenFee) {
-                hiddenFee.value = fee;
-            }
-
-        });
-
-    }
-
-    // Ẩn thông báo lỗi khi nhập lại
-    feeInput.addEventListener('input', function () {
-
-        updateFee();
-
-        feeError.classList.add('d-none');
-        feeInput.classList.remove('is-invalid');
-
-    });
-
-    // Kiểm tra trước khi gửi form
-    forms.forEach(function (form) {
-
-        form.addEventListener('submit', function (event) {
-
-            updateFee();
-
-            if (
-                feeInput.value.trim() === '' ||
-                Number(feeInput.value) <= 0
-            ) {
-
-                event.preventDefault();
-
-                feeError.classList.remove('d-none');
-                feeInput.classList.add('is-invalid');
-
-                feeInput.focus();
-
-            }
-
-        });
-
-    });
-
-    // Đồng bộ ngay khi khởi tạo
-    updateFee();
-
-})();
-</script>

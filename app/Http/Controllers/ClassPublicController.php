@@ -78,6 +78,7 @@ class ClassPublicController extends Controller
     if (auth()->check()) {
         $daUngTuyen = DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
             ->where('ma_gia_su', auth()->id())
+            ->where('trang_thai', \App\Enums\TrangThaiUngTuyen::ChoDuyet)
             ->exists();
     }
 
