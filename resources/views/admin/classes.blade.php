@@ -1,5 +1,8 @@
 @extends('layouts.admin')
 
+@use('App\Enums\TrangThaiLopHoc')
+@use('App\Enums\TrangThaiThanhToan')
+
 @section('title', 'Duyệt tin và Ghép lớp')
 
 @section('content')
@@ -56,7 +59,17 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @php
+                                $coQuyenXacNhanPhi = auth()->user()->hasPermission('thanh_toan.xac_nhan');
+                            @endphp
+
                             @forelse ($lopHocs as $lopHoc)
+                                @php
+                                    $thanhToan = $lopHoc->thanhToans->firstWhere('ma_gia_su', $lopHoc->ma_gia_su_duoc_giao);
+                                    $choXacNhanPhi = $lopHoc->trang_thai === TrangThaiLopHoc::ChoDongPhi
+                                        && $thanhToan?->trang_thai === TrangThaiThanhToan::ChoXacNhan;
+                                    $trangThaiHienThi = $choXacNhanPhi ? $thanhToan->trang_thai : $lopHoc->trang_thai;
+                                @endphp
                                 <tr>
                                     <td class="fw-semibold">#L{{ str_pad($lopHoc->ma_lop_hoc, 3, '0', STR_PAD_LEFT) }}</td>
                                     <td>
@@ -75,8 +88,8 @@
                                         <small class="text-muted">{{ $lopHoc->phuHuynh?->so_dien_thoai ?? '' }}</small>
                                     </td>
                                     <td>
-                                        <span class="badge {{ $lopHoc->trang_thai->badgeClass() }}">
-                                            {{ $lopHoc->trang_thai->label() }}
+                                        <span class="badge {{ $trangThaiHienThi->badgeClass() }}">
+                                            {{ $trangThaiHienThi->label() }}
                                         </span>
                                         @if ($lopHoc->ly_do_tu_choi)
                                             <div class="small text-danger mt-1">{{ $lopHoc->ly_do_tu_choi }}</div>
@@ -90,6 +103,23 @@
                                                rel="noopener">
                                                 <i class="bi bi-printer"></i> In phiếu giao lớp
                                             </a>
+                                        @endif
+
+                                        @if ($choXacNhanPhi && $coQuyenXacNhanPhi)
+                                            <div class="d-flex flex-wrap justify-content-end align-items-center gap-1 mt-1">
+                                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#classPaymentReceipt{{ $thanhToan->ma_thanh_toan }}">
+                                                    <i class="bi bi-image" aria-hidden="true"></i> Xem biên lai
+                                                </button>
+                                            </div>
+
+                                            @push('class-payment-modals')
+                                                @include('admin.partials.class_payment_receipt_modal', [
+                                                    'lopHoc' => $lopHoc,
+                                                    'thanhToan' => $thanhToan,
+                                                ])
+                                            @endpush
                                         @endif
 
                                         @if ($lopHoc->trang_thai === \App\Enums\TrangThaiLopHoc::ChoDuyet)
@@ -186,6 +216,8 @@
                         </tbody>
                     </table>
                 </div>
+
+                @stack('class-payment-modals')
 
                 {{ $lopHocs->links() }}
             </div>

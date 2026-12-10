@@ -18,7 +18,7 @@
             <div class="modal-body bg-body-tertiary p-3 p-sm-4">
                 <div class="row g-3 align-items-start border rounded-3 bg-body p-3 mx-0 mt-0 mb-4">
                     <div class="col-md-8 mt-0">
-                        <p class="small text-body-secondary mb-1">Lớp đang ghép</p>
+                        <p class="small text-body-secondary mb-1">Thông tin bài đăng</p>
                         <p class="fw-semibold text-break mb-0">
                             #L{{ str_pad($lopHoc->ma_lop_hoc, 3, '0', STR_PAD_LEFT) }} · {{ $lopHoc->tieu_de }}
                         </p>
@@ -41,6 +41,56 @@
                                value="750000"
                                required>
                     </form>
+
+                    <div class="col-12">
+                        <div class="border-top pt-3">
+                            <dl class="row row-cols-2 row-cols-md-3 g-3 mb-0">
+                                <div class="col">
+                                    <dt class="small fw-semibold text-body-secondary">Môn học</dt>
+                                    <dd class="mb-0 text-break">{{ $lopHoc->monHoc?->ten_mon_hoc ?: 'Chưa cập nhật' }}</dd>
+                                </div>
+                                <div class="col">
+                                    <dt class="small fw-semibold text-body-secondary">Khối lớp</dt>
+                                    <dd class="mb-0 text-break">{{ $lopHoc->khoi_lop ?: 'Chưa cập nhật' }}</dd>
+                                </div>
+                                <div class="col">
+                                    <dt class="small fw-semibold text-body-secondary">Hình thức học</dt>
+                                    <dd class="mb-0">{{ $lopHoc->hinh_thuc_day?->label() ?? 'Chưa cập nhật' }}</dd>
+                                </div>
+                                @if ($lopHoc->quan_huyen)
+                                    <div class="col">
+                                        <dt class="small fw-semibold text-body-secondary">Khu vực</dt>
+                                        <dd class="mb-0 text-break">{{ $lopHoc->quan_huyen }}</dd>
+                                    </div>
+                                @endif
+                                <div class="col">
+                                    <dt class="small fw-semibold text-body-secondary">Học phí đề xuất</dt>
+                                    <dd class="mb-0 fw-semibold">
+                                        {{ number_format((float) $lopHoc->muc_gia, 0, ',', '.') }} {{ $lopHoc->don_vi_gia?->label() ?? 'đ' }}
+                                    </dd>
+                                </div>
+                            </dl>
+
+                            <div class="mt-3">
+                                <p class="small fw-semibold text-body-secondary mb-1">Lịch học</p>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @forelse ($lopHoc->lichHocs as $lich)
+                                        <span class="badge text-bg-light border text-wrap">
+                                            {{ $lich->thu_trong_tuan->label() }} ·
+                                            {{ substr($lich->gio_bat_dau, 0, 5) }}–{{ substr($lich->gio_ket_thuc, 0, 5) }}
+                                        </span>
+                                    @empty
+                                        <span>Chưa cập nhật lịch học</span>
+                                    @endforelse
+                                </div>
+                            </div>
+
+                            <div class="bg-body-tertiary rounded-2 p-3 mt-3">
+                                <p class="small fw-semibold text-body-secondary mb-1">Yêu cầu của phụ huynh</p>
+                                <p class="mb-0 text-break" style="white-space: pre-line;">{{ $lopHoc->yeu_cau_them ?: 'Không có yêu cầu thêm.' }}</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 @php
@@ -49,6 +99,7 @@
                         ->where('trang_thai', '!==', TrangThaiUngTuyen::DaRut);
                 @endphp
 
+                <h5 class="h6 fw-bold mb-2">Ứng viên</h5>
                 <div class="d-grid gap-3">
                     @forelse ($donHienThi as $don)
                         @php

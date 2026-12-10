@@ -158,96 +158,59 @@
 
                 </div>
 
-                
-{{-- LỊCH HỌC --}}
-<div class="mb-3">
-    <label class="form-label fw-semibold">Lịch học</label>
+                {{-- LỊCH HỌC --}}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Lịch học</label>
 
-    @php
-        $tenThu = [
-            'thu_2' => 'Thứ 2',
-            'thu_3' => 'Thứ 3',
-            'thu_4' => 'Thứ 4',
-            'thu_5' => 'Thứ 5',
-            'thu_6' => 'Thứ 6',
-            'thu_7' => 'Thứ 7',
-            'chu_nhat' => 'Chủ nhật',
-        ];
+                    @php
+                        $lichDaLuu = $lichHocs->map(fn ($lich) => [
+                            'thu_trong_tuan' => $lich->thu_trong_tuan?->value,
+                            'gio_bat_dau' => substr($lich->gio_bat_dau, 0, 5),
+                            'gio_ket_thuc' => substr($lich->gio_ket_thuc, 0, 5),
+                        ])->all();
 
-        $soLich = count($lichHocs);
-    @endphp
+                        $lichHienThi = array_values((array) old('lich_hoc', $lichDaLuu)) ?: [[]];
+                    @endphp
 
-    <div id="lich-hoc-container">
-        @foreach ($lichHocs as $i => $lich)
-            <div class="row mb-2 lich-hoc-row">
-                <div class="col-md-4 mb-2">
-                    <select name="lich_hoc[{{ $i }}][thu_trong_tuan]"
-                            class="form-select" required>
-                        @foreach ($thuTrongTuans as $thu)
-                            <option value="{{ $thu->value }}"
-                                {{ old("lich_hoc.$i.thu_trong_tuan", $lich->thu_trong_tuan) == $thu->value ? 'selected' : '' }}>
-                                {{ $tenThu[$thu->value] ?? $thu->value }}
-                            </option>
+                    <div id="lich-hoc-container">
+                        @foreach ($lichHienThi as $i => $lich)
+                            <div class="row g-2 align-items-center mb-2 lich-hoc-row">
+                                <div class="col-md-4">
+                                    <select name="lich_hoc[{{ $i }}][thu_trong_tuan]" class="form-select" aria-label="Thứ trong tuần" required>
+                                        <option value="">Chọn thứ</option>
+                                        @foreach ($thuTrongTuans as $thu)
+                                            <option value="{{ $thu->value }}" @selected(($lich['thu_trong_tuan'] ?? '') === $thu->value)>
+                                                {{ $thu->label() }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <input type="time" name="lich_hoc[{{ $i }}][gio_bat_dau]"
+                                           class="form-control" aria-label="Giờ bắt đầu" value="{{ $lich['gio_bat_dau'] ?? '' }}" required>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <input type="time" name="lich_hoc[{{ $i }}][gio_ket_thuc]"
+                                           class="form-control" aria-label="Giờ kết thúc" value="{{ $lich['gio_ket_thuc'] ?? '' }}" required>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-outline-danger w-100 btn-remove-schedule">
+                                        <i class="bi bi-trash" aria-hidden="true"></i> Xóa lịch
+                                    </button>
+                                </div>
+                            </div>
                         @endforeach
-                    </select>
+                    </div>
+
+                    {{-- NÚT THÊM LỊCH --}}
+                    <button type="button" id="btn-them-lich" class="btn-add-schedule">
+                        <i class="bi bi-plus-circle"></i>
+                        Thêm lịch học
+                    </button>
                 </div>
-
-                <div class="col-md-4 mb-2">
-                    <input type="time"
-                           name="lich_hoc[{{ $i }}][gio_bat_dau]"
-                           class="form-control"
-                           value="{{ old("lich_hoc.$i.gio_bat_dau", \Carbon\Carbon::parse($lich->gio_bat_dau)->format('H:i')) }}"
-                           required>
-                </div>
-
-                <div class="col-md-4 mb-2">
-                    <input type="time"
-                           name="lich_hoc[{{ $i }}][gio_ket_thuc]"
-                           class="form-control"
-                           value="{{ old("lich_hoc.$i.gio_ket_thuc", \Carbon\Carbon::parse($lich->gio_ket_thuc)->format('H:i')) }}"
-                           required>
-                </div>
-            </div>
-        @endforeach
-    </div>
-
-    {{-- MẪU HÀNG LỊCH HỌC MỚI --}}
-    <template id="lich-hoc-template">
-        <div class="row mb-2 lich-hoc-row">
-            <div class="col-md-4 mb-2">
-                <select name="lich_hoc[__INDEX__][thu_trong_tuan]"
-                        class="form-select" required>
-                    @foreach ($thuTrongTuans as $thu)
-                        <option value="{{ $thu->value }}">
-                            {{ $tenThu[$thu->value] ?? $thu->value }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="col-md-4 mb-2">
-                <input type="time"
-                       name="lich_hoc[__INDEX__][gio_bat_dau]"
-                       class="form-control"
-                       required>
-            </div>
-
-            <div class="col-md-4 mb-2">
-                <input type="time"
-                       name="lich_hoc[__INDEX__][gio_ket_thuc]"
-                       class="form-control"
-                       required>
-            </div>
-        </div>
-    </template>
-
-    {{-- NÚT THÊM LỊCH --}}
-    <button type="button" id="btn-them-lich" class="btn-add-schedule">
-        <i class="bi bi-plus-circle"></i>
-        Thêm lịch học
-    </button>
-</div>
-
 
                 {{-- NÚT --}}
                 <div class="d-flex justify-content-end gap-2 mt-3">
@@ -291,16 +254,33 @@ document.addEventListener('DOMContentLoaded', function () {
 // Thêm lịch học mới
 const containerLich = document.getElementById('lich-hoc-container');
 const btnThemLich = document.getElementById('btn-them-lich');
-const templateLich = document.getElementById('lich-hoc-template');
 
-let indexLich = {{ $soLich }};
+let indexLich = {{ count($lichHienThi) }};
 
 btnThemLich.addEventListener('click', function () {
-    let html = templateLich.innerHTML.replace(/__INDEX__/g, indexLich);
+    const row = containerLich.querySelector('.lich-hoc-row').cloneNode(true);
 
-    containerLich.insertAdjacentHTML('beforeend', html);
+    row.querySelectorAll('input, select').forEach(function (field) {
+        field.name = field.name.replace(/^lich_hoc\[\d+\]/, `lich_hoc[${indexLich}]`);
+        field.value = '';
+    });
 
+    containerLich.append(row);
     indexLich++;
+});
+
+containerLich.addEventListener('click', function (event) {
+    const button = event.target.closest('.btn-remove-schedule');
+    if (!button) {
+        return;
+    }
+
+    if (containerLich.querySelectorAll('.lich-hoc-row').length === 1) {
+        alert('Lớp học cần có ít nhất một khung giờ.');
+        return;
+    }
+
+    button.closest('.lich-hoc-row').remove();
 });
 
 </script>

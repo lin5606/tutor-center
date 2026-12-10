@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ParentClassController extends Controller
 {
@@ -106,6 +107,8 @@ class ParentClassController extends Controller
             'lich_hoc.*.gio_ket_thuc.after' => 'Giờ kết thúc phải lớn hơn giờ bắt đầu.',
         ]);
 
+        $this->validateScheduleOverlaps($validated['lich_hoc']);
+
         // Cập nhật lớp học và lịch học cùng lúc
         DB::transaction(function () use ($validated, $lop) {
 
@@ -141,6 +144,7 @@ class ParentClassController extends Controller
             ->route('parent.classes.index')
             ->with('success', 'Cập nhật lớp học thành công!');
     }
+
 
     public function cancel($id)
     {
@@ -239,6 +243,30 @@ class ParentClassController extends Controller
         return redirect()
             ->route('parent.classes.create')
             ->with('success', 'Đăng yêu cầu tìm gia sư thành công! Tin đăng đang chờ trung tâm kiểm duyệt.');
+    }
+    private function validateScheduleOverlaps(array $schedules): void
+    {
+        usort($schedules, static fn (array $a, array $b) =>
+            [$a['thu_trong_tuan'], $a['gio_bat_dau']] <=> [$b['thu_trong_tuan'], $b['gio_bat_dau']]
+        );
+
+        $previous = null;
+
+        foreach ($schedules as $schedule) {
+            if ($previous !== null
+                && $schedule['thu_trong_tuan'] === $previous['thu_trong_tuan']
+                && $schedule['gio_bat_dau'] < $previous['gio_ket_thuc']
+            ) {
+                $day = ThuTrongTuan::from($schedule['thu_trong_tuan'])->label();
+
+                throw ValidationException::withMessages([
+                    'lich_hoc' => "Lịch {$day} ({$schedule['gio_bat_dau']}–{$schedule['gio_ket_thuc']}) "
+                        ."bị trùng giờ với khung {$previous['gio_bat_dau']}–{$previous['gio_ket_thuc']}.",
+                ]);
+            }
+
+            $previous = $schedule;
+        }
     }
     public function destroy($id)
 {

@@ -25,6 +25,14 @@ class ClassManagementController extends Controller
         $query = LopHoc::with([
             'phuHuynh',
             'monHoc',
+            'giaSuDuocGiao',
+            'lichHocs' => fn ($query) => $query->orderBy('thu_trong_tuan')->orderBy('gio_bat_dau'),
+            'thanhToans' => fn ($query) => $query
+                ->select([
+                    'ma_thanh_toan', 'ma_lop_hoc', 'ma_gia_su', 'trang_thai',
+                    'anh_bien_lai', 'ma_giao_dich', 'so_tien', 'phuong_thuc',
+                ])
+                ->orderByDesc('ma_thanh_toan'),
             'donUngTuyens.giaSu.hoSoGiaSu.monHocs',
             'donUngTuyens.giaSu.danhGiasNhanDuoc',
         ]);
