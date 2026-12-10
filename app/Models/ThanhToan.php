@@ -41,9 +41,9 @@ class ThanhToan extends Model
         return $this->belongsTo(TaiKhoan::class, 'ma_gia_su', 'mataikhoan');
     }
 
-    public function hoanPhi(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function hoanPhi(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
-        return $this->hasOne(HoanPhi::class, 'ma_thanh_toan', 'ma_thanh_toan');
+        return $this->hasMany(HoanPhi::class, 'ma_thanh_toan', 'ma_thanh_toan');
     }
 
 }
