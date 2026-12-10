@@ -35,13 +35,13 @@
                     </p>
 
                     <div class="banner-actions">
-                        <a href="{{ route('register') }}"
+                        <a href="{{ auth()->check() ? route('policy') : route('register') }}"
                            class="btn-banner btn-banner-primary">
                             Tìm gia sư ngay
                             <i class="bi bi-arrow-right"></i>
                         </a>
 
-                        <a href="{{ route('register') }}"
+                        <a href="{{ auth()->check() ? route('policy') : route('register') }}"
                            class="btn-banner btn-banner-outline">
                             Trở thành gia sư
                             <i class="bi bi-arrow-right"></i>
