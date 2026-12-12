@@ -1,24 +1,19 @@
 @php
     $user = auth()->user();
-    $testRole = app()->isLocal() ? request('role') : null;
+    $isLoggedIn = auth()->check();
 
-    if ($testRole !== null) {
-        $role = strtolower((string) $testRole);
-        $isLoggedIn = $role !== 'guest';
-        $isAdmin = in_array($role, ['admin', 'quản trị viên']);
-        $isRootAdmin = $isAdmin;
-        $isTutor = in_array($role, ['gia_su', 'gia sư']);
-        $isParent = in_array($role, ['phu_huynh', 'phụ huynh']);
-    } else {
-        $isLoggedIn = auth()->check();
-        $isRootAdmin = $user && method_exists($user, 'hasRole') && $user->hasRole('Quản trị viên');
-        $isAdmin = $user && method_exists($user, 'canAccessAdminPanel') && $user->canAccessAdminPanel();
-        $isTutor = $user && method_exists($user, 'hasRole') && $user->hasRole('Gia sư');
-        $isParent = $user && method_exists($user, 'hasRole') && $user->hasRole('Phụ huynh');
-    }
+    $roles = $user
+        ? $user->vaiTros->pluck('ten_vai_tro')
+        : collect();
 
-    $fullName = $user?->ho_ten ?? 'Tài khoản mẫu';
-    $email = $user?->email ?? 'demo@educonnect.vn';
+    $isRootAdmin = $roles->contains('Quản trị viên');
+    $isTutor = $roles->contains('Gia sư');
+    $isParent = $roles->contains('Phụ huynh');
+
+    $isAdmin = $user && $user->canAccessAdminPanel();
+
+    $fullName = $user?->ho_ten;
+    $email = $user?->email;
 
     $roleName = match (true) {
         $isRootAdmin => 'Quản trị viên',
@@ -27,7 +22,6 @@
         $isParent => 'Phụ huynh',
         default => 'Khách',
     };
-
 @endphp
 
 <nav class="navbar navbar-expand-xl navbar-light main-header">
