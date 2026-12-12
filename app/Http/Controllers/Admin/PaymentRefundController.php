@@ -479,13 +479,14 @@ class PaymentRefundController extends Controller
                 ->update([
                     'trang_thai' => 'da_hoan_tien',
                 ]);
-        });
-        AuditLogger::log(
+            AuditLogger::log(
             'duyet_hoan_phi',
             "HoanPhi #{$id}",
             "Đã duyệt hoàn phí cho giao dịch #{$phieu->ma_thanh_toan}, số tiền "
                 . number_format($phieu->so_tien_hoan, 0, ',', '.') . ' đ.'
         );
+        });
+        
         return back()->with('success', 'Đã duyệt phiếu hoàn phí.');
     }
 
