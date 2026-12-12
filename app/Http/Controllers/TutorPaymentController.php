@@ -22,7 +22,8 @@ class TutorPaymentController extends Controller
             ->orderByDesc('ngay_tao')
             ->get()
             ->each(function (ThanhToan $thanhToan) {
-                $soTienDaYeuCau = $thanhToan->hoanPhi
+                // Sửa lỗi null: Thêm ?? collect() để đảm bảo luôn có Collection
+                $soTienDaYeuCau = ($thanhToan->hoanPhi ?? collect())
                     ->reject(fn (HoanPhi $hoanPhi) => $hoanPhi->trang_thai === TrangThaiHoanPhi::TuChoi)
                     ->sum(fn (HoanPhi $hoanPhi) => (float) $hoanPhi->so_tien_hoan);
 
@@ -41,11 +42,11 @@ class TutorPaymentController extends Controller
 
     public function submitProof(Request $request, $id)
     {
-        // 1. Validate: BỎ 'so_tien' vì gia sư không được tự nhập
+        // 1. Validate: Nếu là tiền mặt thì KHÔNG bắt buộc mã giao dịch và biên lai
         $request->validate([
             'phuong_thuc' => 'required|in:chuyen_khoan,tien_mat,vi_dien_tu',
-            'ma_giao_dich' => 'required|string|max:100',
-            'anh_bien_lai' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'ma_giao_dich' => 'required_unless:phuong_thuc,tien_mat|string|max:100',
+            'anh_bien_lai' => 'required_unless:phuong_thuc,tien_mat|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $user = $request->user();
@@ -57,7 +58,6 @@ class TutorPaymentController extends Controller
             ->firstOrFail();
 
         // 3. Tìm phiếu thanh toán đã có sẵn của lớp này (do Admin tạo khi ghép lớp)
-        // SỬA LỖI 404: Cho phép tìm thấy phiếu đang "Chờ thanh toán" HOẶC "Thất bại" (để nộp lại)
         $thanhToan = ThanhToan::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
             ->where('ma_gia_su', $user->mataikhoan)
             ->whereIn('trang_thai', [
@@ -66,15 +66,17 @@ class TutorPaymentController extends Controller
             ])
             ->firstOrFail();
 
-        // 4. Xử lý upload ảnh
-        $path = $request->file('anh_bien_lai')->store('bien_lai', 'public');
+        // 4. Xử lý upload ảnh (Nếu có)
+        $path = null;
+        if ($request->hasFile('anh_bien_lai')) {
+            $path = $request->file('anh_bien_lai')->store('bien_lai', 'public');
+        }
 
         // 5. CHỈ UPDATE phiếu thanh toán đã có, KHÔNG create()
-        // Số tiền (so_tien) giữ nguyên giá trị do Admin đã tạo, gia sư không được sửa
         $thanhToan->update([
             'phuong_thuc' => $request->phuong_thuc,
-            'ma_giao_dich' => $request->ma_giao_dich,
-            'anh_bien_lai' => $path,
+            'ma_giao_dich' => $request->ma_giao_dich, // Có thể null nếu là tiền mặt
+            'anh_bien_lai' => $path, // Có thể null nếu là tiền mặt
             'trang_thai' => TrangThaiThanhToan::ChoXacNhan,
         ]);
 
