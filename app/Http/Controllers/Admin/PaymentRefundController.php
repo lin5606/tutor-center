@@ -99,7 +99,7 @@ class PaymentRefundController extends Controller
                 ->where('hp.trang_thai', 'cho_duyet')
                 ->orderByDesc('hp.ngay_tao')
                 ->orderByDesc('hp.ma_hoan_phi')
-                ->paginate(5, ['*'], 'history_page')
+                ->paginate(5, ['*'], 'pending_page')
                 ->withQueryString()
                 ->appends(['tab' => 'refund'])
             : collect();
@@ -109,7 +109,7 @@ class PaymentRefundController extends Controller
                 ->where('hp.trang_thai', '!=', 'cho_duyet')
                 ->orderByDesc('hp.ngay_tao')
                 ->orderBy('hp.ma_hoan_phi')
-                ->paginate(10, ['*'], 'pending_page')
+                ->paginate(10, ['*'], 'history_page')
                 ->withQueryString()
                 ->appends(['tab' => 'refund'])
                 ->fragment('lich-su-hoan-phi')
