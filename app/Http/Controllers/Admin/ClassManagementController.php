@@ -14,7 +14,9 @@ use App\Models\TaiKhoan;
 use App\Models\ThanhToan;
 use App\Notifications\SystemNotification;
 use App\Support\AuditLogger;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class ClassManagementController extends Controller
@@ -43,7 +45,111 @@ class ClassManagementController extends Controller
 
         $lopHocs = $query->orderByDesc('ma_lop_hoc')->paginate(10)->withQueryString();
 
-        return view('admin.classes', compact('lopHocs'));
+        $lopCanGhep = $lopHocs->getCollection()
+            ->filter(fn (LopHoc $lop) => $lop->trang_thai === TrangThaiLopHoc::DaDang);
+        $maGiaSus = $lopCanGhep->flatMap(fn (LopHoc $lop) => $lop->donUngTuyens->pluck('ma_gia_su'))
+            ->unique()
+            ->values();
+        $lopDaGiaoTheoGiaSu = $this->lopDangGiuLich()
+            ->whereIn('ma_gia_su_duoc_giao', $maGiaSus)
+            ->get()
+            ->groupBy('ma_gia_su_duoc_giao');
+
+        $ungVienTheoLop = $lopCanGhep->mapWithKeys(fn (LopHoc $lop) => [
+            $lop->ma_lop_hoc => $this->xepUngVien($lop, $lopDaGiaoTheoGiaSu),
+        ]);
+
+        return view('admin.classes', compact('lopHocs', 'ungVienTheoLop'));
+    }
+
+    private function xepUngVien(LopHoc $lopHoc, Collection $lopDaGiaoTheoGiaSu): Collection
+    {
+        return $lopHoc->donUngTuyens
+            ->filter(fn (DonUngTuyen $don) => $don->giaSu && $don->trang_thai !== TrangThaiUngTuyen::DaRut)
+            ->map(function (DonUngTuyen $don) use ($lopHoc, $lopDaGiaoTheoGiaSu) {
+                $hoSo = $don->giaSu->hoSoGiaSu;
+                $cacMonDay = $hoSo?->monHocs;
+                $hinhThucDay = $hoSo?->hinh_thuc_day;
+                $danhGias = $don->giaSu->danhGiasNhanDuoc;
+                $lopTrung = $this->timLopTrungLich($lopHoc, $lopDaGiaoTheoGiaSu->get($don->ma_gia_su, []));
+
+                $khopMon = null;
+                if ($lopHoc->monHoc && $cacMonDay?->isNotEmpty()) {
+                    $khopMon = $cacMonDay->contains($lopHoc->monHoc);
+                }
+
+                $khopHinhThuc = null;
+                if ($lopHoc->hinh_thuc_day && $hinhThucDay) {
+                    $khopHinhThuc = $hinhThucDay === $lopHoc->hinh_thuc_day || $hinhThucDay === HinhThucDay::CaHai;
+                }
+
+                $mucUuTien = match (true) {
+                    $lopTrung !== null => 0,
+                    $khopMon === false || $khopHinhThuc === false => 1,
+                    $khopMon === null || $khopHinhThuc === null || $lopHoc->lichHocs->isEmpty() => 2,
+                    default => 3,
+                };
+
+                return [
+                    'don' => $don,
+                    'co_the_chot' => $lopTrung === null && in_array($don->trang_thai, [
+                        TrangThaiUngTuyen::ChoDuyet,
+                        TrangThaiUngTuyen::DuocChon,
+                    ], true),
+                    'muc_uu_tien' => $mucUuTien,
+                    'diem_trung_binh' => $danhGias->avg('so_sao'),
+                    'so_danh_gia' => $danhGias->count(),
+                    'ly_do' => [
+                        match ($khopMon) {
+                            true => 'Đúng môn',
+                            false => 'Môn của lớp chưa có trong hồ sơ gia sư',
+                            null => 'Thiếu thông tin môn dạy',
+                        },
+                        match ($khopHinhThuc) {
+                            true => 'Đúng hình thức',
+                            false => 'Hình thức dạy chưa khớp',
+                            null => 'Thiếu thông tin hình thức dạy',
+                        },
+                        match (true) {
+                            $lopTrung !== null => 'Trùng lịch với lớp ' . $lopTrung->tieu_de,
+                            $lopHoc->lichHocs->isEmpty() => 'Lớp này chưa có lịch cố định',
+                            default => 'Không trùng lịch lớp đã được giao',
+                        },
+                    ],
+                ];
+            })
+            ->sortBy([
+                ['co_the_chot', 'desc'],
+                ['muc_uu_tien', 'desc'],
+                ['diem_trung_binh', 'desc'],
+                ['so_danh_gia', 'desc'],
+                ['don.ma_don_ung_tuyen', 'asc'],
+            ]);
+    }
+
+    private function lopDangGiuLich(): Builder
+    {
+        return LopHoc::with('lichHocs')->whereIn('trang_thai', [
+            TrangThaiLopHoc::ChoDongPhi->value,
+            TrangThaiLopHoc::DangDay->value,
+        ]);
+    }
+
+    private function timLopTrungLich(LopHoc $lopHoc, iterable $cacLopDaGiao): ?LopHoc
+    {
+        foreach ($cacLopDaGiao as $lopDaGiao) {
+            foreach ($lopHoc->lichHocs as $lichMoi) {
+                foreach ($lopDaGiao->lichHocs as $lichCu) {
+                    if ($lichMoi->thu_trong_tuan === $lichCu->thu_trong_tuan
+                        && strtotime($lichMoi->gio_bat_dau) < strtotime($lichCu->gio_ket_thuc)
+                        && strtotime($lichCu->gio_bat_dau) < strtotime($lichMoi->gio_ket_thuc)) {
+                        return $lopDaGiao;
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     public function exportCsv(Request $request)
@@ -197,36 +303,44 @@ class ClassManagementController extends Controller
             'so_tien' => 'required|numeric|min:0',
         ]);
 
-        $lopHoc = LopHoc::findOrFail($id);
+        return DB::transaction(function () use ($id, $validated) {
+            // Khóa gia sư trước để hai lượt ghép lớp cùng lúc phải kiểm tra lịch lần lượt.
+            $giaSu = TaiKhoan::query()->lockForUpdate()->findOrFail($validated['ma_gia_su']);
+            $lopHoc = LopHoc::query()->lockForUpdate()->findOrFail($id);
 
-        if ($lopHoc->trang_thai !== TrangThaiLopHoc::DaDang) {
-            return back()->with('error', 'Chỉ có thể ghép lớp đang tìm gia sư.');
-        }
+            if ($lopHoc->trang_thai !== TrangThaiLopHoc::DaDang || $lopHoc->ma_gia_su_duoc_giao !== null) {
+                return back()->with('error', 'Chỉ có thể ghép lớp đang tìm gia sư.');
+            }
 
-        $daUngTuyen = DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
-            ->where('ma_gia_su', $validated['ma_gia_su'])
-            ->whereIn('trang_thai', [
-                TrangThaiUngTuyen::ChoDuyet->value,
-                TrangThaiUngTuyen::DuocChon->value,
-            ])
-            ->exists();
+            $donUngTuyen = DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
+                ->where('ma_gia_su', $validated['ma_gia_su'])
+                ->whereIn('trang_thai', [
+                    TrangThaiUngTuyen::ChoDuyet->value,
+                    TrangThaiUngTuyen::DuocChon->value,
+                ])
+                ->lockForUpdate()
+                ->first();
 
-        if (! $daUngTuyen) {
-            return back()->with('error', 'Gia sư này chưa có đơn ứng tuyển hợp lệ cho lớp học.');
-        }
+            if (! $donUngTuyen) {
+                return back()->with('error', 'Gia sư này chưa có đơn ứng tuyển hợp lệ cho lớp học.');
+            }
 
-        $giaSu = TaiKhoan::findOrFail($validated['ma_gia_su']);
-        $hanDongPhi = now()->addDays(7);
+            $cacLopDaGiao = $this->lopDangGiuLich()
+                ->where('ma_gia_su_duoc_giao', $giaSu->getKey())
+                ->get();
+            $lopTrung = $this->timLopTrungLich($lopHoc, $cacLopDaGiao);
 
-        DB::transaction(function () use ($lopHoc, $validated, $giaSu, $hanDongPhi) {
+            if ($lopTrung) {
+                return back()->with('error', 'Không thể giao lớp vì gia sư bị trùng lịch với lớp “' . $lopTrung->tieu_de . '”.');
+            }
+
+            $hanDongPhi = now()->addDays(7);
             $lopHoc->update([
                 'ma_gia_su_duoc_giao' => $validated['ma_gia_su'],
                 'trang_thai' => TrangThaiLopHoc::ChoDongPhi,
             ]);
 
-            DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
-                ->where('ma_gia_su', $validated['ma_gia_su'])
-                ->update(['trang_thai' => TrangThaiUngTuyen::DuocChon->value]);
+            $donUngTuyen->update(['trang_thai' => TrangThaiUngTuyen::DuocChon]);
 
             DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
                 ->where('ma_gia_su', '!=', $validated['ma_gia_su'])
@@ -253,9 +367,8 @@ class ClassManagementController extends Controller
                 route('tutor.payments.index', [], false),
                 $hanDongPhi->toIso8601String(),
             ));
+            return redirect()->route('admin.classes.index')->with('success', 'Đã ghép lớp thành công!');
         });
-
-        return redirect()->route('admin.classes.index')->with('success', 'Đã ghép lớp thành công!');
     }
 
     public function complete($id)

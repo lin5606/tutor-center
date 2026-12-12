@@ -14,6 +14,16 @@
             <p class="text-muted mb-0">Xét duyệt tin lớp học và chốt gia sư ứng tuyển</p>
         </div>
 
+        @if (session('error'))
+            <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+        @endif
+        @if (session('success'))
+            <div class="alert alert-success" role="status">{{ session('success') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
+        @endif
+
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-body p-4">
                 <form method="GET" action="{{ route('admin.classes.index') }}" class="row g-2 mb-4">
@@ -182,7 +192,10 @@
                                                         data-bs-target="#matchModal{{ $lopHoc->ma_lop_hoc }}">
                                                     <i class="bi bi-person-check"></i> Ghép gia sư
                                                 </button>
-                                                @include('admin.partials.class_match_modal', ['lopHoc' => $lopHoc])
+                                                @include('admin.partials.class_match_modal', [
+                                                    'lopHoc' => $lopHoc,
+                                                    'ungViens' => $ungVienTheoLop->get($lopHoc->ma_lop_hoc, []),
+                                                ])
                                             @else
                                                 <span class="text-muted">Không có quyền ghép lớp</span>
                                             @endif

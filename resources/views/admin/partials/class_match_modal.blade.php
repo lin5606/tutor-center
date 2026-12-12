@@ -1,4 +1,3 @@
-@use('App\Enums\TrangThaiUngTuyen')
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
 <div class="modal fade text-start"
@@ -93,25 +92,21 @@
                     </div>
                 </div>
 
-                @php
-                    $donHienThi = $lopHoc->donUngTuyens
-                        ->whereNotNull('giaSu')
-                        ->where('trang_thai', '!==', TrangThaiUngTuyen::DaRut);
-                @endphp
-
                 <h5 class="h6 fw-bold mb-2">Ứng viên</h5>
                 <div class="d-grid gap-3">
-                    @forelse ($donHienThi as $don)
+                    @forelse ($ungViens as $ungVien)
                         @php
+                            $don = $ungVien['don'];
                             $giaSu = $don->giaSu;
                             $trangThaiDon = $don->trang_thai;
-                            $coTheChot = in_array($trangThaiDon, [
-                                TrangThaiUngTuyen::ChoDuyet,
-                                TrangThaiUngTuyen::DuocChon,
-                            ], true);
                             $hoSo = $giaSu->hoSoGiaSu;
-                            $danhGias = $giaSu->danhGiasNhanDuoc;
-                            $diemTrungBinh = $danhGias->avg('so_sao');
+                            $diemTrungBinh = $ungVien['diem_trung_binh'];
+                            [$nhanUuTien, $mauNhan] = match ($ungVien['muc_uu_tien']) {
+                                3 => ['Ưu tiên', 'text-bg-success'],
+                                2 => ['Cần xác nhận', 'text-bg-warning'],
+                                1 => ['Chưa phù hợp', 'text-bg-secondary'],
+                                0 => ['Trùng lịch', 'text-bg-danger'],
+                            };
                             $thongTinGiaSu = [
                                 'Trường học' => $hoSo?->truong_hoc,
                                 'Chuyên ngành' => $hoSo?->chuyen_nganh,
@@ -131,10 +126,16 @@
                                             @if ($diemTrungBinh !== null)
                                                 <i class="bi bi-star-fill text-warning me-1" aria-hidden="true"></i>
                                                 <span class="fw-semibold">{{ number_format($diemTrungBinh, 1, ',', '.') }}/5</span>
-                                                <span>({{ $danhGias->count() }} đánh giá)</span>
+                                                <span>({{ $ungVien['so_danh_gia'] }} đánh giá)</span>
                                             @else
                                                 Chưa có đánh giá
                                             @endif
+                                        </div>
+                                        <div class="mt-2">
+                                            <span class="badge {{ $mauNhan }}">{{ $nhanUuTien }}</span>
+                                            <div class="small text-body-secondary mt-1">
+                                                {{ implode(' · ', $ungVien['ly_do']) }}
+                                            </div>
                                         </div>
                                     </div>
 
@@ -144,7 +145,7 @@
                                                 {{ $trangThaiDon->label() }}
                                             </span>
                                         @endif
-                                        @if ($coTheChot)
+                                        @if ($ungVien['co_the_chot'])
                                             <button type="submit"
                                                     form="matchAssignForm{{ $lopHoc->ma_lop_hoc }}"
                                                     name="ma_gia_su"
