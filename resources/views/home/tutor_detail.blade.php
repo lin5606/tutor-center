@@ -5,10 +5,6 @@
 @endpush
 @section('title', 'Chi tiết gia sư')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/tutor-detail.css') }}">
-@endpush
-
 @section('content')
 @php
     $hoTen = data_get($giaSu, 'taiKhoan.ho_ten', 'Gia sư');
@@ -21,7 +17,7 @@
     );
     $diemDanhGia = data_get($giaSu, 'diem_danh_gia');
     $soDanhGia = data_get($giaSu, 'so_danh_gia', 0);
-    $anhDaiDien = data_get($giaSu, 'anh_dai_dien');
+    $anhDaiDien = $giaSu->taiKhoan?->anh_dai_dien;
 @endphp
 
 <div class="tutor-detail-page">
@@ -40,7 +36,7 @@
                 <div class="tutor-detail-main">
                     <div class="tutor-detail-avatar">
                         @if ($anhDaiDien)
-                            <img src="{{ asset($anhDaiDien) }}" alt="Ảnh gia sư {{ $hoTen }}">
+                            <img src="{{ asset('storage/' . $anhDaiDien) }}" alt="Ảnh gia sư {{ $hoTen }}">
                         @else
                             <i class="bi bi-person-fill"></i>
                         @endif
@@ -50,7 +46,7 @@
                         <div class="tutor-detail-name-row">
                             <h1>{{ $hoTen }}</h1>
 
-                            @if (data_get($giaSu, 'trang_thai_duyet') === 'DaDuyet')
+                            @if (data_get($giaSu, 'trang_thai_duyet') ===  \App\Enums\TrangThaiDuyetHoSo::DaDuyet)
                                 <span class="tutor-verified">
                                     <i class="bi bi-patch-check-fill"></i>
                                     Đã xác minh hồ sơ
