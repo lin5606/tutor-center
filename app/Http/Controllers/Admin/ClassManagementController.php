@@ -80,7 +80,9 @@ class ClassManagementController extends Controller
 
                 $khopHinhThuc = null;
                 if ($lopHoc->hinh_thuc_day && $hinhThucDay) {
-                    $khopHinhThuc = $hinhThucDay === $lopHoc->hinh_thuc_day || $hinhThucDay === HinhThucDay::CaHai;
+                    $khopHinhThuc = $hinhThucDay === $lopHoc->hinh_thuc_day
+                        || $hinhThucDay === HinhThucDay::CaHai
+                        || $lopHoc->hinh_thuc_day === HinhThucDay::CaHai;
                 }
 
                 $mucUuTien = match (true) {

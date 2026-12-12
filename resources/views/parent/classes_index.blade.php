@@ -143,7 +143,7 @@
                         {{-- HÌNH THỨC DẠY --}}
                         <div class="small text-muted">
                             Hình thức:
-                            {{ $lop->hinh_thuc_day->value == 'truc_tiep' ? 'Trực tiếp' : 'Trực tuyến' }}
+                            {{ $lop->hinh_thuc_day->label() }}
                         </div>
 
                         {{-- LÝ DO TỪ CHỐI --}}

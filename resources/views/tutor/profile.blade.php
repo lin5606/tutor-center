@@ -92,7 +92,7 @@
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label">Ảnh minh chứng (CCCD / Thẻ SV / Bằng cấp)</label>
+                        <label class="form-label">Ảnh minh chứng (Thẻ SV / Bằng cấp)</label>
                         <input type="file" name="anh_minh_chung"
                                class="form-control @error('anh_minh_chung') is-invalid @enderror"
                                accept="image/*">

@@ -176,7 +176,7 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Họ tên &amp; Liên hệ</th>
-                                <th>Trạng thái</th>
+                                <th class="text-nowrap">Trạng thái</th>
                                 <th>Gán vai trò</th>
                                 <th class="text-end">Thao tác</th>
                             </tr>
@@ -204,7 +204,10 @@
                                                 @if ($vt->ten_vai_tro === 'Quản trị viên')
                                                     @if ($tk->vaiTros->contains('ten_vai_tro', 'Quản trị viên'))
                                                         <input type="hidden" name="vai_tros[]" value="{{ $vt->ma_vai_tro }}">
-                                                        <span class="badge text-bg-danger">Quản trị viên toàn quyền</span>
+                                                        {{-- Badge chiếm trọn 1 dòng để các checkbox bên dưới thẳng cột với các dòng khác --}}
+                                                        <div class="w-100">
+                                                            <span class="badge text-bg-danger">Quản trị viên toàn quyền</span>
+                                                        </div>
                                                     @endif
                                                 @else
                                                     <div class="form-check form-check-inline mb-0">
@@ -275,7 +278,7 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Họ tên &amp; Liên hệ</th>
-                                <th>Trạng thái</th>
+                                <th class="text-nowrap">Trạng thái</th>
                                 <th>Ngày xóa</th>
                                 <th class="text-end">Thao tác</th>
                             </tr>
@@ -355,18 +358,49 @@
                                         data-bs-toggle="collapse" data-bs-target="#collapseRole{{ $vt->ma_vai_tro }}">
                                     <i class="bi bi-person-badge me-2 text-primary"></i>
                                     {{ $vt->ten_vai_tro }}
-                                    <span class="badge bg-primary rounded-pill ms-2">
-                                        {{ $vt->ten_vai_tro === 'Quản trị viên' ? 'Toàn quyền' : $vt->quyenHans->count().' quyền' }}
-                                    </span>
+                                    @if ($vt->isQuanTriVien())
+                                        <span class="badge text-bg-danger rounded-pill ms-2">
+                                            <i class="bi bi-shield-fill-check me-1"></i>Toàn quyền hệ thống
+                                        </span>
+                                    @elseif ($vt->isNguoiDungCuoi())
+                                        <span class="badge text-bg-secondary rounded-pill ms-2">
+                                            <i class="bi bi-lock-fill me-1"></i>Quyền cố định
+                                        </span>
+                                    @else
+                                        <span class="badge bg-primary rounded-pill ms-2">
+                                            {{ $vt->quyenHans->count() }} quyền
+                                        </span>
+                                    @endif
                                 </button>
                             </h2>
                             <div id="collapseRole{{ $vt->ma_vai_tro }}"
                                  class="accordion-collapse collapse {{ $idx === 0 ? 'show' : '' }}"
                                  data-bs-parent="#rolesAccordion">
                                 <div class="accordion-body" style="background-color: var(--brand-bg, #f8fafc);">
-                                    @if ($vt->ten_vai_tro === 'Quản trị viên')
-                                    <div class="alert alert-info mb-0">
-                                        Vai trò này luôn có toàn quyền trong hệ thống và không thể bị giới hạn.
+                                    @if ($vt->isQuanTriVien())
+                                    <div class="d-flex align-items-start gap-3 p-3 rounded-3 bg-white"
+                                         style="border: 1px solid var(--brand-border, #e2e8f0);">
+                                        <i class="bi bi-shield-lock-fill fs-4 text-danger"></i>
+                                        <div>
+                                            <span class="badge text-bg-danger mb-2">Toàn quyền hệ thống — không thể chỉnh sửa</span>
+                                            <div class="small text-muted">
+                                                Quản trị viên mặc định nắm giữ 100% quyền hạn của hệ thống.
+                                                Quyền của vai trò này không thể bị thêm, bớt hay giới hạn.
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @elseif ($vt->isNguoiDungCuoi())
+                                    <div class="d-flex align-items-start gap-3 p-3 rounded-3 bg-white"
+                                         style="border: 1px solid var(--brand-border, #e2e8f0);">
+                                        <i class="bi bi-person-lock fs-4 text-secondary"></i>
+                                        <div>
+                                            <span class="badge text-bg-secondary mb-2">Vai trò người dùng cuối — quyền cố định</span>
+                                            <div class="small text-muted">
+                                                Vai trò "{{ $vt->ten_vai_tro }}" chỉ sử dụng các chức năng dành cho người dùng cuối
+                                                và không thể được cấp thêm bất kỳ quyền quản trị nào.
+                                                Hãy tạo vai trò quản trị phụ (VD: Kiểm duyệt viên, Kế toán) để phân quyền.
+                                            </div>
+                                        </div>
                                     </div>
                                     @else
                                     <form method="POST" action="{{ route('admin.roles.permissions', $vt->ma_vai_tro) }}">

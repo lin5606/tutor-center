@@ -58,6 +58,9 @@
                                 <option value="truc_tuyen" @selected(request('hinh_thuc_day') === 'truc_tuyen')>
                                     Dạy trực tuyến (Online)
                                 </option>
+                                <option value="ca_hai" @selected(request('hinh_thuc_day') === 'ca_hai')>
+                                    Cả hai (Trực tiếp &amp; Trực tuyến)
+                                </option>
                             </select>
                         </div>
 
@@ -82,8 +85,15 @@
                                     <span class="badge bg-primary">
                                         {{ $lop->monHoc?->ten_mon_hoc ?? 'Chưa cập nhật' }}
                                     </span>
-                                    <span class="badge {{ ($lop->hinh_thuc_day?->value ?? $lop->hinh_thuc_day) === 'truc_tuyen' ? 'bg-info text-dark' : 'bg-success' }}">
-                                        {{ ($lop->hinh_thuc_day?->value ?? $lop->hinh_thuc_day) === 'truc_tuyen' ? 'Trực tuyến' : 'Tại nhà' }}
+                                    @php $hinhThucLop = \App\Enums\HinhThucDay::tryFrom($lop->hinh_thuc_day?->value ?? (string) $lop->hinh_thuc_day); @endphp
+                                    <span class="badge {{ $hinhThucLop?->badgeClass() ?? 'bg-secondary' }}">
+                                        @if ($hinhThucLop === \App\Enums\HinhThucDay::TrucTuyen)
+                                            Trực tuyến
+                                        @elseif ($hinhThucLop === \App\Enums\HinhThucDay::CaHai)
+                                            Tại nhà &amp; Trực tuyến
+                                        @else
+                                            Tại nhà
+                                        @endif
                                     </span>
                                 </div>
 

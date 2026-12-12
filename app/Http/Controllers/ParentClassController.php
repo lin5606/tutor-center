@@ -77,10 +77,10 @@ class ParentClassController extends Controller
             ],
             'khoi_lop' => 'required|string|max:50',
 
-            'hinh_thuc_day' => 'required|in:truc_tiep,truc_tuyen',
+            'hinh_thuc_day' => ['required', Rule::enum(HinhThucDay::class)],
 
-            'quan_huyen' => 'required_if:hinh_thuc_day,truc_tiep|nullable|string|max:100',
-            'dia_chi_rieng_tu' => 'required_if:hinh_thuc_day,truc_tiep|nullable|string|max:255',
+            'quan_huyen' => 'required_if:hinh_thuc_day,truc_tiep,ca_hai|nullable|string|max:100',
+            'dia_chi_rieng_tu' => 'required_if:hinh_thuc_day,truc_tiep,ca_hai|nullable|string|max:255',
 
             'muc_gia' => 'required|numeric|min:50000',
             'don_vi_gia' => 'required|in:theo_buoi,theo_thang',
@@ -184,9 +184,9 @@ class ParentClassController extends Controller
             'tieu_de' => ['required', 'string', 'max:200'],
             'ma_mon_hoc' => ['required', Rule::exists('mon_hoc', 'ma_mon_hoc')->whereNull('deleted_at')],
             'khoi_lop' => ['required', 'string', 'max:50'],
-            'hinh_thuc_day' => ['required', Rule::in([HinhThucDay::TrucTiep->value, HinhThucDay::TrucTuyen->value])],
-            'quan_huyen' => ['required_if:hinh_thuc_day,truc_tiep', 'nullable', 'string', 'max:100'],
-            'dia_chi_rieng_tu' => ['required_if:hinh_thuc_day,truc_tiep', 'nullable', 'string', 'max:255'],
+            'hinh_thuc_day' => ['required', Rule::enum(HinhThucDay::class)],
+            'quan_huyen' => ['required_if:hinh_thuc_day,truc_tiep,ca_hai', 'nullable', 'string', 'max:100'],
+            'dia_chi_rieng_tu' => ['required_if:hinh_thuc_day,truc_tiep,ca_hai', 'nullable', 'string', 'max:255'],
             'muc_gia' => ['required', 'numeric', 'min:50000'],
             'don_vi_gia' => ['required', Rule::in([DonViGia::TheoBuoi->value, DonViGia::TheoThang->value])],
             'yeu_cau_them' => ['nullable', 'string', 'max:2000'],
@@ -199,8 +199,8 @@ class ParentClassController extends Controller
             'ma_mon_hoc.required' => 'Vui lòng chọn môn học.',
             'ma_mon_hoc.exists' => 'Môn học đã chọn không tồn tại.',
             'khoi_lop.required' => 'Vui lòng nhập khối lớp / trình độ học viên.',
-            'quan_huyen.required_if' => 'Vui lòng nhập Quận/Huyện khi học trực tiếp tại nhà.',
-            'dia_chi_rieng_tu.required_if' => 'Vui lòng nhập địa chỉ nhà cụ thể khi học trực tiếp.',
+            'quan_huyen.required_if' => 'Vui lòng nhập Quận/Huyện khi học trực tiếp hoặc cả hai hình thức.',
+            'dia_chi_rieng_tu.required_if' => 'Vui lòng nhập địa chỉ nhà cụ thể khi học trực tiếp hoặc cả hai hình thức.',
             'muc_gia.required' => 'Vui lòng nhập mức học phí đề xuất.',
             'muc_gia.min' => 'Mức học phí tối thiểu là 50.000 VNĐ.',
             'lich_hoc.required' => 'Vui lòng thêm ít nhất 1 khung lịch học.',
@@ -209,6 +209,9 @@ class ParentClassController extends Controller
             'lich_hoc.*.gio_ket_thuc.required' => 'Vui lòng chọn giờ kết thúc.',
             'lich_hoc.*.gio_ket_thuc.after' => 'Giờ kết thúc phải lớn hơn giờ bắt đầu.',
         ]);
+
+        // Chặn các khung lịch học bị trùng giờ trong cùng một ngày
+        $this->validateScheduleOverlaps($validated['lich_hoc']);
 
         // 2. Ghi đồng thời vào lop_hoc và lich_hoc trong DB::transaction()
         DB::transaction(function () use ($validated) {

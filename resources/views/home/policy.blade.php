@@ -50,7 +50,7 @@
                     <h5 class="fw-bold mb-0">2. Chính sách cho Gia sư</h5>
                 </div>
                 <ul class="text-muted small mb-0 ps-3">
-                    <li class="mb-2">Gia sư cần hoàn thiện hồ sơ năng lực và tải ảnh minh chứng (CCCD, thẻ sinh viên hoặc bằng cấp) để trung tâm kiểm duyệt trước khi ứng tuyển.</li>
+                    <li class="mb-2">Gia sư cần hoàn thiện hồ sơ năng lực và tải ảnh minh chứng (thẻ sinh viên hoặc bằng cấp) để trung tâm kiểm duyệt trước khi ứng tuyển.</li>
                     <li class="mb-2">Phí nhận lớp dao động từ <strong class="text-danger">30% – 40%</strong> tháng lương đầu tiên và được niêm yết rõ khi lớp ở trạng thái <span class="badge bg-info text-dark">Chờ đóng phí</span>.</li>
                     <li class="mb-2">Gia sư có quyền rút đơn ứng tuyển khi đơn còn ở trạng thái <span class="badge bg-warning text-dark">Chờ duyệt</span>.</li>
                     <li>Hệ thống hỗ trợ linh hoạt cả hai hình thức: <span class="badge bg-success">Dạy tại nhà</span> và <span class="badge bg-info text-dark">Dạy trực tuyến</span>.</li>
@@ -87,7 +87,7 @@
                 <ul class="text-muted small mb-0 ps-3">
                     <li class="mb-2"><strong class="text-success">Đúng mục đích sử dụng:</strong> Thông tin cá nhân (họ tên, số điện thoại, email, địa chỉ) chỉ phục vụ việc kết nối lớp học và chăm sóc khách hàng, tuyệt đối không mua bán hay chia sẻ cho bên thứ ba.</li>
                     <li class="mb-2"><strong class="text-primary">Bảo vệ thông tin riêng tư của Phụ huynh:</strong> Địa chỉ nhà cụ thể và số điện thoại luôn được ẩn trên các trang công khai, chỉ cung cấp cho duy nhất gia sư đã được xác minh và chốt nhận lớp.</li>
-                    <li class="mb-2"><strong class="text-danger">Bảo mật hồ sơ Gia sư:</strong> Ảnh CCCD, thẻ sinh viên và bằng cấp chỉ dùng cho bộ phận kiểm duyệt nội bộ của trung tâm, không hiển thị công khai ra bên ngoài.</li>
+                    <li class="mb-2"><strong class="text-danger">Bảo mật hồ sơ Gia sư:</strong> Ảnh thẻ sinh viên và bằng cấp chỉ dùng cho bộ phận kiểm duyệt nội bộ của trung tâm, không hiển thị công khai ra bên ngoài.</li>
                     <li><strong class="text-warning-emphasis">Quyền kiểm soát thông tin:</strong> Tài khoản khách hàng được bảo vệ nghiêm ngặt; Phụ huynh và Gia sư có quyền cập nhật thông tin cá nhân hoặc yêu cầu hỗ trợ khi phát hiện bất thường.</li>
                 </ul>
             </div>

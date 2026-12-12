@@ -89,19 +89,30 @@ class AuthController extends Controller
     public function sendPasswordResetLink(Request $request)
     {
         $validated = $request->validate([
-            'email' => ['required', 'email'],
+            'email' => [
+                'required',
+                'email',
+                Rule::exists('tai_khoan', 'email')->whereNull('deleted_at'),
+            ],
         ], [
             'email.required' => 'Vui lòng nhập email.',
             'email.email' => 'Email không đúng định dạng.',
+            'email.exists' => 'Email này chưa được đăng ký tài khoản trong hệ thống.',
         ]);
 
         $status = Password::sendResetLink(['email' => $validated['email']]);
 
-        if ($status === Password::RESET_LINK_SENT || $status === Password::INVALID_USER) {
+        if ($status === Password::RESET_LINK_SENT) {
             return back()->with(
                 'success',
-                'Nếu email đã đăng ký, hướng dẫn đặt lại mật khẩu sẽ được gửi đến hộp thư của bạn.',
+                'Hướng dẫn đặt lại mật khẩu đã được gửi đến hộp thư của bạn.',
             );
+        }
+
+        if ($status === Password::INVALID_USER) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Email này chưa được đăng ký tài khoản trong hệ thống.']);
         }
 
         if ($status === Password::RESET_THROTTLED) {

@@ -101,16 +101,28 @@
 
                     <div class="col-md-6">
                         <label for="mat_khau" class="form-label small fw-semibold" style="color: #0f172a;">Mật khẩu <span class="text-danger">*</span></label>
-                        <input type="password" id="mat_khau" name="mat_khau"
-                               class="form-control auth-input @error('mat_khau') is-invalid @enderror"
-                               placeholder="Tối thiểu 6 ký tự" required>
-                        @error('mat_khau') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="password-field">
+                            <input type="password" id="mat_khau" name="mat_khau"
+                                   class="form-control auth-input @error('mat_khau') is-invalid @enderror"
+                                   placeholder="Tối thiểu 6 ký tự" required autocomplete="new-password">
+                            <button type="button" class="password-toggle" data-target="mat_khau"
+                                    aria-label="Hiện mật khẩu" aria-pressed="false">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        @error('mat_khau') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
 
                     <div class="col-md-6">
                         <label for="mat_khau_confirmation" class="form-label small fw-semibold" style="color: #0f172a;">Xác nhận mật khẩu <span class="text-danger">*</span></label>
-                        <input type="password" id="mat_khau_confirmation" name="mat_khau_confirmation"
-                               class="form-control auth-input" placeholder="Nhập lại mật khẩu" required>
+                        <div class="password-field">
+                            <input type="password" id="mat_khau_confirmation" name="mat_khau_confirmation"
+                                   class="form-control auth-input" placeholder="Nhập lại mật khẩu" required autocomplete="new-password">
+                            <button type="button" class="password-toggle" data-target="mat_khau_confirmation"
+                                    aria-label="Hiện mật khẩu" aria-pressed="false">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
 

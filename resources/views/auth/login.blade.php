@@ -64,11 +64,17 @@
 
                 <div class="mb-3">
                     <label for="mat_khau" class="form-label fw-semibold small" style="color: #0f172a;">Mật khẩu</label>
-                    <input type="password" id="mat_khau" name="mat_khau"
-                           class="form-control auth-input @error('mat_khau') is-invalid @enderror"
-                           placeholder="••••••••" required>
+                    <div class="password-field">
+                        <input type="password" id="mat_khau" name="mat_khau"
+                               class="form-control auth-input @error('mat_khau') is-invalid @enderror"
+                               placeholder="••••••••" required autocomplete="current-password">
+                        <button type="button" class="password-toggle" data-target="mat_khau"
+                                aria-label="Hiện mật khẩu" aria-pressed="false">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
                     @error('mat_khau')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
                     @enderror
                 </div>
 

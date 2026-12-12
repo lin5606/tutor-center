@@ -47,6 +47,52 @@ class PasswordResetTest extends TestCase
         $this->assertDatabaseHas('password_reset_tokens', ['email' => $taiKhoan->email]);
     }
 
+    public function test_unregistered_email_shows_a_red_validation_error(): void
+    {
+        Notification::fake();
+
+        $this->from(route('password.request'))
+            ->post(route('password.email'), ['email' => 'unknown@example.test'])
+            ->assertRedirect(route('password.request'))
+            ->assertSessionHasErrors(['email' => 'Email này chưa được đăng ký tài khoản trong hệ thống.'])
+            ->assertSessionMissing('success');
+
+        Notification::assertNothingSent();
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'unknown@example.test']);
+
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('is-invalid', false)
+            ->assertSee('invalid-feedback', false)
+            ->assertSee('Email này chưa được đăng ký tài khoản trong hệ thống.');
+    }
+
+    public function test_soft_deleted_email_is_treated_as_unregistered(): void
+    {
+        $taiKhoan = $this->createAccount();
+        $taiKhoan->delete();
+        Notification::fake();
+
+        $this->post(route('password.email'), ['email' => $taiKhoan->email])
+            ->assertSessionHasErrors('email')
+            ->assertSessionMissing('success');
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_auth_pages_have_password_visibility_toggles(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('data-target="mat_khau"', false)
+            ->assertSee('bi bi-eye', false);
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('data-target="mat_khau"', false)
+            ->assertSee('data-target="mat_khau_confirmation"', false);
+    }
+
     public function test_user_can_reset_password_with_a_valid_token(): void
     {
         $taiKhoan = $this->createAccount();
