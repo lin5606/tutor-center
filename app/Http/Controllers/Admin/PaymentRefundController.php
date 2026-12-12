@@ -520,18 +520,18 @@ class PaymentRefundController extends Controller
                 ->update([
                     'trang_thai' => 'tu_choi',
                 ]);
-
+            AuditLogger::log(
+            'tu_choi_hoan_phi',
+            "HoanPhi #{$id}",
+            "Đã từ chối yêu cầu hoàn phí #{$id}."
+        );
             return true;
         });
 
         if (! $rejected) {
             return back()->with('error', 'Phiếu hoàn phí này đã được xử lý.');
         }
-        AuditLogger::log(
-            'tu_choi_hoan_phi',
-            "HoanPhi #{$id}",
-            "Đã từ chối yêu cầu hoàn phí #{$id}."
-        );
+        
         return back()->with('success', 'Đã từ chối phiếu hoàn phí.');
     }
 }
