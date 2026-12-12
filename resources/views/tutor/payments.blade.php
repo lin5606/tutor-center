@@ -46,7 +46,7 @@
         
                             <div class="mb-3">
                                 <label class="form-label">Phương thức thanh toán</label>
-                                <select name="phuong_thuc"
+                                <select name="phuong_thuc" id="phuong_thuc"
                                         class="form-select @error('phuong_thuc') is-invalid @enderror" required>
                                     @foreach(\App\Enums\PhuongThucThanhToan::cases() as $pt)
                                         <option value="{{ $pt->value }}" @selected(old('phuong_thuc') === $pt->value)>
@@ -56,20 +56,25 @@
                                 </select>
                                 @error('phuong_thuc') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Mã giao dịch</label>
-                                <input type="text" name="ma_giao_dich"
-                                       class="form-control @error('ma_giao_dich') is-invalid @enderror"
-                                       value="{{ old('ma_giao_dich') }}" required>
-                                @error('ma_giao_dich') <div class="invalid-feedback">{{ $message }}</div> @enderror
+
+                            {{-- Bao bọc 2 trường này để ẩn/hiện --}}
+                            <div id="payment-proof-fields">
+                                <div class="mb-3">
+                                    <label class="form-label">Mã giao dịch</label>
+                                    <input type="text" name="ma_giao_dich" id="ma_giao_dich"
+                                           class="form-control @error('ma_giao_dich') is-invalid @enderror"
+                                           value="{{ old('ma_giao_dich') }}">
+                                    @error('ma_giao_dich') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Ảnh biên lai</label>
+                                    <input type="file" name="anh_bien_lai" id="anh_bien_lai"
+                                           class="form-control @error('anh_bien_lai') is-invalid @enderror"
+                                           accept="image/*">
+                                    @error('anh_bien_lai') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Ảnh biên lai</label>
-                                <input type="file" name="anh_bien_lai"
-                                       class="form-control @error('anh_bien_lai') is-invalid @enderror"
-                                       accept="image/*" required>
-                                @error('anh_bien_lai') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
+
                             <button type="submit" class="btn btn-primary w-100">Gửi xác nhận</button>
                         </form>
                     @endif
@@ -217,6 +222,29 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // Xử lý ẩn/hiện trường thanh toán
+    const phuongThuc = document.getElementById('phuong_thuc');
+    const proofFields = document.getElementById('payment-proof-fields');
+    const maGiaoDich = document.getElementById('ma_giao_dich');
+    const anhBienLai = document.getElementById('anh_bien_lai');
+
+    function toggleProofFields() {
+        if (phuongThuc.value === 'tien_mat') {
+            proofFields.style.display = 'none';
+            maGiaoDich.removeAttribute('required');
+            anhBienLai.removeAttribute('required');
+        } else {
+            proofFields.style.display = 'block';
+            maGiaoDich.setAttribute('required', 'required');
+            anhBienLai.setAttribute('required', 'required');
+        }
+    }
+    if (phuongThuc) {
+        phuongThuc.addEventListener('change', toggleProofFields);
+        toggleProofFields(); // Chạy lần đầu
+    }
+
+    // Xử lý Modal hoàn phí
     const modal = document.getElementById('requestRefundModal');
     const form = document.getElementById('requestRefundForm');
     const amount = document.getElementById('refundAmount');
