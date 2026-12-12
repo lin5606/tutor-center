@@ -38,7 +38,15 @@ class PaymentRefundController extends Controller
                 ->withQueryString()
                 ->appends(['tab' => 'payment'])
             : collect();
-
+        $phieuHoanTheoGiaoDich = $canManagePayments && $canManageRefunds
+            ? DB::table('hoan_phi')
+                ->whereIn(
+                    'ma_thanh_toan',
+                    $danhSachThanhToan->pluck('ma_thanh_toan')
+                )
+                ->get()
+                ->groupBy('ma_thanh_toan')
+            : collect();
         // Chỉ giao dịch đã xác nhận mới được chọn để tạo phiếu hoàn phí
         $giaoDichCoTheHoan = $canManageRefunds
             ? DB::table('thanh_toan as tt')
@@ -100,7 +108,6 @@ class PaymentRefundController extends Controller
             ? $queryHoanPhi()
                 ->where('hp.trang_thai', '!=', 'cho_duyet')
                 ->orderByDesc('hp.ngay_tao')
-                ->orderBy('hp.ngay_tao')
                 ->orderBy('hp.ma_hoan_phi')
                 ->paginate(10, ['*'], 'pending_page')
                 ->withQueryString()
@@ -114,6 +121,7 @@ class PaymentRefundController extends Controller
             'danhSachThanhToan',
             'giaoDichCoTheHoan',
             'danhSachYeuCauHoanPhi',
+            'phieuHoanTheoGiaoDich',
             'danhSachHoanPhi'
         ));
     }

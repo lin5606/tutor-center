@@ -78,10 +78,6 @@
                         <h5>Danh sách giao dịch thanh toán</h5>
                     </div>
                 </div>
-                @php
-                    $tatCaPhieuHoanPhi = $danhSachYeuCauHoanPhi->concat($danhSachHoanPhi);
-                    $phieuHoanTheoGiaoDich = $tatCaPhieuHoanPhi->groupBy('ma_thanh_toan');
-                @endphp
                 <div class="table-responsive">
                     <table class="table payment-table align-middle">
                         <thead>
