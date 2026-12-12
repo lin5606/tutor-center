@@ -18,7 +18,35 @@ class TutorApplicationController extends Controller
             ->orderByDesc('ma_don_ung_tuyen')
             ->get();
 
-        return view('tutor.applications', compact('donUngTuyens'));
+        $lopDangDay = LopHoc::with(['monHoc', 'lichHocs', 'phuHuynh'])
+            ->where('ma_gia_su_duoc_giao', $request->user()->mataikhoan)
+            ->whereIn('trang_thai', [
+                TrangThaiLopHoc::ChoDongPhi,
+                TrangThaiLopHoc::DangDay,
+                TrangThaiLopHoc::HoanThanh,
+            ])
+            ->orderByDesc('ngay_tao')
+            ->get();
+
+        return view('tutor.applications', compact('donUngTuyens', 'lopDangDay'));
+    }
+
+    public function showClass(Request $request, int $id)
+    {
+        $lopHoc = LopHoc::with(['monHoc', 'lichHocs', 'phuHuynh'])
+            ->where('ma_lop_hoc', $id)
+            ->firstOrFail();
+
+        $userId = $request->user()->mataikhoan;
+        $duocGiao = $lopHoc->ma_gia_su_duoc_giao === $userId;
+        $coDonDuocChon = DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
+            ->where('ma_gia_su', $userId)
+            ->where('trang_thai', TrangThaiUngTuyen::DuocChon)
+            ->exists();
+
+        abort_unless($duocGiao || $coDonDuocChon, 403, 'Bạn không có quyền xem thông tin lớp học này.');
+
+        return view('tutor.class_detail', compact('lopHoc'));
     }
 
     public function store(Request $request, $id)

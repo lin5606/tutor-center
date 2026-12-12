@@ -218,12 +218,11 @@
                         @if (
     !$chuaGhepGiaSu
     && in_array($status, ['dang_day', 'hoan_thanh'], true)
-    && !$lop->da_danh_gia
 )
     <a href="{{ route('parent.reviews.create', ['maLopHoc' => $lop->ma_lop_hoc]) }}"
        class="btn btn-outline-warning btn-sm">
         <i class="bi bi-star"></i>
-        Đánh giá gia sư
+                                {{ $lop->da_danh_gia ? 'Sửa đánh giá' : 'Đánh giá gia sư' }}
     </a>
 @endif
                         {{-- TRẠNG THÁI ĐANG DẠY --}}

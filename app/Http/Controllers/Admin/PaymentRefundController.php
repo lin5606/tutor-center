@@ -336,7 +336,12 @@ class PaymentRefundController extends Controller
      */
     public function rejectPayment($id)
     {
-        DB::transaction(function () use ($id) {
+        $lyDoTuChoi = trim((string) request('ly_do_tu_choi'));
+        if ($lyDoTuChoi === '') {
+            $lyDoTuChoi = 'Không nêu lý do.';
+        }
+
+        DB::transaction(function () use ($id, $lyDoTuChoi) {
             $thanhToan = DB::table('thanh_toan')
                 ->where('ma_thanh_toan', $id)
                 ->lockForUpdate()
@@ -348,11 +353,13 @@ class PaymentRefundController extends Controller
                 abort(422, 'Giao dịch này không ở trạng thái chờ xác nhận.');
             }
 
+            $updateData = ['trang_thai' => 'that_bai'];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('thanh_toan', 'ly_do_tu_choi')) {
+                $updateData['ly_do_tu_choi'] = $lyDoTuChoi;
+            }
             DB::table('thanh_toan')
                 ->where('ma_thanh_toan', $id)
-                ->update([
-                    'trang_thai' => 'that_bai',
-                ]);
+                ->update($updateData);
 
             AuditLogger::log(
                 'tu_choi_bien_lai',
@@ -471,7 +478,12 @@ class PaymentRefundController extends Controller
      */
     public function rejectRefund($id)
     {
-        $rejected = DB::transaction(function () use ($id) {
+        $lyDoTuChoi = trim((string) request('ly_do_tu_choi'));
+        if ($lyDoTuChoi === '') {
+            $lyDoTuChoi = 'Không nêu lý do.';
+        }
+
+        $rejected = DB::transaction(function () use ($id, $lyDoTuChoi) {
             $phieu = DB::table('hoan_phi')
                 ->where('ma_hoan_phi', $id)
                 ->lockForUpdate()
@@ -483,11 +495,13 @@ class PaymentRefundController extends Controller
                 return false;
             }
 
+            $updateData = ['trang_thai' => 'tu_choi'];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('hoan_phi', 'ly_do_tu_choi')) {
+                $updateData['ly_do_tu_choi'] = $lyDoTuChoi;
+            }
             DB::table('hoan_phi')
                 ->where('ma_hoan_phi', $id)
-                ->update([
-                    'trang_thai' => 'tu_choi',
-                ]);
+                ->update($updateData);
 
             return true;
         });

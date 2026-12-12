@@ -12,8 +12,11 @@ class ReviewController extends Controller
     public function create(int $maLopHoc)
     {
         $lopHoc = $this->findEligibleClass($maLopHoc);
+        $danhGiaHienTai = DanhGia::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
+            ->where('ma_phu_huynh', auth()->id())
+            ->first();
 
-        return view('parent.review_form', compact('lopHoc'));
+        return view('parent.review_form', compact('lopHoc', 'danhGiaHienTai'));
     }
 
     public function store(Request $request, int $maLopHoc)
@@ -29,13 +32,17 @@ class ReviewController extends Controller
             'nhan_xet.max'    => 'Nhận xét không được vượt quá 1000 ký tự.',
         ]);
 
-        DanhGia::create([
-            'ma_lop_hoc'   => $lopHoc->ma_lop_hoc,
-            'ma_phu_huynh' => auth()->id(),
-            'ma_gia_su'    => $lopHoc->ma_gia_su_duoc_giao,
-            'so_sao'       => $validated['so_sao'],
-            'nhan_xet'     => $validated['nhan_xet'] ?? null,
-        ]);
+        DanhGia::updateOrCreate(
+            [
+                'ma_lop_hoc'   => $lopHoc->ma_lop_hoc,
+                'ma_phu_huynh' => auth()->id(),
+            ],
+            [
+                'ma_gia_su' => $lopHoc->ma_gia_su_duoc_giao,
+                'so_sao'    => $validated['so_sao'],
+                'nhan_xet'  => $validated['nhan_xet'] ?? null,
+            ]
+        );
 
         return redirect()
             ->route('parent.classes.index')
@@ -67,11 +74,6 @@ class ReviewController extends Controller
 
         if (!in_array($trangThaiHienTai, $trangThaiHopLe, true) || !$lopHoc->ma_gia_su_duoc_giao) {
             abort(403, 'Chỉ có thể đánh giá khi lớp đang dạy hoặc đã hoàn thành.');
-        }
-
-        $daDanhGia = DanhGia::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)->exists();
-        if ($daDanhGia) {
-            abort(403, 'Lớp học này đã được đánh giá trước đó.');
         }
 
         return $lopHoc;

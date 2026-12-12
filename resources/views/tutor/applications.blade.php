@@ -13,6 +13,49 @@
         <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white fw-bold">Lớp dạy đã được duyệt</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã lớp</th>
+                            <th>Lớp học</th>
+                            <th>Môn học</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($lopDangDay as $lop)
+                            <tr>
+                                <td>#{{ $lop->ma_lop_hoc }}</td>
+                                <td>{{ $lop->tieu_de }}</td>
+                                <td>{{ $lop->monHoc?->ten_mon_hoc ?? '—' }}</td>
+                                <td>
+                                    <span class="badge {{ $lop->trang_thai->badgeClass() }}">
+                                        {{ $lop->trang_thai->label() }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ route('tutor.classes.show', $lop->ma_lop_hoc) }}"
+                                       class="btn btn-sm btn-outline-primary">Xem thông tin</a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-3 text-muted">
+                                    Chưa có lớp dạy nào được duyệt.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <div class="card shadow-sm border-0">
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -33,7 +76,7 @@
                                 <td>#{{ $don->ma_don_ung_tuyen }}</td>
                                 <td>
                                     @if($don->lopHoc)
-                                        <a href="{{ route('classes.show', $don->ma_lop_hoc) }}"
+                                        <a href="{{ route('tutor.classes.show', $don->ma_lop_hoc) }}"
                                            class="text-decoration-none">
                                             {{ $don->lopHoc->tieu_de }}
                                         </a>

@@ -167,10 +167,13 @@
                                                     </form>
                                                     <form action="{{ route('admin.payments.reject', $thanhToan->ma_thanh_toan) }}"
                                                           method="POST"
+                                                          class="d-flex flex-column gap-2"
                                                           onsubmit="return confirm('Từ chối biên lai thanh toán này?');">
                                                         @csrf
                                                         @method('PATCH')
-
+                                                        <textarea name="ly_do_tu_choi" class="form-control form-control-sm"
+                                                                  rows="2" maxlength="1000"
+                                                                  placeholder="Lý do từ chối" required></textarea>
                                                         <button type="submit" class="btn-reject-payment">
                                                             <i class="bi bi-x-circle"></i>
                                                             Từ chối
@@ -394,10 +397,13 @@
 
                                                     <form action="{{ route('admin.refunds.reject', $phieu->ma_hoan_phi) }}"
                                                           method="POST"
+                                                          class="d-flex flex-column gap-2"
                                                           onsubmit="return confirm('Bạn có chắc muốn từ chối yêu cầu này?');">
                                                         @csrf
                                                         @method('PATCH')
-
+                                                        <textarea name="ly_do_tu_choi" class="form-control form-control-sm"
+                                                                  rows="2" maxlength="1000"
+                                                                  placeholder="Lý do từ chối" required></textarea>
                                                         <button type="submit" class="btn-reject-refund">Từ chối</button>
                                                     </form>
                                                 @endif

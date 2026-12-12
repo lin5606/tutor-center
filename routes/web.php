@@ -157,6 +157,9 @@ Route::prefix('gia-su')
 
         // Ứng tuyển & lớp dạy
         Route::get('/ung-tuyen', [TutorApplicationController::class, 'index'])->name('applications.index');
+        Route::get('/lop-hoc/{id}', [TutorApplicationController::class, 'showClass'])
+            ->whereNumber('id')
+            ->name('classes.show');
         Route::post('/lop-hoc/{id}/ung-tuyen', [TutorApplicationController::class, 'store'])
             ->whereNumber('id')
             ->middleware('tutor.approved')

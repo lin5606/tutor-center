@@ -19,6 +19,7 @@ class ThanhToan extends Model
         'ma_giao_dich',
         'anh_bien_lai',
         'trang_thai',
+        'ly_do_tu_choi',
         'ngay_tao'
     ];
     protected function casts(): array

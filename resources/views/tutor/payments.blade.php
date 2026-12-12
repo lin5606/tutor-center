@@ -68,11 +68,11 @@
                                 </select>
                                 @error('phuong_thuc') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
-                            <div class="mb-3">
+                            <div class="mb-3" id="ma-giao-dich-group">
                                 <label class="form-label">Mã giao dịch</label>
-                                <input type="text" name="ma_giao_dich"
+                                <input type="text" name="ma_giao_dich" id="ma-giao-dich"
                                        class="form-control @error('ma_giao_dich') is-invalid @enderror"
-                                       value="{{ old('ma_giao_dich') }}" required>
+                                       value="{{ old('ma_giao_dich') }}">
                                 @error('ma_giao_dich') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="mb-3">
@@ -133,6 +133,12 @@
                                                     <span class="badge {{ $hoanPhi->trang_thai->badgeClass() }}">
                                                         {{ $hoanPhi->trang_thai->label() }}
                                                     </span>
+                                                    @if ($hoanPhi->trang_thai === \App\Enums\TrangThaiHoanPhi::TuChoi
+                                                        && $hoanPhi->ly_do_tu_choi)
+                                                        <div class="text-danger text-wrap mt-1">
+                                                            Lý do: {{ $hoanPhi->ly_do_tu_choi }}
+                                                        </div>
+                                                    @endif
                                                 </div>
                                             @empty
                                                 <span class="text-muted">—</span>
@@ -154,6 +160,15 @@
                                                 </div>
                                             @elseif ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::DaXacNhan)
                                                 <span class="small text-muted">Đã yêu cầu hết số tiền có thể hoàn</span>
+                                            @endif
+                                            @if ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::ThatBai
+                                                && $tt->ly_do_tu_choi)
+                                                <div class="text-danger small mt-1">
+                                                    Lý do từ chối: {{ $tt->ly_do_tu_choi }}
+                                                </div>
+                                                <div class="text-muted small mt-1">
+                                                    Có thể gửi lại thông tin thanh toán ở form phía trên.
+                                                </div>
                                             @endif
                                         </td>
                                     </tr>
@@ -231,6 +246,21 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const paymentMethod = document.querySelector('[name="phuong_thuc"]');
+    const transactionCode = document.getElementById('ma-giao-dich');
+    const transactionGroup = document.getElementById('ma-giao-dich-group');
+
+    function toggleTransactionCode() {
+        if (!paymentMethod || !transactionCode || !transactionGroup) return;
+        const isCash = paymentMethod.value === 'tien_mat';
+        transactionGroup.style.display = isCash ? 'none' : '';
+        transactionCode.required = !isCash;
+        if (isCash) transactionCode.value = '';
+    }
+
+    paymentMethod?.addEventListener('change', toggleTransactionCode);
+    toggleTransactionCode();
+
     const modal = document.getElementById('requestRefundModal');
     const form = document.getElementById('requestRefundForm');
     const amount = document.getElementById('refundAmount');

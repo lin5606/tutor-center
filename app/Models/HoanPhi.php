@@ -15,6 +15,7 @@ class HoanPhi extends Model
         'so_tien_hoan',
         'ly_do_hoan',
         'trang_thai',
+        'ly_do_tu_choi',
         'ngay_tao'
     ];
     protected function casts(): array

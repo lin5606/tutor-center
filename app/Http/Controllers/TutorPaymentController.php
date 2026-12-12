@@ -43,7 +43,7 @@ class TutorPaymentController extends Controller
     {
         $request->validate([
             'phuong_thuc' => 'required|in:chuyen_khoan,tien_mat,vi_dien_tu',
-            'ma_giao_dich' => 'required|string|max:100',
+            'ma_giao_dich' => 'nullable|required_unless:phuong_thuc,tien_mat|string|max:100',
             'anh_bien_lai' => 'required|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
@@ -56,17 +56,26 @@ class TutorPaymentController extends Controller
 
         $thanhToan = ThanhToan::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
             ->where('ma_gia_su', $user->mataikhoan)
-            ->where('trang_thai', TrangThaiThanhToan::ChoThanhToan)
+            ->whereIn('trang_thai', [
+                TrangThaiThanhToan::ChoThanhToan,
+                TrangThaiThanhToan::ThatBai,
+            ])
             ->firstOrFail();
 
         $path = $request->file('anh_bien_lai')->store('bien_lai', 'public');
 
-        $thanhToan->update([
+        $updateData = [
             'phuong_thuc' => $request->phuong_thuc,
-            'ma_giao_dich' => $request->ma_giao_dich,
+            'ma_giao_dich' => $request->phuong_thuc === 'tien_mat'
+                ? null
+                : $request->ma_giao_dich,
             'anh_bien_lai' => $path,
             'trang_thai' => TrangThaiThanhToan::ChoXacNhan,
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('thanh_toan', 'ly_do_tu_choi')) {
+            $updateData['ly_do_tu_choi'] = null;
+        }
+        $thanhToan->update($updateData);
 
         return redirect()->back()->with('success', 'Đã gửi thông tin thanh toán, vui lòng chờ quản trị viên xác nhận.');
     }

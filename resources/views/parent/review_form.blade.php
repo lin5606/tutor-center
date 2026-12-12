@@ -31,14 +31,17 @@
                         {{-- Chọn số sao --}}
                         <div class="mb-4 text-center">
                             <label class="form-label fw-semibold d-block">Mức độ hài lòng của bạn</label>
-                            <input type="hidden" name="so_sao" id="rating-value" value="{{ old('so_sao', 5) }}">
+                            @php $ratingValue = (int) old('so_sao', $danhGiaHienTai->so_sao ?? 5); @endphp
+                            <input type="hidden" name="so_sao" id="rating-value" value="{{ $ratingValue }}">
 
                             <div class="star-rating fs-2" style="cursor: pointer; user-select: none;">
                                 @for ($i = 1; $i <= 5; $i++)
-                                    <span class="star" data-value="{{ $i }}">★</span>
+                                    <span class="star {{ $i <= $ratingValue ? 'active' : '' }}" data-value="{{ $i }}">★</span>
                                 @endfor
                             </div>
-                            <small id="rating-text" class="text-muted">Rất hài lòng (5/5)</small>
+                            <small id="rating-text" class="text-muted">
+                                {{ ['','Rất không hài lòng','Không hài lòng','Bình thường','Hài lòng','Rất hài lòng'][$ratingValue] }} ({{ $ratingValue }}/5)
+                            </small>
 
                             @error('so_sao')
                                 <div class="text-danger small mt-1">{{ $message }}</div>
@@ -50,7 +53,7 @@
                             <label for="nhan_xet" class="form-label fw-semibold">Nhận xét chi tiết (không bắt buộc)</label>
                             <textarea name="nhan_xet" id="nhan_xet" rows="4"
                                       class="form-control @error('nhan_xet') is-invalid @enderror"
-                                      placeholder="Chia sẻ về phương pháp giảng dạy, sự tận tâm, đúng giờ của gia sư...">{{ old('nhan_xet') }}</textarea>
+                                      placeholder="Chia sẻ về phương pháp giảng dạy, sự tận tâm, đúng giờ của gia sư...">{{ old('nhan_xet', $danhGiaHienTai->nhan_xet ?? '') }}</textarea>
                             @error('nhan_xet')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -61,7 +64,7 @@
                                 Quay lại
                             </a>
                             <button type="submit" class="btn btn-primary px-4">
-                                Gửi đánh giá
+                                {{ $danhGiaHienTai ? 'Cập nhật đánh giá' : 'Gửi đánh giá' }}
                             </button>
                         </div>
                     </form>
@@ -71,4 +74,29 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const valueInput = document.getElementById('rating-value');
+    const text = document.getElementById('rating-text');
+    const stars = Array.from(document.querySelectorAll('.star-rating .star'));
+    const labels = ['', 'Rất không hài lòng', 'Không hài lòng', 'Bình thường', 'Hài lòng', 'Rất hài lòng'];
+
+    function paint(value) {
+        stars.forEach(function (star) {
+            star.classList.toggle('active', Number(star.dataset.value) <= value);
+        });
+        valueInput.value = value;
+        text.textContent = labels[value] + ' (' + value + '/5)';
+    }
+
+    stars.forEach(function (star) {
+        star.addEventListener('click', function () {
+            paint(Number(star.dataset.value));
+        });
+    });
+});
+</script>
+@endpush
 
