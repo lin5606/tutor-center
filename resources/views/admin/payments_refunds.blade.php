@@ -33,12 +33,15 @@
             </form>
         @endif
     </div>
-
+    @php
+        $showRefunds = $canManageRefunds &&
+            (!$canManagePayments || request('tab') === 'refund');
+    @endphp
     {{-- TABS --}}
     <ul class="nav nav-tabs payment-tabs" role="tablist">
         @if ($canManagePayments)
-            <li class="nav-item active">
-                <button class="nav-link {{ $canManageRefunds ? '' : 'active' }}"
+            <li class="nav-item">
+                <button class="nav-link {{ $showRefunds ? '' : 'active' }}"
                         data-bs-toggle="tab"
                         data-bs-target="#payment-tab"
                         type="button">
@@ -50,12 +53,12 @@
 
         @if ($canManageRefunds)
             <li class="nav-item">
-                <button class="nav-link {{ $canManagePayments ? '' : 'active' }}"
+                <button class="nav-link {{ $showRefunds ? 'active' : '' }}"
                         data-bs-toggle="tab"
                         data-bs-target="#refund-tab"
                         type="button">
                     <i class="bi bi-arrow-counterclockwise me-1"></i>
-                    Hoàn phí&nbsp;
+                    Hoàn phí
                 </button>
             </li>
         @endif
@@ -67,7 +70,7 @@
         {{-- TAB 1: THANH TOÁN --}}
         {{-- ================================================= --}}
         @if ($canManagePayments)
-        <div class="tab-pane fade show active" id="payment-tab" role="tabpanel">
+        <div class="tab-pane fade {{ $showRefunds ? '' : 'show active' }}" id="payment-tab" role="tabpanel">
 
             <div class="payment-panel">
                 <div class="panel-heading">
@@ -225,6 +228,9 @@
                             @endforelse
                         </tbody>
                     </table>
+                    <div class="mt-3">
+                        {{ $danhSachThanhToan->links() }}
+                    </div>
                 <div class="modal fade" id="receiptModal" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered modal-lg">
                         <div class="modal-content">
@@ -252,7 +258,7 @@
         {{-- TAB 2: HOÀN PHÍ --}}
         {{-- ================================================= --}}
         @if ($canManageRefunds)
-        <div class="tab-pane fade {{ $canManagePayments ? '' : 'show active' }}" id="refund-tab" role="tabpanel">
+        <div class="tab-pane fade {{ $showRefunds ? 'show active' : '' }}" id="refund-tab" role="tabpanel">
 
             <div class="refund-layout">
 
@@ -306,8 +312,8 @@
                                    name="so_tien_hoan"
                                    id="so_tien_hoan"
                                    class="form-control"
-                                   min="1"
-                                   step="1"
+                                   min="1000"
+                                   step="1000"
                                    value="{{ old('so_tien_hoan') }}"
                                    placeholder="Nhập số tiền cần hoàn"
                                    required>
@@ -421,69 +427,77 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="mt-3">
+                        {{ $danhSachYeuCauHoanPhi->links() }}
+                    </div>
                 </div>
 
                 {{-- LỊCH SỬ XỬ LÝ --}}
-                <div class="refund-list-card mt-4">
-                    <div class="panel-heading">
-                        <div>
-                            <h5>Lịch sử xử lý hoàn phí</h5>
-                            <p>Các yêu cầu đã được duyệt hoặc từ chối</p>
+                <div class="refund-list-card mt-4" id="lich-su-hoan-phi">
+                        <div class="panel-heading">
+                            <div>
+                                <h5>Lịch sử xử lý hoàn phí</h5>
+                                <p>Các yêu cầu đã được duyệt hoặc từ chối</p>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="table-responsive">
-                        <table class="table refund-table align-middle">
-                            <thead>
-                                <tr>
-                                    <th>Mã</th>
-                                    <th>Gia sư / Lớp học</th>
-                                    <th>Giao dịch gốc</th>
-                                    <th>Số tiền</th>
-                                    <th>Lý do</th>
-                                    <th>Trạng thái</th>
-                                    <th>Ngày xử lý</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($danhSachHoanPhi as $phieu)
+                        <div class="table-responsive">
+                            <table class="table refund-table align-middle">
+                                <thead>
                                     <tr>
-                                        <td><strong>#RF-{{ str_pad($phieu->ma_hoan_phi, 2, '0', STR_PAD_LEFT) }}</strong></td>
-                                        <td>
-                                            <strong>{{ $phieu->ten_gia_su }}</strong>
-                                            <small class="d-block text-muted">{{ $phieu->tieu_de }}</small>
-                                        </td>
-                                        <td>{{ $phieu->ma_giao_dich ?: '#PAY-' . $phieu->ma_thanh_toan }}</td>
-                                        <td class="refund-amount">{{ number_format($phieu->so_tien_hoan, 0, ',', '.') }} đ</td>
-                                        <td class="text-break">{{ $phieu->ly_do_hoan }}</td>
-                                        <td>
-                                            @if ($phieu->trang_thai === 'da_hoan_tien')
-                                                <span class="status-badge status-success">Đã hoàn tiền</span>
-                                            @else
-                                                <span class="status-badge status-danger">Đã từ chối</span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            {{ $phieu->ngay_tao ? date('d/m/Y H:i', strtotime($phieu->ngay_tao)) : '—' }}
-                                            @if ($phieu->trang_thai === 'da_hoan_tien')
-                                                <a class="d-block small" href="{{ route('admin.refunds.print', $phieu->ma_hoan_phi) }}" target="_blank" rel="noopener">
-                                                    <i class="bi bi-printer"></i> In biên nhận
-                                                </a>
-                                            @endif
-                                        </td>
+                                        <th>Mã</th>
+                                        <th>Gia sư / Lớp học</th>
+                                        <th>Giao dịch gốc</th>
+                                        <th>Số tiền</th>
+                                        <th>Lý do</th>
+                                        <th>Trạng thái</th>
+                                        <th>Ngày xử lý</th>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="7" class="empty-table">
-                                            <p>Chưa có yêu cầu hoàn phí nào được xử lý.</p>
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    @forelse ($danhSachHoanPhi as $phieu)
+                                        <tr>
+                                            <td><strong>#RF-{{ str_pad($phieu->ma_hoan_phi, 2, '0', STR_PAD_LEFT) }}</strong></td>
+                                            <td>
+                                                <strong>{{ $phieu->ten_gia_su }}</strong>
+                                                <small class="d-block text-muted">{{ $phieu->tieu_de }}</small>
+                                            </td>
+                                            <td>{{ $phieu->ma_giao_dich ?: '#PAY-' . $phieu->ma_thanh_toan }}</td>
+                                            <td class="refund-amount">{{ number_format($phieu->so_tien_hoan, 0, ',', '.') }} đ</td>
+                                            <td class="text-break">{{ $phieu->ly_do_hoan }}</td>
+                                            <td>
+                                                @if ($phieu->trang_thai === 'da_hoan_tien')
+                                                    <span class="status-badge status-success">Đã hoàn tiền</span>
+                                                @else
+                                                    <span class="status-badge status-danger">Đã từ chối</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                {{ $phieu->ngay_tao ? date('d/m/Y H:i', strtotime($phieu->ngay_tao)) : '—' }}
+                                                @if ($phieu->trang_thai === 'da_hoan_tien')
+                                                    <a class="d-block small" href="{{ route('admin.refunds.print', $phieu->ma_hoan_phi) }}" target="_blank" rel="noopener">
+                                                        <i class="bi bi-printer"></i> In biên nhận
+                                                    </a>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="7" class="empty-table">
+                                                <p>Chưa có yêu cầu hoàn phí nào được xử lý.</p>
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    
+                    <div class="mt-3">
+                        {{ $danhSachHoanPhi->links() }}
                     </div>
                 </div>
-
+            </div>
+            
             </div>
         </div>
         @endif
@@ -516,20 +530,24 @@ document.addEventListener('DOMContentLoaded', function () {
             soTienConLai.toLocaleString('vi-VN') + ' VNĐ';
     }
 
+    if (selectGiaoDich && inputSoTien && refundLimit) {
     selectGiaoDich.addEventListener('change', capNhatSoTienToiDa);
     capNhatSoTienToiDa();
+}
 });
     const receiptModal = document.getElementById('receiptModal');
 
-    receiptModal.addEventListener('show.bs.modal', function (event) {
-        const button = event.relatedTarget;
-        const image = button.getAttribute('data-image');
+    if (receiptModal) {
+        receiptModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const image = button.getAttribute('data-image');
 
-        document.getElementById('receiptImage').src = image;
-    });
+            document.getElementById('receiptImage').src = image;
+        });
 
-    receiptModal.addEventListener('hidden.bs.modal', function () {
-        document.getElementById('receiptImage').src = '';
-    });
+        receiptModal.addEventListener('hidden.bs.modal', function () {
+            document.getElementById('receiptImage').src = '';
+        });
+    }
 </script>
 @endsection

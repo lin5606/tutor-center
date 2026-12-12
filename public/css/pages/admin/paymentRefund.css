@@ -360,3 +360,7 @@
     white-space: normal;
     overflow-wrap: anywhere;
 }
+#lich-su-hoan-phi {
+    grid-column: 1 / -1;
+    min-width: 0;
+}

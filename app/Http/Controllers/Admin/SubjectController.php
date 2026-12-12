@@ -91,7 +91,7 @@ class SubjectController extends Controller
                 ->with('error', 'Không tìm thấy môn học.');
         }
 
-        if ($monHoc->lopHocs()->exists()) {
+        if ($monHoc->lopHocs()->withTrashed()->exists()) {
             return redirect()->route('admin.subjects.index')
                 ->with('error', 'Không thể chuyển môn học vào thùng rác vì vẫn còn lớp học sử dụng môn này.');
         }

@@ -42,6 +42,4 @@
 </div>
 @endsection
 
-@push('styles')
-<link rel="stylesheet" href="{{ asset('css/errors.css') }}">
-@endpush
+

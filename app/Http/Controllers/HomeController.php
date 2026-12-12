@@ -7,6 +7,7 @@ use App\Enums\TrangThaiDuyetHoSo;
 use App\Enums\TrangThaiLopHoc;
 use App\Models\LopHoc;
 use App\Models\HoSoGiaSu;
+use App\Enums\TrangThaiTaiKhoan;
 use App\Models\DanhGia;
 use Illuminate\Support\Facades\Mail;
 use App\Models\MonHoc;
@@ -37,6 +38,7 @@ class HomeController extends Controller
             ->withAvg('danhGias as so_sao', 'so_sao')
             ->withCount('danhGias as so_luot_danh_gia')
             ->where('trang_thai_duyet', TrangThaiDuyetHoSo::DaDuyet->value)
+            ->whereRelation('taiKhoan', 'trang_thai', TrangThaiTaiKhoan::HoatDong->value)
             ->orderByDesc('so_sao')
             ->orderBy('ma_ho_so')
             ->take(3)
@@ -70,6 +72,7 @@ class HomeController extends Controller
             'taiKhoan',
             'monHocs',
         ])
+        ->whereRelation('taiKhoan', 'trang_thai', TrangThaiTaiKhoan::HoatDong->value)
         ->withAvg('danhGias as diem_danh_gia', 'so_sao')
         ->withCount('danhGias')
         ->where('trang_thai_duyet', TrangThaiDuyetHoSo::DaDuyet->value);
@@ -123,6 +126,7 @@ class HomeController extends Controller
             ->withCount('danhGias as so_danh_gia')
             ->where('mataikhoan', $id)
             ->where('trang_thai_duyet', TrangThaiDuyetHoSo::DaDuyet->value)
+            ->whereRelation('taiKhoan', 'trang_thai', TrangThaiTaiKhoan::HoatDong->value)
             ->firstOrFail();
 
         // Lấy danh sách đánh giá của gia sư
@@ -140,13 +144,14 @@ class HomeController extends Controller
     {
         $validated = $request->validate([
             'ho_ten' => 'required|string|max:100',
-            'so_dien_thoai' => 'required|string|max:10',
+            'so_dien_thoai' => ['required', 'regex:/^0[0-9]{9,10}$/'],
             'email' => 'nullable|email|max:255',
             'doi_tuong' => 'required|in:phu_huynh,gia_su',
             'yeu_cau' => 'required|string|max:2000',
         ], [
             'ho_ten.required' => 'Vui lòng nhập họ tên.',
             'so_dien_thoai.required' => 'Vui lòng nhập số điện thoại.',
+            'so_dien_thoai.regex' => 'Số điện thoại phải bắt đầu bằng số 0 và gồm 10–11 chữ số.',
             'email.email' => 'Email không đúng định dạng.',
             'doi_tuong.required' => 'Vui lòng chọn đối tượng.',
             'yeu_cau.required' => 'Vui lòng nhập nội dung yêu cầu.',
@@ -161,7 +166,12 @@ class HomeController extends Controller
                 'Gửi yêu cầu tư vấn thành công!'
             );
         } catch (\Throwable $e) {
-    dd($e->getMessage());
-}
+            report($e);
+
+            return back()->withInput()->with(
+                'error',
+                'Gửi yêu cầu tư vấn thất bại! Vui lòng thử lại sau.'
+            );
+        }
     }
 }
