@@ -141,12 +141,10 @@ class UserAccountTrashTest extends TestCase
     {
         $admin = $this->makeAdmin();
         $this->assertTrue($admin->hasPermission('hoan_phi.xu_ly'));
-        $role = VaiTro::create(['ten_vai_tro' => 'Kế toán']);
         $permission = QuyenHan::create([
             'ten_quyen' => 'thanh_toan.xac_nhan',
             'nhom_chuc_nang' => 'thanh_toan',
         ]);
-        $role->quyenHans()->attach($permission->ma_quyen);
 
         $this->actingAs($admin)
             ->post(route('admin.users.store_manager'), [
@@ -155,7 +153,7 @@ class UserAccountTrashTest extends TestCase
                 'so_dien_thoai' => '0901234567',
                 'password' => 'SecurePassword123',
                 'password_confirmation' => 'SecurePassword123',
-                'vai_tros' => [$role->ma_vai_tro],
+                'quyen_hans' => [$permission->ma_quyen],
             ])
             ->assertRedirect(route('admin.users.index'))
             ->assertSessionHas('success');
@@ -166,6 +164,9 @@ class UserAccountTrashTest extends TestCase
         $this->assertFalse($staff->hasPermission('hoan_phi.xu_ly'));
         $this->assertTrue($staff->canAccessAdminPanel());
         $this->assertFalse($staff->hasRole('Quản trị viên'));
+        $staffRole = $staff->vaiTros()->firstOrFail();
+        $this->assertSame('Nhân viên #'.$staff->mataikhoan, $staffRole->ten_vai_tro);
+        $this->assertTrue($staffRole->quyenHans->contains('ma_quyen', $permission->ma_quyen));
     }
 
     public function test_staff_can_open_only_their_admin_entry_point_and_cannot_manage_users(): void
@@ -224,14 +225,18 @@ class UserAccountTrashTest extends TestCase
             'ma_vai_tro' => $adminRoleId,
         ]);
 
+        $restrictedPermission = QuyenHan::create([
+            'ten_quyen' => 'vai_tro.phan_quyen',
+            'nhom_chuc_nang' => 'vai_tro',
+        ]);
         $this->post(route('admin.users.store_manager'), [
             'ho_ten' => 'Super Admin mới',
             'email' => 'new-admin@example.test',
             'so_dien_thoai' => '0909876543',
             'password' => 'SecurePassword123',
             'password_confirmation' => 'SecurePassword123',
-            'vai_tros' => [$adminRoleId],
-        ])->assertSessionHasErrors('vai_tros');
+            'quyen_hans' => [$restrictedPermission->ma_quyen],
+        ])->assertSessionHasErrors('quyen_hans');
 
         $this->assertDatabaseMissing('tai_khoan', ['email' => 'new-admin@example.test']);
     }

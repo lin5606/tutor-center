@@ -305,7 +305,8 @@ class UiFlowsTest extends TestCase
             ->assertSee('nguyen-van-a@example.test')
             ->assertDontSee('tran-thi-b@example.test')
             ->assertSee('Thùng rác')
-            ->assertSee('Vai trò &amp; Ma trận phân quyền (RBAC)', false);
+            ->assertDontSee('Vai trò &amp; Ma trận phân quyền (RBAC)', false)
+            ->assertDontSee('Cấu hình Quyền hạn theo Vai trò');
     }
 
     // ---------- Helpers ----------

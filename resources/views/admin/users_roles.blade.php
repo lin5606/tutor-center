@@ -54,11 +54,6 @@
                 <span class="badge text-bg-secondary">{{ $taiKhoanTrongThungRac->total() }}</span>
             </button>
         </li>
-        <li class="nav-item">
-            <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabAdminRbac" type="button">
-                <i class="bi bi-shield-lock-fill me-1 text-primary"></i>Vai trò &amp; Ma trận phân quyền (RBAC)
-            </button>
-        </li>
     </ul>
 
     <div class="tab-content">
@@ -68,8 +63,8 @@
                 <div class="border rounded-3 p-3 p-md-4 mb-4 bg-light">
                     <h5 class="fw-bold mb-1">Tạo tài khoản nhân viên quản lý</h5>
                     <p class="text-muted small mb-3">
-                        Tạo vai trò và cấp quyền chức năng ở tab “Vai trò &amp; Ma trận phân quyền” trước,
-                        sau đó chọn vai trò phù hợp cho nhân viên. Vai trò Quản trị viên toàn quyền không thể gán tại đây.
+                        Chọn quyền chức năng cần giao; tài khoản và vai trò tương ứng sẽ được tạo cùng lúc.
+                        Quyền quản lý tài khoản và phân quyền chỉ dành cho Quản trị viên.
                     </p>
 
                     <form method="POST" action="{{ route('admin.users.store_manager') }}">
@@ -94,27 +89,34 @@
                                        required inputmode="numeric" maxlength="11">
                                 @error('so_dien_thoai') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
-                            <div class="col-md-6">
-                                <label for="manager-role" class="form-label">Vai trò / quyền được giao</label>
-                                @if ($vaiTroNhanVien->isNotEmpty())
-                                    @php($selectedManagerRoles = array_map('strval', (array) old('vai_tros', [])))
-                                    <select id="manager-role" name="vai_tros[]" multiple size="3"
-                                            class="form-select @error('vai_tros') is-invalid @enderror" required>
-                                        @foreach ($vaiTroNhanVien as $vaiTroNhanVienItem)
-                                            <option value="{{ $vaiTroNhanVienItem->ma_vai_tro }}"
-                                                @selected(in_array((string) $vaiTroNhanVienItem->ma_vai_tro, $selectedManagerRoles, true))>
-                                                {{ $vaiTroNhanVienItem->ten_vai_tro }}
-                                                ({{ $vaiTroNhanVienItem->quyenHans->count() }} quyền)
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <small class="text-muted">Giữ Ctrl để chọn nhiều vai trò.</small>
-                                @else
-                                    <div class="form-control bg-white text-muted">
-                                        Chưa có vai trò quản lý nào được cấp quyền chức năng.
-                                    </div>
-                                @endif
-                                @error('vai_tros') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                            <div class="col-12">
+                                <label class="form-label">Quyền được giao</label>
+                                <div class="row g-2">
+                                    @php($selectedPermissions = array_map('strval', (array) old('quyen_hans', [])))
+                                    @foreach ($quyenTheoNhom as $nhom => $danhSachQuyen)
+                                        <div class="col-sm-6 col-lg-3">
+                                            <div class="permission-group-box p-2 h-100">
+                                                <div class="fw-semibold small text-primary mb-2">
+                                                    {{ \App\Enums\NhomChucNang::from($nhom)->label() }}
+                                                </div>
+                                                @foreach ($danhSachQuyen as $qh)
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox"
+                                                               name="quyen_hans[]"
+                                                               value="{{ $qh->ma_quyen }}"
+                                                               id="manager-permission-{{ $qh->ma_quyen }}"
+                                                               @checked(in_array((string) $qh->ma_quyen, $selectedPermissions, true))>
+                                                        <label class="form-check-label small"
+                                                               for="manager-permission-{{ $qh->ma_quyen }}">
+                                                            {{ $qh->label() }}
+                                                        </label>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @error('quyen_hans') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
                                 <label for="manager-password" class="form-label">Mật khẩu khởi tạo</label>
@@ -129,7 +131,7 @@
                                        class="form-control" required minlength="8" autocomplete="new-password">
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-brand mt-3" {{ $vaiTroNhanVien->isEmpty() ? 'disabled' : '' }}>
+                        <button type="submit" class="btn btn-brand mt-3">
                             <i class="bi bi-person-plus-fill me-1"></i>Tạo tài khoản quản lý
                         </button>
                     </form>
@@ -337,109 +339,6 @@
             </div>
         </div>
 
-        {{-- TAB 3: VAI TRÒ & QUYỀN HẠN THEO NHÓM CHỨC NĂNG --}}
-        <div class="tab-pane fade" id="tabAdminRbac">
-            <div class="brand-card shadow-sm p-4">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-3"
-                     style="border-bottom: 1px solid var(--brand-border, #e2e8f0);">
-                    <div>
-                        <h6 class="fw-bold mb-0">Cấu hình Quyền hạn theo Vai trò</h6>
-                        <small class="text-muted">Thêm vai trò quản trị phụ và tích chọn nhóm quyền tương ứng</small>
-                    </div>
-                    <form method="POST" action="{{ route('admin.roles.store') }}" class="d-flex gap-2">
-                        @csrf
-                        <input type="text" name="ten_vai_tro" value="{{ old('ten_vai_tro') }}"
-                               class="form-control form-control-sm @error('ten_vai_tro') is-invalid @enderror"
-                               style="border-color: var(--brand-border, #e2e8f0);"
-                               placeholder="Tên vai trò mới (VD: Kế toán)" required>
-                        <button type="submit" class="btn btn-success btn-sm text-nowrap">
-                            <i class="bi bi-plus-lg me-1"></i>Thêm vai trò
-                        </button>
-                    </form>
-                </div>
-
-                <div class="accordion" id="rolesAccordion">
-                    @foreach ($vaiTroPhanQuyen as $idx => $vt)
-                        <div class="accordion-item rounded-3 mb-2 overflow-hidden" style="border: 1px solid var(--brand-border, #e2e8f0);">
-                            <h2 class="accordion-header" id="headingRole{{ $vt->ma_vai_tro }}">
-                                <button class="accordion-button {{ $idx > 0 ? 'collapsed' : '' }} fw-semibold" type="button"
-                                        data-bs-toggle="collapse" data-bs-target="#collapseRole{{ $vt->ma_vai_tro }}">
-                                    <i class="bi bi-person-badge me-2 text-primary"></i>
-                                    {{ $vt->ten_vai_tro }}
-                                    @if ($vt->isQuanTriVien())
-                                        <span class="badge text-bg-danger rounded-pill ms-2">
-                                            <i class="bi bi-shield-fill-check me-1"></i>Toàn quyền hệ thống
-                                        </span>
-                                    @else
-                                        <span class="badge bg-primary rounded-pill ms-2">
-                                            {{ $vt->quyenHans->count() }} quyền
-                                        </span>
-                                    @endif
-                                </button>
-                            </h2>
-                            <div id="collapseRole{{ $vt->ma_vai_tro }}"
-                                 class="accordion-collapse collapse {{ $idx === 0 ? 'show' : '' }}"
-                                 data-bs-parent="#rolesAccordion">
-                                <div class="accordion-body" style="background-color: var(--brand-bg, #f8fafc);">
-                                    @if ($vt->isQuanTriVien())
-                                    <div class="d-flex align-items-start gap-3 p-3 rounded-3 bg-white"
-                                         style="border: 1px solid var(--brand-border, #e2e8f0);">
-                                        <i class="bi bi-shield-lock-fill fs-4 text-danger"></i>
-                                        <div>
-                                            <span class="badge text-bg-danger mb-2">Toàn quyền hệ thống — không thể chỉnh sửa</span>
-                                            <div class="small text-muted">
-                                                Quản trị viên mặc định nắm giữ 100% quyền hạn của hệ thống.
-                                                Quyền của vai trò này không thể bị thêm, bớt hay giới hạn.
-                                            </div>
-                                        </div>
-                                    </div>
-                                    @else
-                                    <form method="POST" action="{{ route('admin.roles.permissions', $vt->ma_vai_tro) }}">
-                                        @csrf
-                                        <div class="row g-3">
-                                            @foreach ($quyenTheoNhom as $nhom => $danhSachQuyen)
-                                                <div class="col-md-6 col-lg-4">
-                                                    <div class="permission-group-box p-3 h-100">
-                                                        <div class="fw-bold text-uppercase small text-primary mb-2 pb-1"
-                                                             style="border-bottom: 1px solid var(--brand-border, #e2e8f0);">
-                                                            <i class="bi bi-folder2-open me-1"></i>Nhóm: {{ str_replace('_', ' ', $nhom) }}
-                                                        </div>
-                                                        @foreach ($danhSachQuyen as $qh)
-                                                            @if (in_array($qh->ten_quyen, ['nguoi_dung.quan_ly', 'vai_tro.phan_quyen'], true))
-                                                                <div class="small text-muted mb-1">
-                                                                    <i class="bi bi-lock-fill me-1"></i>{{ $qh->ten_quyen }} — chỉ Quản trị viên
-                                                                </div>
-                                                            @else
-                                                                <div class="form-check mb-1">
-                                                                    <input class="form-check-input" type="checkbox"
-                                                                           name="quyen_hans[]"
-                                                                           value="{{ $qh->ma_quyen }}"
-                                                                           id="r{{ $vt->ma_vai_tro }}_p{{ $qh->ma_quyen }}"
-                                                                           {{ $vt->quyenHans->contains('ma_quyen', $qh->ma_quyen) ? 'checked' : '' }}>
-                                                                    <label class="form-check-label small" for="r{{ $vt->ma_vai_tro }}_p{{ $qh->ma_quyen }}">
-                                                                        {{ $qh->ten_quyen }}
-                                                                    </label>
-                                                                </div>
-                                                            @endif
-                                                        @endforeach
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                        <div class="mt-3 text-end">
-                                            <button type="submit" class="btn btn-brand btn-sm px-4">
-                                                <i class="bi bi-save me-1"></i>Lưu phân quyền cho "{{ $vt->ten_vai_tro }}"
-                                            </button>
-                                        </div>
-                                    </form>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
     </div>
 </div>
 @endsection

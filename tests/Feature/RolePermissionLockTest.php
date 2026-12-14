@@ -119,33 +119,31 @@ class RolePermissionLockTest extends TestCase
         ]);
     }
 
-    public function test_rbac_tab_only_renders_permission_forms_for_staff_roles(): void
+    public function test_rbac_management_tab_is_hidden_and_permissions_are_selected_when_creating_accounts(): void
     {
-        $parentRole = VaiTro::create(['ten_vai_tro' => VaiTro::PHU_HUYNH]);
-        $tutorRole = VaiTro::create(['ten_vai_tro' => VaiTro::GIA_SU]);
-        $staffRole = VaiTro::create(['ten_vai_tro' => 'Kế toán']);
+        $restrictedPermission = QuyenHan::create([
+            'ten_quyen' => 'nguoi_dung.quan_ly',
+            'nhom_chuc_nang' => 'nguoi_dung',
+        ]);
+        $rolePermission = QuyenHan::create([
+            'ten_quyen' => 'vai_tro.phan_quyen',
+            'nhom_chuc_nang' => 'vai_tro',
+        ]);
 
-        $response = $this->actingAs($this->admin)
+        $this->actingAs($this->admin)
             ->get(route('admin.users.index'))
             ->assertOk()
-            ->assertSee('Toàn quyền hệ thống — không thể chỉnh sửa')
-            ->assertSee('id="collapseRole'.$this->adminRole->ma_vai_tro.'"', false)
-            ->assertSee('id="collapseRole'.$staffRole->ma_vai_tro.'"', false)
-            ->assertSee(route('admin.roles.permissions', $staffRole->ma_vai_tro), false)
-            ->assertSee('id="r'.$staffRole->ma_vai_tro.'_p'.$this->permission->ma_quyen.'"', false)
-            ->assertDontSee('Quyền cố định')
-            ->assertDontSee('Vai trò người dùng cuối — quyền cố định');
-
-        foreach ([$this->adminRole, $parentRole, $tutorRole] as $lockedRole) {
-            $response
-                ->assertDontSee(route('admin.roles.permissions', $lockedRole->ma_vai_tro), false)
-                ->assertDontSee('id="r'.$lockedRole->ma_vai_tro.'_p', false);
-        }
-
-        // Gia sư và Phụ huynh bị ẩn hoàn toàn khỏi tab RBAC
-        foreach ([$parentRole, $tutorRole] as $endUserRole) {
-            $response->assertDontSee('id="collapseRole'.$endUserRole->ma_vai_tro.'"', false);
-        }
+            ->assertSee('Quyền được giao')
+            ->assertSee('name="quyen_hans[]"', false)
+            ->assertSee('id="manager-permission-'.$this->permission->ma_quyen.'"', false)
+            ->assertSee('Duyệt lớp')
+            ->assertDontSee('lop_hoc.duyet')
+            ->assertDontSee($restrictedPermission->ten_quyen)
+            ->assertDontSee($rolePermission->ten_quyen)
+            ->assertDontSee('id="manager-permission-'.$restrictedPermission->ma_quyen.'"', false)
+            ->assertDontSee('id="manager-permission-'.$rolePermission->ma_quyen.'"', false)
+            ->assertDontSee('Vai trò &amp; Ma trận phân quyền (RBAC)', false)
+            ->assertDontSee('Cấu hình Quyền hạn theo Vai trò');
     }
 
     public function test_user_list_shows_only_badges_for_admin_tutor_and_parent_accounts(): void
