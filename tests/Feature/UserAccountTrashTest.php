@@ -106,7 +106,7 @@ class UserAccountTrashTest extends TestCase
         $this->assertSoftDeleted('tai_khoan', ['mataikhoan' => $taiKhoan->mataikhoan]);
     }
 
-    public function test_admin_cannot_remove_the_admin_role_from_their_own_account(): void
+    public function test_admin_account_roles_cannot_be_removed_or_extended(): void
     {
         $admin = $this->makeAdmin();
         $otherRole = VaiTro::create(['ten_vai_tro' => 'Kiểm duyệt viên']);
@@ -122,15 +122,16 @@ class UserAccountTrashTest extends TestCase
             'ma_vai_tro' => $adminRoleId,
         ]);
 
+        // Không được gán thêm vai trò cho tài khoản Quản trị viên
         $this->post(route('admin.users.roles', $admin->mataikhoan), [
             'vai_tros' => [$adminRoleId, $otherRole->ma_vai_tro],
-        ])->assertSessionHas('success');
+        ])->assertSessionHas('error');
 
         $this->assertDatabaseHas('tai_khoan_vai_tro', [
             'mataikhoan' => $admin->mataikhoan,
             'ma_vai_tro' => $adminRoleId,
         ]);
-        $this->assertDatabaseHas('tai_khoan_vai_tro', [
+        $this->assertDatabaseMissing('tai_khoan_vai_tro', [
             'mataikhoan' => $admin->mataikhoan,
             'ma_vai_tro' => $otherRole->ma_vai_tro,
         ]);

@@ -196,20 +196,24 @@
                                     <td>
                                         <x-status-badge :status="$tk->trang_thai" />
                                     </td>
+                                    @php($vaiTroCoDinh = $tk->vaiTros->whereIn('ten_vai_tro', \App\Models\VaiTro::VAI_TRO_NGUOI_DUNG_CUOI))
                                     <td>
-                                        <form method="POST" action="{{ route('admin.users.roles', $tk->mataikhoan) }}"
-                                              class="d-flex flex-wrap align-items-center gap-2">
-                                            @csrf
-                                            @foreach ($vaiTros as $vt)
-                                                @if ($vt->ten_vai_tro === 'Quản trị viên')
-                                                    @if ($tk->vaiTros->contains('ten_vai_tro', 'Quản trị viên'))
-                                                        <input type="hidden" name="vai_tros[]" value="{{ $vt->ma_vai_tro }}">
-                                                        {{-- Badge chiếm trọn 1 dòng để các checkbox bên dưới thẳng cột với các dòng khác --}}
-                                                        <div class="w-100">
-                                                            <span class="badge text-bg-danger">Quản trị viên toàn quyền</span>
-                                                        </div>
-                                                    @endif
-                                                @else
+                                        @if ($tk->vaiTros->contains('ten_vai_tro', \App\Models\VaiTro::QUAN_TRI_VIEN))
+                                            {{-- Quản trị viên: chỉ hiển thị badge, không cho gán thêm vai trò --}}
+                                            <span class="badge text-bg-danger">Quản trị viên toàn quyền</span>
+                                        @elseif ($vaiTroCoDinh->isNotEmpty())
+                                            {{-- Gia sư / Phụ huynh: vai trò cố định, không thể đổi --}}
+                                            @foreach ($vaiTroCoDinh as $vt)
+                                                <span class="badge {{ $vt->ten_vai_tro === \App\Models\VaiTro::GIA_SU ? 'text-bg-info' : 'text-bg-success' }}">
+                                                    {{ $vt->ten_vai_tro }}
+                                                </span>
+                                            @endforeach
+                                        @else
+                                            {{-- Nhân viên quản trị phụ: tích chọn các vai trò quản trị phụ --}}
+                                            <form method="POST" action="{{ route('admin.users.roles', $tk->mataikhoan) }}"
+                                                  class="d-flex flex-wrap align-items-center gap-2">
+                                                @csrf
+                                                @forelse ($vaiTroQuanTriPhu as $vt)
                                                     <div class="form-check form-check-inline mb-0">
                                                         <input class="form-check-input" type="checkbox"
                                                                name="vai_tros[]"
@@ -220,12 +224,16 @@
                                                             {{ $vt->ten_vai_tro }}
                                                         </label>
                                                     </div>
+                                                @empty
+                                                    <span class="small text-muted">Chưa có vai trò quản trị phụ nào.</span>
+                                                @endforelse
+                                                @if ($vaiTroQuanTriPhu->isNotEmpty())
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-save me-1"></i>Lưu
+                                                    </button>
                                                 @endif
-                                            @endforeach
-                                            <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                <i class="bi bi-save me-1"></i>Lưu
-                                            </button>
-                                        </form>
+                                            </form>
+                                        @endif
                                     </td>
                                     <td class="text-end">
                                         <form method="POST" action="{{ route('admin.users.toggle_status', $tk->mataikhoan) }}" class="d-inline">
@@ -351,7 +359,7 @@
                 </div>
 
                 <div class="accordion" id="rolesAccordion">
-                    @foreach ($vaiTros as $idx => $vt)
+                    @foreach ($vaiTroPhanQuyen as $idx => $vt)
                         <div class="accordion-item rounded-3 mb-2 overflow-hidden" style="border: 1px solid var(--brand-border, #e2e8f0);">
                             <h2 class="accordion-header" id="headingRole{{ $vt->ma_vai_tro }}">
                                 <button class="accordion-button {{ $idx > 0 ? 'collapsed' : '' }} fw-semibold" type="button"
@@ -361,10 +369,6 @@
                                     @if ($vt->isQuanTriVien())
                                         <span class="badge text-bg-danger rounded-pill ms-2">
                                             <i class="bi bi-shield-fill-check me-1"></i>Toàn quyền hệ thống
-                                        </span>
-                                    @elseif ($vt->isNguoiDungCuoi())
-                                        <span class="badge text-bg-secondary rounded-pill ms-2">
-                                            <i class="bi bi-lock-fill me-1"></i>Quyền cố định
                                         </span>
                                     @else
                                         <span class="badge bg-primary rounded-pill ms-2">
@@ -386,19 +390,6 @@
                                             <div class="small text-muted">
                                                 Quản trị viên mặc định nắm giữ 100% quyền hạn của hệ thống.
                                                 Quyền của vai trò này không thể bị thêm, bớt hay giới hạn.
-                                            </div>
-                                        </div>
-                                    </div>
-                                    @elseif ($vt->isNguoiDungCuoi())
-                                    <div class="d-flex align-items-start gap-3 p-3 rounded-3 bg-white"
-                                         style="border: 1px solid var(--brand-border, #e2e8f0);">
-                                        <i class="bi bi-person-lock fs-4 text-secondary"></i>
-                                        <div>
-                                            <span class="badge text-bg-secondary mb-2">Vai trò người dùng cuối — quyền cố định</span>
-                                            <div class="small text-muted">
-                                                Vai trò "{{ $vt->ten_vai_tro }}" chỉ sử dụng các chức năng dành cho người dùng cuối
-                                                và không thể được cấp thêm bất kỳ quyền quản trị nào.
-                                                Hãy tạo vai trò quản trị phụ (VD: Kiểm duyệt viên, Kế toán) để phân quyền.
                                             </div>
                                         </div>
                                     </div>

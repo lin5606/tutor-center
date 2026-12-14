@@ -129,14 +129,142 @@ class RolePermissionLockTest extends TestCase
             ->get(route('admin.users.index'))
             ->assertOk()
             ->assertSee('Toàn quyền hệ thống — không thể chỉnh sửa')
-            ->assertSee('Vai trò người dùng cuối — quyền cố định')
+            ->assertSee('id="collapseRole'.$this->adminRole->ma_vai_tro.'"', false)
+            ->assertSee('id="collapseRole'.$staffRole->ma_vai_tro.'"', false)
             ->assertSee(route('admin.roles.permissions', $staffRole->ma_vai_tro), false)
-            ->assertSee('id="r'.$staffRole->ma_vai_tro.'_p'.$this->permission->ma_quyen.'"', false);
+            ->assertSee('id="r'.$staffRole->ma_vai_tro.'_p'.$this->permission->ma_quyen.'"', false)
+            ->assertDontSee('Quyền cố định')
+            ->assertDontSee('Vai trò người dùng cuối — quyền cố định');
 
         foreach ([$this->adminRole, $parentRole, $tutorRole] as $lockedRole) {
             $response
                 ->assertDontSee(route('admin.roles.permissions', $lockedRole->ma_vai_tro), false)
                 ->assertDontSee('id="r'.$lockedRole->ma_vai_tro.'_p', false);
         }
+
+        // Gia sư và Phụ huynh bị ẩn hoàn toàn khỏi tab RBAC
+        foreach ([$parentRole, $tutorRole] as $endUserRole) {
+            $response->assertDontSee('id="collapseRole'.$endUserRole->ma_vai_tro.'"', false);
+        }
+    }
+
+    public function test_user_list_shows_only_badges_for_admin_tutor_and_parent_accounts(): void
+    {
+        $parentRole = VaiTro::create(['ten_vai_tro' => VaiTro::PHU_HUYNH]);
+        $tutorRole = VaiTro::create(['ten_vai_tro' => VaiTro::GIA_SU]);
+        $staffRole = VaiTro::create(['ten_vai_tro' => 'Duyệt hồ sơ gia sư']);
+
+        $parent = $this->makeAccount('parent@example.test', $parentRole);
+        $tutor = $this->makeAccount('tutor@example.test', $tutorRole);
+        $staff = $this->makeAccount('staff@example.test', $staffRole);
+
+        $response = $this->actingAs($this->admin)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('Quản trị viên toàn quyền');
+
+        // Admin, Gia sư, Phụ huynh: không có form gán vai trò, không có checkbox
+        foreach ([$this->admin, $parent, $tutor] as $locked) {
+            $response
+                ->assertDontSee(route('admin.users.roles', $locked->mataikhoan), false)
+                ->assertDontSee('id="u'.$locked->mataikhoan.'_r', false);
+        }
+
+        // Nhân viên quản trị phụ: chỉ có checkbox cho vai trò quản trị phụ
+        $response
+            ->assertSee(route('admin.users.roles', $staff->mataikhoan), false)
+            ->assertSee('id="u'.$staff->mataikhoan.'_r'.$staffRole->ma_vai_tro.'"', false);
+
+        foreach ([$this->adminRole, $parentRole, $tutorRole] as $hiddenRole) {
+            $response->assertDontSee('id="u'.$staff->mataikhoan.'_r'.$hiddenRole->ma_vai_tro.'"', false);
+        }
+    }
+
+    public function test_admin_account_roles_cannot_be_changed(): void
+    {
+        $staffRole = VaiTro::create(['ten_vai_tro' => 'Duyệt hồ sơ gia sư']);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.users.roles', $this->admin->mataikhoan), [
+                'vai_tros' => [$this->adminRole->ma_vai_tro, $staffRole->ma_vai_tro],
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertSame(
+            [$this->adminRole->ma_vai_tro],
+            $this->admin->vaiTros()->pluck('vai_tro.ma_vai_tro')->map(fn ($id) => (int) $id)->all(),
+        );
+    }
+
+    public function test_tutor_and_parent_account_roles_cannot_be_changed(): void
+    {
+        $staffRole = VaiTro::create(['ten_vai_tro' => 'Duyệt hồ sơ gia sư']);
+
+        foreach ([VaiTro::PHU_HUYNH, VaiTro::GIA_SU] as $tenVaiTro) {
+            $role = VaiTro::create(['ten_vai_tro' => $tenVaiTro]);
+            $account = $this->makeAccount(md5($tenVaiTro).'@example.test', $role);
+
+            $this->actingAs($this->admin)
+                ->post(route('admin.users.roles', $account->mataikhoan), [
+                    'vai_tros' => [$role->ma_vai_tro, $staffRole->ma_vai_tro],
+                ])
+                ->assertSessionHas('error');
+
+            $this->assertDatabaseMissing('tai_khoan_vai_tro', [
+                'mataikhoan' => $account->mataikhoan,
+                'ma_vai_tro' => $staffRole->ma_vai_tro,
+            ]);
+            $this->assertDatabaseHas('tai_khoan_vai_tro', [
+                'mataikhoan' => $account->mataikhoan,
+                'ma_vai_tro' => $role->ma_vai_tro,
+            ]);
+        }
+    }
+
+    public function test_staff_cannot_be_assigned_tutor_or_parent_role(): void
+    {
+        $staffRole = VaiTro::create(['ten_vai_tro' => 'Duyệt hồ sơ gia sư']);
+        $otherStaffRole = VaiTro::create(['ten_vai_tro' => 'Quản lý môn học và lớp học']);
+        $staff = $this->makeAccount('staff@example.test', $staffRole);
+
+        foreach ([VaiTro::PHU_HUYNH, VaiTro::GIA_SU] as $tenVaiTro) {
+            $role = VaiTro::create(['ten_vai_tro' => $tenVaiTro]);
+
+            $this->actingAs($this->admin)
+                ->post(route('admin.users.roles', $staff->mataikhoan), [
+                    'vai_tros' => [$staffRole->ma_vai_tro, $role->ma_vai_tro],
+                ])
+                ->assertSessionHas('error');
+
+            $this->assertDatabaseMissing('tai_khoan_vai_tro', [
+                'mataikhoan' => $staff->mataikhoan,
+                'ma_vai_tro' => $role->ma_vai_tro,
+            ]);
+        }
+
+        // Gán vai trò quản trị phụ hợp lệ vẫn hoạt động
+        $this->actingAs($this->admin)
+            ->post(route('admin.users.roles', $staff->mataikhoan), [
+                'vai_tros' => [$staffRole->ma_vai_tro, $otherStaffRole->ma_vai_tro],
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('tai_khoan_vai_tro', [
+            'mataikhoan' => $staff->mataikhoan,
+            'ma_vai_tro' => $otherStaffRole->ma_vai_tro,
+        ]);
+    }
+
+    private function makeAccount(string $email, VaiTro $role): TaiKhoan
+    {
+        $account = TaiKhoan::create([
+            'ho_ten' => 'Tài khoản '.$email,
+            'email' => $email,
+            'mat_khau' => 'password',
+            'trang_thai' => TrangThaiTaiKhoan::HoatDong,
+        ]);
+        $account->vaiTros()->attach($role->ma_vai_tro);
+
+        return $account;
     }
 }

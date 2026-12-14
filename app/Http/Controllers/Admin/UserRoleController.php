@@ -47,6 +47,10 @@ class UserRoleController extends Controller
         $taiKhoans = $query->paginate(10)->withQueryString();
         $vaiTros   = VaiTro::with('quyenHans')->orderBy('ma_vai_tro')->get();
         $vaiTroNhanVien = $this->managerRoleQuery()->with('quyenHans')->orderBy('ma_vai_tro')->get();
+        // Vai trò quản trị phụ (không gồm Quản trị viên, Gia sư, Phụ huynh) để gán cho nhân viên
+        $vaiTroQuanTriPhu = $vaiTros->reject(fn (VaiTro $vt) => $vt->isQuanTriVien() || $vt->isNguoiDungCuoi())->values();
+        // Tab RBAC: chỉ hiển thị Quản trị viên và các vai trò quản trị phụ
+        $vaiTroPhanQuyen = $vaiTros->reject(fn (VaiTro $vt) => $vt->isNguoiDungCuoi())->values();
 
         // Nhóm quyền hạn theo nhom_chuc_nang để hiển thị checkbox theo nhóm
         $quyenTheoNhom = QuyenHan::orderBy('nhom_chuc_nang')
@@ -63,6 +67,8 @@ class UserRoleController extends Controller
             'taiKhoanTrongThungRac',
             'vaiTros',
             'vaiTroNhanVien',
+            'vaiTroQuanTriPhu',
+            'vaiTroPhanQuyen',
             'quyenTheoNhom',
         ));
     }
@@ -236,6 +242,20 @@ class UserRoleController extends Controller
     // Gán danh sách vai trò cho một tài khoản
     public function updateUserRoles(Request $request, TaiKhoan $taiKhoan)
     {
+        // Quản trị viên luôn giữ nguyên vai trò toàn quyền, không gán thêm/bớt
+        if ($taiKhoan->hasRole(VaiTro::QUAN_TRI_VIEN)) {
+            return back()->with('error', 'Không thể thay đổi vai trò của tài khoản Quản trị viên.');
+        }
+
+        // Gia sư / Phụ huynh có vai trò cố định, không được đổi hay gán thêm quyền quản trị
+        if ($taiKhoan->vaiTros()->whereIn('ten_vai_tro', VaiTro::VAI_TRO_NGUOI_DUNG_CUOI)->exists()) {
+            return back()->with('error', 'Không thể thay đổi vai trò của tài khoản Gia sư hoặc Phụ huynh.');
+        }
+
+        if ($taiKhoan->trang_thai === TrangThaiTaiKhoan::BiKhoa) {
+            return back()->with('error', 'Không thể cập nhật vai trò cho tài khoản đang bị khóa.');
+        }
+
         $validated = $request->validate([
             'vai_tros'   => ['required', 'array', 'min:1'],
             'vai_tros.*' => ['exists:vai_tro,ma_vai_tro'],
@@ -243,24 +263,22 @@ class UserRoleController extends Controller
             'vai_tros.required' => 'Mỗi tài khoản phải có ít nhất một vai trò.',
         ]);
 
-        if ($taiKhoan->trang_thai === TrangThaiTaiKhoan::BiKhoa) {
-            return back()->with('error', 'Không thể cập nhật vai trò cho tài khoản đang bị khóa.');
-        }
+        $submittedRoleIds = array_values(array_unique(array_map('intval', $validated['vai_tros'])));
 
-        $adminRoleId = (int) VaiTro::where('ten_vai_tro', 'Quản trị viên')->value('ma_vai_tro');
-        $submittedRoleIds = array_map('intval', $validated['vai_tros']);
-        $isAdminAccount = $taiKhoan->hasRole('Quản trị viên');
+        $vaiTroBiCam = VaiTro::whereIn('ma_vai_tro', $submittedRoleIds)
+            ->whereIn('ten_vai_tro', [VaiTro::QUAN_TRI_VIEN, ...VaiTro::VAI_TRO_NGUOI_DUNG_CUOI])
+            ->pluck('ten_vai_tro');
 
-        if (! $isAdminAccount && $adminRoleId && in_array($adminRoleId, $submittedRoleIds, true)) {
+        if ($vaiTroBiCam->contains(VaiTro::QUAN_TRI_VIEN)) {
             return back()->with('error', 'Không thể gán vai trò toàn quyền Quản trị viên cho nhân viên.');
         }
 
-        if ($isAdminAccount && ! in_array($adminRoleId, $submittedRoleIds, true)) {
-            return back()->with('error', 'Không thể gỡ vai trò toàn quyền khỏi tài khoản Quản trị viên.');
+        if ($vaiTroBiCam->isNotEmpty()) {
+            return back()->with('error', 'Không thể gán vai trò Gia sư hoặc Phụ huynh cho tài khoản nhân viên quản lý.');
         }
 
-        DB::transaction(function () use ($taiKhoan, $validated) {
-            $taiKhoan->vaiTros()->sync($validated['vai_tros']);
+        DB::transaction(function () use ($taiKhoan, $submittedRoleIds) {
+            $taiKhoan->vaiTros()->sync($submittedRoleIds);
         });
 
         return back()->with('success', "Đã cập nhật vai trò cho tài khoản {$taiKhoan->ho_ten}.");
