@@ -90,6 +90,43 @@ class AuditLoggerTest extends TestCase
         ]);
     }
 
+    public function test_rejecting_a_refund_stores_the_reason_and_writes_an_audit_log(): void
+    {
+        $this->createAccountSchema();
+        $this->createAuditLogSchema();
+        Schema::create('hoan_phi', function (Blueprint $table) {
+            $table->id('ma_hoan_phi');
+            $table->string('trang_thai');
+            $table->text('ly_do_tu_choi')->nullable();
+        });
+
+        $admin = TaiKhoan::create([
+            'ho_ten' => 'Admin Test',
+            'email' => 'admin@example.test',
+            'mat_khau' => 'password',
+        ]);
+        DB::table('hoan_phi')->insert([
+            'ma_hoan_phi' => 5,
+            'trang_thai' => 'cho_duyet',
+        ]);
+        $this->actingAs($admin);
+        request()->merge(['ly_do_tu_choi' => 'Thiếu chứng từ.']);
+
+        (new PaymentRefundController())->rejectRefund(5);
+
+        $this->assertDatabaseHas('hoan_phi', [
+            'ma_hoan_phi' => 5,
+            'trang_thai' => 'tu_choi',
+            'ly_do_tu_choi' => 'Thiếu chứng từ.',
+        ]);
+        $this->assertDatabaseHas('nhat_ky_hoat_dong', [
+            'mataikhoan' => $admin->mataikhoan,
+            'hanh_dong' => 'tu_choi_hoan_phi',
+            'doi_tuong' => 'HoanPhi #5',
+            'mo_ta' => 'Đã từ chối yêu cầu hoàn phí #5.',
+        ]);
+    }
+
     private function createAccountSchema(): void
     {
         Schema::create('tai_khoan', function (Blueprint $table) {
