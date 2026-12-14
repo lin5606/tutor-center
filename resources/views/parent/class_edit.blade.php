@@ -89,15 +89,19 @@
                                 id="hinh_thuc_day"
                                 class="form-select"
                                 required>
-                            <option value="truc_tiep"
-                                {{ old('hinh_thuc_day', $lopDangSua->hinh_thuc_day) == 'truc_tiep' ? 'selected' : '' }}>
-                                Trực tiếp
-                            </option>
-
-                            <option value="truc_tuyen"
-                                {{ old('hinh_thuc_day', $lopDangSua->hinh_thuc_day) == 'truc_tuyen' ? 'selected' : '' }}>
-                                Trực tuyến
-                            </option>
+                            @php
+                                $hinhThucHienTai = old('hinh_thuc_day', $lopDangSua->hinh_thuc_day?->value ?? $lopDangSua->hinh_thuc_day);
+                                $nhanHinhThuc = [
+                                    'truc_tiep' => 'Trực tiếp',
+                                    'truc_tuyen' => 'Trực tuyến',
+                                    'ca_hai' => 'Cả hai (Trực tiếp & Trực tuyến)',
+                                ];
+                            @endphp
+                            @foreach (\App\Enums\HinhThucDay::cases() as $hinhThuc)
+                                <option value="{{ $hinhThuc->value }}" @selected($hinhThucHienTai === $hinhThuc->value)>
+                                    {{ $nhanHinhThuc[$hinhThuc->value] ?? $hinhThuc->label() }}
+                                </option>
+                            @endforeach
                         </select>
                     </div>
 

@@ -8,6 +8,8 @@
         Bạn sẽ được đăng xuất để đăng nhập bằng tài khoản khác. Nếu chưa muốn đổi, hãy quay lại trang trước.
     </p>
 
+    <x-alert />
+
     <form method="POST" action="{{ route('logout') }}">
         @csrf
         <input type="hidden" name="switch" value="1">

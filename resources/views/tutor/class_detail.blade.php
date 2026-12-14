@@ -14,8 +14,8 @@
         <div class="card-body p-4">
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <span class="badge bg-primary">{{ $lopHoc->monHoc?->ten_mon_hoc ?? 'Chưa cập nhật' }}</span>
-                <span class="badge {{ $lopHoc->hinh_thuc_day->value === 'truc_tuyen' ? 'bg-info text-dark' : 'bg-success' }}">
-                    {{ $lopHoc->hinh_thuc_day->value === 'truc_tuyen' ? 'Dạy trực tuyến' : 'Dạy trực tiếp' }}
+                <span class="badge {{ $lopHoc->hinh_thuc_day->badgeClass() }}">
+                    {{ $lopHoc->hinh_thuc_day->label() }}
                 </span>
                 <span class="badge {{ $lopHoc->trang_thai->badgeClass() }}">{{ $lopHoc->trang_thai->label() }}</span>
             </div>

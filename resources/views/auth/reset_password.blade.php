@@ -46,11 +46,17 @@
 
                 <div class="mb-3">
                     <label for="mat_khau" class="form-label fw-semibold small">Mật khẩu mới</label>
-                    <input type="password" id="mat_khau" name="mat_khau"
-                           class="form-control auth-input @error('mat_khau') is-invalid @enderror"
-                           required autocomplete="new-password">
+                    <div class="password-field">
+                        <input type="password" id="mat_khau" name="mat_khau"
+                               class="form-control auth-input @error('mat_khau') is-invalid @enderror"
+                               required autocomplete="new-password">
+                        <button type="button" class="password-toggle" data-target="mat_khau"
+                                aria-label="Hiện mật khẩu" aria-pressed="false">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
                     @error('mat_khau')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
                     @enderror
                 </div>
 
@@ -58,8 +64,14 @@
                     <label for="mat_khau_confirmation" class="form-label fw-semibold small">
                         Xác nhận mật khẩu mới
                     </label>
-                    <input type="password" id="mat_khau_confirmation" name="mat_khau_confirmation"
-                           class="form-control auth-input" required autocomplete="new-password">
+                    <div class="password-field">
+                        <input type="password" id="mat_khau_confirmation" name="mat_khau_confirmation"
+                               class="form-control auth-input" required autocomplete="new-password">
+                        <button type="button" class="password-toggle" data-target="mat_khau_confirmation"
+                                aria-label="Hiện mật khẩu" aria-pressed="false">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-brand w-100 py-2">Đặt lại mật khẩu</button>

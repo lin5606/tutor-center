@@ -284,8 +284,17 @@ class UserRoleController extends Controller
     // Cập nhật danh sách quyền hạn cho một vai trò
     public function updateRolePermissions(Request $request, VaiTro $vaiTro)
     {
-        if ($vaiTro->ten_vai_tro === 'Quản trị viên') {
-            return back()->with('error', 'Vai trò Quản trị viên luôn có toàn quyền và không thể chỉnh sửa.');
+        // Quản trị viên luôn nắm 100% quyền hệ thống: không cho sửa/gỡ
+        if ($vaiTro->isQuanTriVien()) {
+            return back()->with('error', 'Vai trò Quản trị viên luôn có toàn quyền hệ thống và không thể chỉnh sửa.');
+        }
+
+        // Phụ huynh / Gia sư chỉ có quyền cố định của người dùng cuối: không được cấp quyền quản trị
+        if ($vaiTro->isNguoiDungCuoi()) {
+            return back()->with(
+                'error',
+                "Vai trò \"{$vaiTro->ten_vai_tro}\" là vai trò người dùng cuối với quyền cố định, không thể phân quyền quản trị.",
+            );
         }
 
         $validated = $request->validate([

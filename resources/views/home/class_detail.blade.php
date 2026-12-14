@@ -21,8 +21,15 @@
                         <span class="badge bg-primary">
                             {{ $lopHoc->monHoc?->ten_mon_hoc ?? 'Chưa cập nhật' }}
                         </span>
-                        <span class="badge {{ ($lopHoc->hinh_thuc_day?->value ?? $lopHoc->hinh_thuc_day) === 'truc_tuyen' ? 'bg-info text-dark' : 'bg-success' }}">
-                            {{ ($lopHoc->hinh_thuc_day?->value ?? $lopHoc->hinh_thuc_day) === 'truc_tuyen' ? 'Dạy trực tuyến (Online)' : 'Dạy trực tiếp tại nhà' }}
+                        @php $hinhThucLop = \App\Enums\HinhThucDay::tryFrom($lopHoc->hinh_thuc_day?->value ?? (string) $lopHoc->hinh_thuc_day); @endphp
+                        <span class="badge {{ $hinhThucLop?->badgeClass() ?? 'bg-secondary' }}">
+                            @if ($hinhThucLop === \App\Enums\HinhThucDay::TrucTuyen)
+                                Dạy trực tuyến (Online)
+                            @elseif ($hinhThucLop === \App\Enums\HinhThucDay::CaHai)
+                                Dạy trực tiếp tại nhà &amp; trực tuyến
+                            @else
+                                Dạy trực tiếp tại nhà
+                            @endif
                         </span>
                         <span class="badge bg-secondary">Mã lớp #{{ $lopHoc->ma_lop_hoc }}</span>
                     </div>

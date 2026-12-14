@@ -132,7 +132,7 @@ CREATE TABLE lop_hoc (
     ma_gia_su_duoc_giao BIGINT UNSIGNED NULL,
     tieu_de VARCHAR(200) NOT NULL,
     khoi_lop VARCHAR(50) NOT NULL,
-    hinh_thuc_day ENUM('truc_tiep', 'truc_tuyen') NOT NULL DEFAULT 'truc_tiep' COMMENT 'Học tại nhà hoặc học trực tuyến',
+    hinh_thuc_day ENUM('truc_tiep', 'truc_tuyen', 'ca_hai') NOT NULL DEFAULT 'truc_tiep' COMMENT 'Học tại nhà, trực tuyến hoặc cả hai',
     quan_huyen VARCHAR(100) NULL COMMENT 'Hiển thị công khai, có thể để trống nếu học trực tuyến',
     dia_chi_rieng_tu VARCHAR(255) NULL COMMENT 'Chỉ mở khi lớp ở trạng thái dang_day, để trống nếu học trực tuyến',
     muc_gia DECIMAL(12, 2) NOT NULL,

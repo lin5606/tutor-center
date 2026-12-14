@@ -24,8 +24,6 @@
                     </p>
                 </div>
 
-                <x-alert />
-
                 <form method="POST" action="{{ route('parent.classes.store') }}" novalidate>
                     @csrf
 
@@ -68,12 +66,18 @@
                             <select id="hinh_thuc_day" name="hinh_thuc_day"
                                     class="form-select @error('hinh_thuc_day') is-invalid @enderror"
                                     style="border-color: var(--brand-border, #e2e8f0);" required>
-                                <option value="truc_tiep" {{ old('hinh_thuc_day', 'truc_tiep') === 'truc_tiep' ? 'selected' : '' }}>
-                                    Học trực tiếp tại nhà
-                                </option>
-                                <option value="truc_tuyen" {{ old('hinh_thuc_day') === 'truc_tuyen' ? 'selected' : '' }}>
-                                    Học trực tuyến (Online)
-                                </option>
+                                @php
+                                    $nhanHinhThuc = [
+                                        'truc_tiep' => 'Học trực tiếp tại nhà',
+                                        'truc_tuyen' => 'Học trực tuyến (Online)',
+                                        'ca_hai' => 'Cả hai (Trực tiếp & Trực tuyến)',
+                                    ];
+                                @endphp
+                                @foreach (\App\Enums\HinhThucDay::cases() as $hinhThuc)
+                                    <option value="{{ $hinhThuc->value }}" @selected(old('hinh_thuc_day', \App\Enums\HinhThucDay::TrucTiep->value) === $hinhThuc->value)>
+                                        {{ $nhanHinhThuc[$hinhThuc->value] ?? $hinhThuc->label() }}
+                                    </option>
+                                @endforeach
                             </select>
                             @error('hinh_thuc_day') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
@@ -235,8 +239,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const hinhThucSelect = document.getElementById('hinh_thuc_day');
     const addressFields  = document.getElementById('address-fields');
 
+    const quanHuyenInput = document.getElementById('quan_huyen');
+    const diaChiInput    = document.getElementById('dia_chi_rieng_tu');
+
+    // Chỉ ẩn địa chỉ khi học trực tuyến; Trực tiếp và Cả hai đều bắt buộc nhập
     function toggleAddressFields() {
-        addressFields.style.display = hinhThucSelect.value === 'truc_tuyen' ? 'none' : '';
+        const isOnline = hinhThucSelect.value === 'truc_tuyen';
+        addressFields.style.display = isOnline ? 'none' : '';
+        quanHuyenInput.required = !isOnline;
+        diaChiInput.required = !isOnline;
     }
     hinhThucSelect.addEventListener('change', toggleAddressFields);
     toggleAddressFields();
