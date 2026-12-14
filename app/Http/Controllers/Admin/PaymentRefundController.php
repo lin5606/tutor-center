@@ -33,9 +33,20 @@ class PaymentRefundController extends Controller
                     'ph.ho_ten as ten_phu_huynh'
                 )
                 ->orderByDesc('tt.ngay_tao')
-                ->get()
+                ->orderByDesc('tt.ma_thanh_toan')
+                ->paginate(10, ['*'], 'payment_page')
+                ->withQueryString()
+                ->appends(['tab' => 'payment'])
             : collect();
-
+        $phieuHoanTheoGiaoDich = $canManagePayments && $canManageRefunds
+            ? DB::table('hoan_phi')
+                ->whereIn(
+                    'ma_thanh_toan',
+                    $danhSachThanhToan->pluck('ma_thanh_toan')
+                )
+                ->get()
+                ->groupBy('ma_thanh_toan')
+            : collect();
         // Chỉ giao dịch đã xác nhận mới được chọn để tạo phiếu hoàn phí
         $giaoDichCoTheHoan = $canManageRefunds
             ? DB::table('thanh_toan as tt')
@@ -86,15 +97,22 @@ class PaymentRefundController extends Controller
         $danhSachYeuCauHoanPhi = $canManageRefunds
             ? $queryHoanPhi()
                 ->where('hp.trang_thai', 'cho_duyet')
-                ->orderBy('hp.ngay_tao')
-                ->get()
+                ->orderByDesc('hp.ngay_tao')
+                ->orderByDesc('hp.ma_hoan_phi')
+                ->paginate(5, ['*'], 'pending_page')
+                ->withQueryString()
+                ->appends(['tab' => 'refund'])
             : collect();
 
         $danhSachHoanPhi = $canManageRefunds
             ? $queryHoanPhi()
                 ->where('hp.trang_thai', '!=', 'cho_duyet')
                 ->orderByDesc('hp.ngay_tao')
-                ->get()
+                ->orderBy('hp.ma_hoan_phi')
+                ->paginate(10, ['*'], 'history_page')
+                ->withQueryString()
+                ->appends(['tab' => 'refund'])
+                ->fragment('lich-su-hoan-phi')
             : collect();
 
         return view('admin.payments_refunds', compact(
@@ -103,6 +121,7 @@ class PaymentRefundController extends Controller
             'danhSachThanhToan',
             'giaoDichCoTheHoan',
             'danhSachYeuCauHoanPhi',
+            'phieuHoanTheoGiaoDich',
             'danhSachHoanPhi'
         ));
     }
@@ -311,11 +330,18 @@ class PaymentRefundController extends Controller
                 ]);
 
             // Chỉ chuyển lớp sang đang dạy khi giao dịch được xác nhận.
-            DB::table('lop_hoc')
+            $soLopCapNhat = DB::table('lop_hoc')
                 ->where('ma_lop_hoc', $thanhToan->ma_lop_hoc)
+                ->where('ma_gia_su_duoc_giao', $thanhToan->ma_gia_su)
+                ->where('trang_thai', 'cho_dong_phi')
+                ->whereNull('deleted_at')
                 ->update([
                     'trang_thai' => 'dang_day',
                 ]);
+
+            if ($soLopCapNhat === 0) {
+                abort(422, 'Lớp học không hợp lệ hoặc không còn chờ đóng phí.');
+            }
 
             AuditLogger::log(
                 'xac_nhan_thanh_toan',
@@ -468,8 +494,14 @@ class PaymentRefundController extends Controller
                 ->update([
                     'trang_thai' => 'da_hoan_tien',
                 ]);
+            AuditLogger::log(
+            'duyet_hoan_phi',
+            "HoanPhi #{$id}",
+            "Đã duyệt hoàn phí cho giao dịch #{$phieu->ma_thanh_toan}, số tiền "
+                . number_format($phieu->so_tien_hoan, 0, ',', '.') . ' đ.'
+        );
         });
-
+        
         return back()->with('success', 'Đã duyệt phiếu hoàn phí.');
     }
 
@@ -503,13 +535,19 @@ class PaymentRefundController extends Controller
                 ->where('ma_hoan_phi', $id)
                 ->update($updateData);
 
+            AuditLogger::log(
+                'tu_choi_hoan_phi',
+                "HoanPhi #{$id}",
+                "Đã từ chối yêu cầu hoàn phí #{$id}.",
+            );
+
             return true;
         });
 
         if (! $rejected) {
             return back()->with('error', 'Phiếu hoàn phí này đã được xử lý.');
         }
-
+        
         return back()->with('success', 'Đã từ chối phiếu hoàn phí.');
     }
 }

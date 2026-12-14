@@ -4,11 +4,6 @@
     <link rel="stylesheet" href="{{ asset('css/pages/tutor.css') }}">
 @endpush
 @section('title', 'Danh sách gia sư')
-
-@push('styles')
-<link rel="stylesheet" href="{{ asset('css/tutors.css') }}">
-@endpush
-
 @section('content')
 <div class="tutors-page">
     <div class="container">
@@ -125,7 +120,12 @@
 
                         <div class="tutor-card-top">
                             <div class="tutor-list-avatar">
-                                <i class="bi bi-person-fill"></i>
+                                    @if ($giaSu->taiKhoan?->anh_dai_dien)
+                                        <img src="{{ asset('storage/' . $giaSu->taiKhoan->anh_dai_dien) }}"
+                                            alt="Ảnh gia sư {{ $giaSu->taiKhoan->ho_ten }}">
+                                    @else
+                                        <i class="bi bi-person-fill"></i>
+                                    @endif
                             </div>
 
                             <div class="tutor-card-basic">

@@ -5,6 +5,21 @@
 @endpush
 @section('title', 'Trang chủ')
 @section('content')
+@php
+    $user = auth()->user();
+    $roles = $user
+        ? $user->vaiTros->pluck('ten_vai_tro')
+        : collect();
+    $isParent = $roles->contains('Phụ huynh');
+    $isTutor = $roles->contains('Gia sư');
+    $findTutorUrl = !$user
+        ? route('register')
+        : ($isParent ? route('parent.classes.create') : route('policy'));
+
+    $becomeTutorUrl = !$user
+        ? route('register')
+        : ($isTutor ? route('tutor.profile.edit') : route('policy'));
+@endphp
 <div class="home-page">
 
     {{-- BANNER --}}
@@ -35,13 +50,13 @@
                     </p>
 
                     <div class="banner-actions">
-                        <a href="{{ route('register') }}"
+                        <a href="{{ $findTutorUrl }}"
                            class="btn-banner btn-banner-primary">
                             Tìm gia sư ngay
                             <i class="bi bi-arrow-right"></i>
                         </a>
 
-                        <a href="{{ route('register') }}"
+                        <a href="{{ $becomeTutorUrl }}"
                            class="btn-banner btn-banner-outline">
                             Trở thành gia sư
                             <i class="bi bi-arrow-right"></i>
@@ -394,12 +409,12 @@
         
 
             <div class="cta-actions">
-                <a href="{{ route('register') }}" class="btn btn-cta-primary">
+                <a href="{{ $findTutorUrl }}" class="btn btn-cta-primary">
                     <i class="bi bi-search me-2"></i>
                     Phụ huynh – Tìm gia sư
                 </a>
 
-                <a href="{{ route('register') }}" class="btn btn-cta-outline">
+                <a href="{{ $becomeTutorUrl }}" class="btn btn-cta-outline">
                     <i class="bi bi-person-workspace me-2"></i>
                     Gia sư – Đăng ký giảng dạy
                 </a>
