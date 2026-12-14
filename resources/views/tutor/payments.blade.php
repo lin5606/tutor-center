@@ -58,7 +58,7 @@
                             </p>
                             <div class="mb-3">
                                 <label class="form-label">Phương thức thanh toán</label>
-                                <select name="phuong_thuc"
+                                <select name="phuong_thuc" id="phuong_thuc"
                                         class="form-select @error('phuong_thuc') is-invalid @enderror" required>
                                     @foreach(\App\Enums\PhuongThucThanhToan::cases() as $pt)
                                         <option value="{{ $pt->value }}" @selected(old('phuong_thuc') === $pt->value)>
@@ -68,20 +68,23 @@
                                 </select>
                                 @error('phuong_thuc') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
-                            <div class="mb-3" id="ma-giao-dich-group">
-                                <label class="form-label">Mã giao dịch</label>
-                                <input type="text" name="ma_giao_dich" id="ma-giao-dich"
-                                       class="form-control @error('ma_giao_dich') is-invalid @enderror"
-                                       value="{{ old('ma_giao_dich') }}">
-                                @error('ma_giao_dich') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <div id="payment-proof-fields">
+                                <div class="mb-3" id="ma-giao-dich-group">
+                                    <label class="form-label">Mã giao dịch</label>
+                                    <input type="text" name="ma_giao_dich" id="ma-giao-dich"
+                                           class="form-control @error('ma_giao_dich') is-invalid @enderror"
+                                           value="{{ old('ma_giao_dich') }}">
+                                    @error('ma_giao_dich') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Ảnh biên lai</label>
+                                    <input type="file" name="anh_bien_lai" id="anh_bien_lai"
+                                           class="form-control @error('anh_bien_lai') is-invalid @enderror"
+                                           accept="image/*">
+                                    @error('anh_bien_lai') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">Ảnh biên lai</label>
-                                <input type="file" name="anh_bien_lai"
-                                       class="form-control @error('anh_bien_lai') is-invalid @enderror"
-                                       accept="image/*" required>
-                                @error('anh_bien_lai') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
+
                             <button type="submit" class="btn btn-primary w-100">Gửi xác nhận</button>
                         </form>
                     @endif
@@ -160,15 +163,17 @@
                                                 </div>
                                             @elseif ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::DaXacNhan)
                                                 <span class="small text-muted">Đã yêu cầu hết số tiền có thể hoàn</span>
-                                            @endif
-                                            @if ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::ThatBai
-                                                && $tt->ly_do_tu_choi)
-                                                <div class="text-danger small mt-1">
-                                                    Lý do từ chối: {{ $tt->ly_do_tu_choi }}
-                                                </div>
-                                                <div class="text-muted small mt-1">
-                                                    Có thể gửi lại thông tin thanh toán ở form phía trên.
-                                                </div>
+                                            @elseif ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::ThatBai)
+                                                @if ($tt->ly_do_tu_choi)
+                                                    <div class="text-danger small mt-1">
+                                                        Lý do từ chối: {{ $tt->ly_do_tu_choi }}
+                                                    </div>
+                                                    <div class="text-muted small mt-1">
+                                                        Có thể gửi lại thông tin thanh toán ở form phía trên.
+                                                    </div>
+                                                @endif
+                                            @else
+                                                <span class="small text-muted">Chỉ áp dụng với giao dịch đã xác nhận</span>
                                             @endif
                                         </td>
                                     </tr>
@@ -249,17 +254,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const paymentMethod = document.querySelector('[name="phuong_thuc"]');
     const transactionCode = document.getElementById('ma-giao-dich');
     const transactionGroup = document.getElementById('ma-giao-dich-group');
+    const proofFields = document.getElementById('payment-proof-fields');
+    const receipt = document.getElementById('anh_bien_lai');
 
-    function toggleTransactionCode() {
-        if (!paymentMethod || !transactionCode || !transactionGroup) return;
+    function toggleProofFields() {
+        if (!paymentMethod || !transactionCode || !transactionGroup || !proofFields || !receipt) return;
         const isCash = paymentMethod.value === 'tien_mat';
-        transactionGroup.style.display = isCash ? 'none' : '';
+        proofFields.style.display = isCash ? 'none' : '';
         transactionCode.required = !isCash;
-        if (isCash) transactionCode.value = '';
+        receipt.required = !isCash;
     }
 
-    paymentMethod?.addEventListener('change', toggleTransactionCode);
-    toggleTransactionCode();
+    paymentMethod?.addEventListener('change', toggleProofFields);
+    toggleProofFields();
 
     const modal = document.getElementById('requestRefundModal');
     const form = document.getElementById('requestRefundForm');

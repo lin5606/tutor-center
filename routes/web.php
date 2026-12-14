@@ -168,6 +168,8 @@ Route::prefix('gia-su')
             ->whereNumber('id')
             ->name('applications.withdraw');
 
+        Route::get('/lop-dang-day', [TutorApplicationController::class, 'activeClasses'])->name('active_classes');
+
         // Thanh toán phí nhận lớp & xem lịch sử hoàn phí
         Route::get('/thanh-toan', [TutorPaymentController::class, 'index'])->name('payments.index');
         Route::post('/thanh-toan/{id}/nop-minh-chung', [TutorPaymentController::class, 'submitProof'])

@@ -115,6 +115,30 @@ class TutorRefundRequestTest extends TestCase
         );
     }
 
+    public function test_submitting_cash_payment_does_not_require_transaction_code_or_receipt(): void
+    {
+        $this->createPayment('cho_thanh_toan', 'cho_dong_phi');
+
+        $tutor = new TaiKhoan;
+        $tutor->mataikhoan = 7;
+        $request = Request::create(
+            '/gia-su/thanh-toan/21/nop-minh-chung',
+            'POST',
+            ['phuong_thuc' => 'tien_mat']
+        );
+        $request->setUserResolver(fn () => $tutor);
+
+        (new TutorPaymentController)->submitProof($request, 21);
+
+        $this->assertDatabaseHas('thanh_toan', [
+            'ma_thanh_toan' => 11,
+            'phuong_thuc' => 'tien_mat',
+            'ma_giao_dich' => null,
+            'anh_bien_lai' => null,
+            'trang_thai' => 'cho_xac_nhan',
+        ]);
+    }
+
     public function test_tutor_cannot_request_more_than_the_unreserved_payment_amount(): void
     {
         $this->createPayment();
