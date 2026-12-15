@@ -63,7 +63,7 @@
                 <div class="border rounded-3 p-3 p-md-4 mb-4 bg-light">
                     <h5 class="fw-bold mb-1">Tạo tài khoản nhân viên quản lý</h5>
                     <p class="text-muted small mb-3">
-                        Chọn quyền chức năng cần giao; tài khoản và vai trò tương ứng sẽ được tạo cùng lúc.
+                        Toàn bộ quyền nghiệp vụ được hiển thị theo nhóm để bạn lựa chọn.
                         Quyền quản lý tài khoản và phân quyền chỉ dành cho Quản trị viên.
                     </p>
 
@@ -179,7 +179,7 @@
                                 <th>ID</th>
                                 <th>Họ tên &amp; Liên hệ</th>
                                 <th class="text-nowrap">Trạng thái</th>
-                                <th>Gán vai trò</th>
+                                <th>Quyền được giao</th>
                                 <th class="text-end">Thao tác</th>
                             </tr>
                         </thead>
@@ -199,45 +199,41 @@
                                         <x-status-badge :status="$tk->trang_thai" />
                                     </td>
                                     @php($vaiTroCoDinh = $tk->vaiTros->whereIn('ten_vai_tro', \App\Models\VaiTro::VAI_TRO_NGUOI_DUNG_CUOI))
+                                    @php($laQuanTriVien = $tk->vaiTros->contains('ten_vai_tro', \App\Models\VaiTro::QUAN_TRI_VIEN))
+                                    @php($quyenDangCo = $tk->vaiTros->flatMap(fn ($vaiTro) => $vaiTro->quyenHans)
+                                        ->whereNotIn('ten_quyen', \App\Models\QuyenHan::ADMIN_ONLY_PERMISSIONS)
+                                        ->unique('ma_quyen')
+                                        ->values())
                                     <td>
-                                        @if ($tk->vaiTros->contains('ten_vai_tro', \App\Models\VaiTro::QUAN_TRI_VIEN))
-                                            {{-- Quản trị viên: chỉ hiển thị badge, không cho gán thêm vai trò --}}
+                                        @if ($laQuanTriVien)
                                             <span class="badge text-bg-danger">Quản trị viên toàn quyền</span>
                                         @elseif ($vaiTroCoDinh->isNotEmpty())
-                                            {{-- Gia sư / Phụ huynh: vai trò cố định, không thể đổi --}}
                                             @foreach ($vaiTroCoDinh as $vt)
                                                 <span class="badge {{ $vt->ten_vai_tro === \App\Models\VaiTro::GIA_SU ? 'text-bg-info' : 'text-bg-success' }}">
                                                     {{ $vt->ten_vai_tro }}
                                                 </span>
                                             @endforeach
+                                        @elseif ($quyenDangCo->isNotEmpty())
+                                            @foreach ($quyenDangCo as $qh)
+                                                <span class="badge text-bg-light border text-dark fw-normal me-1 mb-1">
+                                                    {{ $qh->label() }}
+                                                </span>
+                                            @endforeach
                                         @else
-                                            {{-- Nhân viên quản trị phụ: tích chọn các vai trò quản trị phụ --}}
-                                            <form method="POST" action="{{ route('admin.users.roles', $tk->mataikhoan) }}"
-                                                  class="d-flex flex-wrap align-items-center gap-2">
-                                                @csrf
-                                                @forelse ($vaiTroQuanTriPhu as $vt)
-                                                    <div class="form-check form-check-inline mb-0">
-                                                        <input class="form-check-input" type="checkbox"
-                                                               name="vai_tros[]"
-                                                               value="{{ $vt->ma_vai_tro }}"
-                                                               id="u{{ $tk->mataikhoan }}_r{{ $vt->ma_vai_tro }}"
-                                                               {{ $tk->vaiTros->contains('ma_vai_tro', $vt->ma_vai_tro) ? 'checked' : '' }}>
-                                                        <label class="form-check-label small" for="u{{ $tk->mataikhoan }}_r{{ $vt->ma_vai_tro }}">
-                                                            {{ $vt->ten_vai_tro }}
-                                                        </label>
-                                                    </div>
-                                                @empty
-                                                    <span class="small text-muted">Chưa có vai trò quản trị phụ nào.</span>
-                                                @endforelse
-                                                @if ($vaiTroQuanTriPhu->isNotEmpty())
-                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                        <i class="bi bi-save me-1"></i>Lưu
-                                                    </button>
-                                                @endif
-                                            </form>
+                                            <span class="small text-muted">Chưa được cấp quyền</span>
                                         @endif
                                     </td>
                                     <td class="text-end">
+                                        @if (! $laQuanTriVien && $vaiTroCoDinh->isEmpty())
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    data-bs-toggle="modal" data-bs-target="#staffPermissionsModal"
+                                                    data-update-url="{{ route('admin.users.permissions', $tk->mataikhoan) }}"
+                                                    data-account-name="{{ $tk->ho_ten }}"
+                                                    data-permissions="{{ $quyenDangCo->pluck('ma_quyen')->implode(',') }}"
+                                                    @disabled($tk->trang_thai !== \App\Enums\TrangThaiTaiKhoan::HoatDong)>
+                                                <i class="bi bi-shield-lock me-1"></i>Quyền
+                                            </button>
+                                        @endif
                                         <form method="POST" action="{{ route('admin.users.toggle_status', $tk->mataikhoan) }}" class="d-inline">
                                             @csrf
                                             @if ($tk->trang_thai->value === 'hoat_dong')
@@ -340,5 +336,67 @@
         </div>
 
     </div>
+
+    <div class="modal fade" id="staffPermissionsModal" tabindex="-1" aria-labelledby="staffPermissionsTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <form id="staffPermissionsForm" method="POST">
+                    @csrf
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title fw-bold" id="staffPermissionsTitle">Phân quyền nhân viên</h5>
+                            <div class="small text-muted" id="staffPermissionsAccount"></div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-muted mb-3">Chọn các quyền chức năng cần cấp cho nhân viên.</p>
+                        <div class="row g-2">
+                            @foreach ($quyenTheoNhom as $nhom => $danhSachQuyen)
+                                <div class="col-sm-6">
+                                    <div class="border rounded-2 p-2 h-100">
+                                        <div class="small fw-semibold text-primary mb-1">
+                                            {{ \App\Enums\NhomChucNang::from($nhom)->label() }}
+                                        </div>
+                                        @foreach ($danhSachQuyen as $qh)
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox"
+                                                       name="quyen_hans[]"
+                                                       value="{{ $qh->ma_quyen }}"
+                                                       id="staff-permission-{{ $qh->ma_quyen }}">
+                                                <label class="form-check-label small" for="staff-permission-{{ $qh->ma_quyen }}">
+                                                    {{ $qh->label() }}
+                                                </label>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-brand">
+                            <i class="bi bi-save me-1"></i>Lưu quyền
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
+
+<script>
+    document.getElementById('staffPermissionsModal')?.addEventListener('show.bs.modal', function (event) {
+        const trigger = event.relatedTarget;
+        const selectedIds = new Set((trigger.dataset.permissions || '').split(',').filter(Boolean));
+        const form = document.getElementById('staffPermissionsForm');
+
+        form.action = trigger.dataset.updateUrl;
+        document.getElementById('staffPermissionsAccount').textContent = trigger.dataset.accountName;
+        form.querySelectorAll('input[name="quyen_hans[]"]').forEach((checkbox) => {
+            checkbox.checked = selectedIds.has(checkbox.value);
+        });
+    });
+</script>
 @endsection

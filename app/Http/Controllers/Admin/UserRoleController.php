@@ -18,7 +18,7 @@ class UserRoleController extends Controller
     // Hiển thị màn hình quản lý người dùng & phân quyền RBAC
     public function index(Request $request)
     {
-        $query = TaiKhoan::with('vaiTros')->orderByDesc('mataikhoan');
+        $query = TaiKhoan::with('vaiTros.quyenHans')->orderByDesc('mataikhoan');
         $taiKhoanTrongThungRac = TaiKhoan::onlyTrashed()
             ->orderByDesc('deleted_at')
             ->paginate(10, ['*'], 'trash_page')
@@ -44,12 +44,13 @@ class UserRoleController extends Controller
         }
 
         $taiKhoans = $query->paginate(10)->withQueryString();
-        $vaiTros   = VaiTro::with('quyenHans')->orderBy('ma_vai_tro')->get();
-        // Vai trò quản trị phụ (không gồm Quản trị viên, Gia sư, Phụ huynh) để gán cho nhân viên
-        $vaiTroQuanTriPhu = $vaiTros->reject(fn (VaiTro $vt) => $vt->isQuanTriVien() || $vt->isNguoiDungCuoi())->values();
+        $vaiTros = VaiTro::query()
+            ->where('ten_vai_tro', 'not like', 'Nhân viên #%')
+            ->orderBy('ma_vai_tro')
+            ->get();
 
-        // Nhóm quyền hạn theo nhom_chuc_nang để hiển thị checkbox theo nhóm
-        $quyenTheoNhom = QuyenHan::whereIn('ten_quyen', TaiKhoan::ADMIN_PANEL_PERMISSIONS)
+        // Hiển thị mọi quyền nghiệp vụ, trừ quyền chỉ dành cho Quản trị viên
+        $quyenTheoNhom = QuyenHan::whereNotIn('ten_quyen', QuyenHan::ADMIN_ONLY_PERMISSIONS)
             ->orderBy('nhom_chuc_nang')
             ->orderBy('ma_quyen')
             ->get()
@@ -63,7 +64,6 @@ class UserRoleController extends Controller
             'taiKhoans',
             'taiKhoanTrongThungRac',
             'vaiTros',
-            'vaiTroQuanTriPhu',
             'quyenTheoNhom',
         ));
     }
@@ -92,7 +92,7 @@ class UserRoleController extends Controller
 
         $selectedPermissionIds = array_map('intval', $validated['quyen_hans']);
         $allowedPermissionIds = QuyenHan::query()
-            ->whereIn('ten_quyen', TaiKhoan::ADMIN_PANEL_PERMISSIONS)
+            ->whereNotIn('ten_quyen', QuyenHan::ADMIN_ONLY_PERMISSIONS)
             ->whereIn('ma_quyen', $selectedPermissionIds)
             ->pluck('ma_quyen')
             ->map(fn ($id) => (int) $id)
@@ -257,16 +257,22 @@ class UserRoleController extends Controller
         }
 
         $validated = $request->validate([
-            'vai_tros'   => ['required', 'array', 'min:1'],
+            'vai_tros'   => ['nullable', 'array'],
             'vai_tros.*' => ['exists:vai_tro,ma_vai_tro'],
-        ], [
-            'vai_tros.required' => 'Mỗi tài khoản phải có ít nhất một vai trò.',
         ]);
 
-        $submittedRoleIds = array_values(array_unique(array_map('intval', $validated['vai_tros'])));
+        $submittedRoleIds = array_values(array_unique(array_map('intval', $validated['vai_tros'] ?? [])));
+        $personalRole = VaiTro::where('ten_vai_tro', 'Nhân viên #'.$taiKhoan->mataikhoan)->first();
+
+        if ($submittedRoleIds === [] && ! $personalRole) {
+            return back()->with('error', 'Mỗi tài khoản phải có ít nhất một vai trò.');
+        }
 
         $vaiTroBiCam = VaiTro::whereIn('ma_vai_tro', $submittedRoleIds)
-            ->whereIn('ten_vai_tro', [VaiTro::QUAN_TRI_VIEN, ...VaiTro::VAI_TRO_NGUOI_DUNG_CUOI])
+            ->where(function ($query) {
+                $query->whereIn('ten_vai_tro', [VaiTro::QUAN_TRI_VIEN, ...VaiTro::VAI_TRO_NGUOI_DUNG_CUOI])
+                    ->orWhere('ten_vai_tro', 'like', 'Nhân viên #%');
+            })
             ->pluck('ten_vai_tro');
 
         if ($vaiTroBiCam->contains(VaiTro::QUAN_TRI_VIEN)) {
@@ -274,14 +280,64 @@ class UserRoleController extends Controller
         }
 
         if ($vaiTroBiCam->isNotEmpty()) {
-            return back()->with('error', 'Không thể gán vai trò Gia sư hoặc Phụ huynh cho tài khoản nhân viên quản lý.');
+            return back()->with('error', 'Không thể gán vai trò Gia sư, Phụ huynh hoặc vai trò nhân viên nội bộ.');
         }
 
-        DB::transaction(function () use ($taiKhoan, $submittedRoleIds) {
-            $taiKhoan->vaiTros()->sync($submittedRoleIds);
+        $roleIdsToSync = $personalRole
+            ? array_values(array_unique([...$submittedRoleIds, $personalRole->ma_vai_tro]))
+            : $submittedRoleIds;
+
+        DB::transaction(function () use ($taiKhoan, $roleIdsToSync) {
+            $taiKhoan->vaiTros()->sync($roleIdsToSync);
         });
 
         return back()->with('success', "Đã cập nhật vai trò cho tài khoản {$taiKhoan->ho_ten}.");
+    }
+
+    public function updateUserPermissions(Request $request, TaiKhoan $taiKhoan)
+    {
+        if ($taiKhoan->hasRole(VaiTro::QUAN_TRI_VIEN)) {
+            return back()->with('error', 'Không thể thay đổi quyền của tài khoản Quản trị viên.');
+        }
+
+        if ($taiKhoan->vaiTros()->whereIn('ten_vai_tro', VaiTro::VAI_TRO_NGUOI_DUNG_CUOI)->exists()) {
+            return back()->with('error', 'Không thể thay đổi quyền của tài khoản Gia sư hoặc Phụ huynh.');
+        }
+
+        if ($taiKhoan->trang_thai === TrangThaiTaiKhoan::BiKhoa) {
+            return back()->with('error', 'Không thể cập nhật quyền cho tài khoản đang bị khóa.');
+        }
+
+        $validated = $request->validate([
+            'quyen_hans' => ['required', 'array', 'min:1'],
+            'quyen_hans.*' => ['required', 'integer', 'distinct', 'exists:quyen_han,ma_quyen'],
+        ], [
+            'quyen_hans.required' => 'Vui lòng chọn ít nhất một quyền chức năng.',
+        ]);
+
+        $selectedPermissionIds = array_map('intval', $validated['quyen_hans']);
+        $allowedPermissionIds = QuyenHan::query()
+            ->whereNotIn('ten_quyen', QuyenHan::ADMIN_ONLY_PERMISSIONS)
+            ->whereIn('ma_quyen', $selectedPermissionIds)
+            ->pluck('ma_quyen')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        if (count($allowedPermissionIds) !== count($selectedPermissionIds)) {
+            return back()
+                ->withErrors(['quyen_hans' => 'Quyền quản lý tài khoản và phân quyền chỉ dành cho Quản trị viên.'])
+                ->withInput();
+        }
+
+        DB::transaction(function () use ($taiKhoan, $selectedPermissionIds) {
+            $personalRole = VaiTro::firstOrCreate([
+                'ten_vai_tro' => 'Nhân viên #'.$taiKhoan->mataikhoan,
+            ]);
+            $personalRole->quyenHans()->sync($selectedPermissionIds);
+            $taiKhoan->vaiTros()->sync([$personalRole->ma_vai_tro]);
+        });
+
+        return back()->with('success', "Đã cập nhật quyền cho tài khoản {$taiKhoan->ho_ten}.");
     }
 
     // Thêm vai trò quản trị phụ mới (VD: Kiểm duyệt viên, Kế toán)
@@ -320,10 +376,9 @@ class UserRoleController extends Controller
             'quyen_hans.*' => ['exists:quyen_han,ma_quyen'],
         ]);
 
-        $quyenQuanTriHeThong = QuyenHan::whereIn('ten_quyen', [
-            'nguoi_dung.quan_ly',
-            'vai_tro.phan_quyen',
-        ])->whereIn('ma_quyen', $validated['quyen_hans'] ?? [])->exists();
+        $quyenQuanTriHeThong = QuyenHan::whereIn('ten_quyen', QuyenHan::ADMIN_ONLY_PERMISSIONS)
+            ->whereIn('ma_quyen', $validated['quyen_hans'] ?? [])
+            ->exists();
 
         if ($quyenQuanTriHeThong) {
             return back()->with(

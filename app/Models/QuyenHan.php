@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class QuyenHan extends Model
 {
+    public const ADMIN_ONLY_PERMISSIONS = [
+        'nguoi_dung.quan_ly',
+        'vai_tro.phan_quyen',
+    ];
+
     protected $table = 'quyen_han';
     protected $primaryKey = 'ma_quyen';
     public $timestamps = false;

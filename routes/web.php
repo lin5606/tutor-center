@@ -216,6 +216,9 @@ Route::prefix('admin')
             Route::match(['post', 'put'], '/nguoi-dung/{taiKhoan}/vai-tro', [UserRoleController::class, 'updateUserRoles'])
                 ->whereNumber('taiKhoan')
                 ->name('users.roles');
+            Route::match(['post', 'put'], '/nguoi-dung/{taiKhoan}/quyen-han', [UserRoleController::class, 'updateUserPermissions'])
+                ->whereNumber('taiKhoan')
+                ->name('users.permissions');
         });
 
         Route::middleware(['role:Quản trị viên', 'permission:vai_tro.phan_quyen'])->group(function () {

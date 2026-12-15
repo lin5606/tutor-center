@@ -129,6 +129,10 @@ class RolePermissionLockTest extends TestCase
             'ten_quyen' => 'vai_tro.phan_quyen',
             'nhom_chuc_nang' => 'vai_tro',
         ]);
+        $additionalStaffPermission = QuyenHan::create([
+            'ten_quyen' => 'lop_hoc.xem',
+            'nhom_chuc_nang' => 'lop_hoc',
+        ]);
 
         $this->actingAs($this->admin)
             ->get(route('admin.users.index'))
@@ -136,6 +140,7 @@ class RolePermissionLockTest extends TestCase
             ->assertSee('Quyền được giao')
             ->assertSee('name="quyen_hans[]"', false)
             ->assertSee('id="manager-permission-'.$this->permission->ma_quyen.'"', false)
+            ->assertSee('id="manager-permission-'.$additionalStaffPermission->ma_quyen.'"', false)
             ->assertSee('Duyệt lớp')
             ->assertDontSee('lop_hoc.duyet')
             ->assertDontSee($restrictedPermission->ten_quyen)
@@ -146,11 +151,65 @@ class RolePermissionLockTest extends TestCase
             ->assertDontSee('Cấu hình Quyền hạn theo Vai trò');
     }
 
+    public function test_manager_account_can_receive_any_non_admin_permission_in_catalog(): void
+    {
+        $permission = QuyenHan::create([
+            'ten_quyen' => 'lop_hoc.xem',
+            'nhom_chuc_nang' => 'lop_hoc',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.users.store_manager'), [
+                'ho_ten' => 'Nhân viên mới',
+                'email' => 'staff@example.test',
+                'so_dien_thoai' => '0901234567',
+                'password' => 'Password123',
+                'password_confirmation' => 'Password123',
+                'quyen_hans' => [$permission->ma_quyen],
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.users.index'));
+
+        $account = TaiKhoan::where('email', 'staff@example.test')->firstOrFail();
+        $role = $account->vaiTros()->firstOrFail();
+
+        $this->assertDatabaseHas('vai_tro_quyen_han', [
+            'ma_vai_tro' => $role->ma_vai_tro,
+            'ma_quyen' => $permission->ma_quyen,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertDontSee('Nhân viên #'.$account->mataikhoan)
+            ->assertSee(route('admin.users.permissions', $account->mataikhoan), false)
+            ->assertSee('id="staff-permission-'.$permission->ma_quyen.'"', false)
+            ->assertSee('data-permissions="'.$permission->ma_quyen.'"', false)
+            ->assertSee('Duyệt lớp');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.users.permissions', $account->mataikhoan), [
+                'quyen_hans' => [$this->permission->ma_quyen],
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('vai_tro_quyen_han', [
+            'ma_vai_tro' => $role->ma_vai_tro,
+            'ma_quyen' => $this->permission->ma_quyen,
+        ]);
+        $this->assertDatabaseMissing('vai_tro_quyen_han', [
+            'ma_vai_tro' => $role->ma_vai_tro,
+            'ma_quyen' => $permission->ma_quyen,
+        ]);
+    }
+
     public function test_user_list_shows_only_badges_for_admin_tutor_and_parent_accounts(): void
     {
         $parentRole = VaiTro::create(['ten_vai_tro' => VaiTro::PHU_HUYNH]);
         $tutorRole = VaiTro::create(['ten_vai_tro' => VaiTro::GIA_SU]);
         $staffRole = VaiTro::create(['ten_vai_tro' => 'Duyệt hồ sơ gia sư']);
+        $staffRole->quyenHans()->attach($this->permission->ma_quyen);
 
         $parent = $this->makeAccount('parent@example.test', $parentRole);
         $tutor = $this->makeAccount('tutor@example.test', $tutorRole);
@@ -165,13 +224,15 @@ class RolePermissionLockTest extends TestCase
         foreach ([$this->admin, $parent, $tutor] as $locked) {
             $response
                 ->assertDontSee(route('admin.users.roles', $locked->mataikhoan), false)
+                ->assertDontSee(route('admin.users.permissions', $locked->mataikhoan), false)
                 ->assertDontSee('id="u'.$locked->mataikhoan.'_r', false);
         }
 
-        // Nhân viên quản trị phụ: chỉ có checkbox cho vai trò quản trị phụ
+        // Nhân viên quản trị phụ: hiển thị quyền hiệu lực và nút mở hộp thoại phân quyền
         $response
-            ->assertSee(route('admin.users.roles', $staff->mataikhoan), false)
-            ->assertSee('id="u'.$staff->mataikhoan.'_r'.$staffRole->ma_vai_tro.'"', false);
+            ->assertSee(route('admin.users.permissions', $staff->mataikhoan), false)
+            ->assertSee('Duyệt lớp')
+            ->assertDontSee('id="u'.$staff->mataikhoan.'_r'.$staffRole->ma_vai_tro.'"', false);
 
         foreach ([$this->adminRole, $parentRole, $tutorRole] as $hiddenRole) {
             $response->assertDontSee('id="u'.$staff->mataikhoan.'_r'.$hiddenRole->ma_vai_tro.'"', false);
