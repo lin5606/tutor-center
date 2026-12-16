@@ -49,6 +49,13 @@ class LopHoc extends Model
         ];
     }
 
+    // Gia sư chỉ được xem địa chỉ và SĐT phụ huynh khi được giao lớp và phí nhận lớp đã được xác nhận
+    public function choPhepXemLienHe(TaiKhoan $giaSu): bool
+    {
+        return (int) $this->ma_gia_su_duoc_giao === (int) $giaSu->mataikhoan
+            && in_array($this->trang_thai, [TrangThaiLopHoc::DangDay, TrangThaiLopHoc::HoanThanh], true);
+    }
+
     public function phuHuynh(): BelongsTo
     {
         return $this->belongsTo(TaiKhoan::class, 'ma_phu_huynh', 'mataikhoan');

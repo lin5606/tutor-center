@@ -24,6 +24,7 @@ class ExampleTest extends TestCase
         Schema::create('tai_khoan', function (Blueprint $table) {
             $table->id('mataikhoan');
             $table->string('ho_ten');
+            $table->string('trang_thai');
             $table->softDeletes();
         });
         Schema::create('mon_hoc', function (Blueprint $table) {
@@ -61,8 +62,8 @@ class ExampleTest extends TestCase
         });
 
         DB::table('tai_khoan')->insert([
-            ['mataikhoan' => 1, 'ho_ten' => 'Approved Tutor'],
-            ['mataikhoan' => 2, 'ho_ten' => 'Pending Tutor'],
+            ['mataikhoan' => 1, 'ho_ten' => 'Approved Tutor', 'trang_thai' => 'hoat_dong'],
+            ['mataikhoan' => 2, 'ho_ten' => 'Pending Tutor', 'trang_thai' => 'hoat_dong'],
         ]);
         DB::table('mon_hoc')->insert(['ma_mon_hoc' => 1, 'ten_mon_hoc' => 'Mathematics']);
         DB::table('lop_hoc')->insert([

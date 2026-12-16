@@ -46,7 +46,9 @@ class TutorApplicationController extends Controller
 
         abort_unless($duocGiao || $coDonDuocChon, 403, 'Bạn không có quyền xem thông tin lớp học này.');
 
-        return view('tutor.class_detail', compact('lopHoc'));
+        $duocXemLienHe = $lopHoc->choPhepXemLienHe($request->user());
+
+        return view('tutor.class_detail', compact('lopHoc', 'duocXemLienHe'));
     }
 
     public function store(Request $request, $id)

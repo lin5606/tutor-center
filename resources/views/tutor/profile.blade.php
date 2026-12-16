@@ -108,7 +108,11 @@
                     <div class="col-12 mt-4">
                         <button type="submit" class="btn btn-primary px-4">Lưu hồ sơ</button>
                         <span class="text-muted small ms-2">
-                            Sau khi lưu, hồ sơ sẽ chuyển về trạng thái <strong>Chờ duyệt</strong>.
+                            @if($hoSo->exists && $hoSo->trang_thai_duyet === \App\Enums\TrangThaiDuyetHoSo::DaDuyet)
+                                Hồ sơ chỉ chuyển về <strong>Chờ duyệt</strong> khi bạn đổi trường, chuyên ngành, năm tốt nghiệp, giới thiệu, môn học hoặc ảnh minh chứng.
+                            @else
+                                Sau khi lưu, hồ sơ sẽ ở trạng thái <strong>Chờ duyệt</strong>.
+                            @endif
                         </span>
                     </div>
                 </div>

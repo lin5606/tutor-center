@@ -12,7 +12,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class TutorRefundRequestTest extends TestCase
@@ -157,12 +156,10 @@ class TutorRefundRequestTest extends TestCase
         ]);
         $request->setUserResolver(fn () => $tutor);
 
-        try {
-            (new TutorPaymentController)->requestRefund($request, 11);
-            $this->fail('Expected the request to be rejected.');
-        } catch (HttpException $exception) {
-            $this->assertSame(422, $exception->getStatusCode());
-        }
+        $response = (new TutorPaymentController)->requestRefund($request, 11);
+
+        $this->assertTrue($response->isRedirect());
+        $this->assertSame('Số tiền đề xuất vượt quá số tiền còn lại có thể hoàn.', session('error'));
 
         $this->assertDatabaseCount('hoan_phi', 1);
     }
@@ -178,12 +175,10 @@ class TutorRefundRequestTest extends TestCase
         ]);
         $request->setUserResolver(fn () => $tutor);
 
-        try {
-            (new TutorPaymentController)->requestRefund($request, 11);
-            $this->fail('Expected another tutor’s payment to be inaccessible.');
-        } catch (HttpException $exception) {
-            $this->assertSame(404, $exception->getStatusCode());
-        }
+        $response = (new TutorPaymentController)->requestRefund($request, 11);
+
+        $this->assertTrue($response->isRedirect());
+        $this->assertSame('Không tìm thấy giao dịch thanh toán của bạn.', session('error'));
 
         $this->assertDatabaseCount('hoan_phi', 0);
     }
@@ -243,6 +238,14 @@ class TutorRefundRequestTest extends TestCase
 
     public function test_admin_can_approve_a_pending_refund_request(): void
     {
+        Schema::create('nhat_ky_hoat_dong', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('mataikhoan')->nullable();
+            $table->string('hanh_dong');
+            $table->string('doi_tuong');
+            $table->text('mo_ta')->nullable();
+            $table->timestamp('ngay_tao')->nullable();
+        });
         $this->createPayment();
         DB::table('hoan_phi')->insert([
             'ma_hoan_phi' => 1,
@@ -257,6 +260,10 @@ class TutorRefundRequestTest extends TestCase
         $this->assertDatabaseHas('hoan_phi', [
             'ma_hoan_phi' => 1,
             'trang_thai' => 'da_hoan_tien',
+        ]);
+        $this->assertDatabaseHas('nhat_ky_hoat_dong', [
+            'hanh_dong' => 'duyet_hoan_phi',
+            'doi_tuong' => 'HoanPhi #1',
         ]);
     }
 

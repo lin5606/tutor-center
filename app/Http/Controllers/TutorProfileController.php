@@ -49,6 +49,11 @@ class TutorProfileController extends Controller
             'truong_hoc', 'chuyen_nganh', 'nam_tot_nghiep', 'gioi_thieu', 'hinh_thuc_day',
         ]);
 
+        // Phải so sánh trước khi ghi đè dữ liệu cũ
+        $giuDaDuyet = $hoSo
+            && $hoSo->trang_thai_duyet === TrangThaiDuyetHoSo::DaDuyet
+            && ! $this->canDuyetLai($request, $hoSo);
+
         if ($request->hasFile('anh_minh_chung')) {
             if ($hoSo && $hoSo->anh_minh_chung) {
                 Storage::disk('public')->delete($hoSo->anh_minh_chung);
@@ -57,8 +62,10 @@ class TutorProfileController extends Controller
         }
 
         // Dùng đúng case Enum: ChoDuyet (PascalCase)
-        $data['trang_thai_duyet'] = TrangThaiDuyetHoSo::ChoDuyet;
-        $data['ly_do_tu_choi']    = null;
+        if (! $giuDaDuyet) {
+            $data['trang_thai_duyet'] = TrangThaiDuyetHoSo::ChoDuyet;
+            $data['ly_do_tu_choi']    = null;
+        }
 
         if ($hoSo) {
             $hoSo->update($data);
@@ -69,6 +76,30 @@ class TutorProfileController extends Controller
 
         $hoSo->monHocs()->sync($request->input('mon_hocs', []));
 
-        return redirect()->back()->with('success', 'Cập nhật hồ sơ thành công! Vui lòng chờ quản trị viên duyệt lại.');
+        return redirect()->back()->with('success', $giuDaDuyet
+            ? 'Đã lưu hồ sơ. Hồ sơ của bạn vẫn ở trạng thái Đã duyệt.'
+            : 'Cập nhật hồ sơ thành công! Vui lòng chờ quản trị viên duyệt lại.');
+    }
+
+    // Chỉ cần duyệt lại khi đổi nội dung quản trị viên phải kiểm tra; đổi hình thức dạy thì không
+    private function canDuyetLai(Request $request, HoSoGiaSu $hoSo): bool
+    {
+        if ($request->hasFile('anh_minh_chung')) {
+            return true;
+        }
+
+        // Trình duyệt gửi xuống dòng dạng \r\n nên cần chuẩn hóa trước khi so sánh
+        $chuanHoa = fn ($giaTri) => trim(str_replace("\r\n", "\n", (string) $giaTri));
+
+        foreach (['truong_hoc', 'chuyen_nganh', 'nam_tot_nghiep', 'gioi_thieu'] as $cot) {
+            if ($chuanHoa($request->input($cot)) !== $chuanHoa($hoSo->$cot)) {
+                return true;
+            }
+        }
+
+        $monCu = $hoSo->monHocs->pluck('ma_mon_hoc')->map(fn ($ma) => (int) $ma)->sort()->values()->all();
+        $monMoi = collect($request->input('mon_hocs', []))->map(fn ($ma) => (int) $ma)->unique()->sort()->values()->all();
+
+        return $monCu !== $monMoi;
     }
 }

@@ -157,6 +157,51 @@ class ParentClassTeachingModeTest extends TestCase
             ->assertSessionHasErrors('hinh_thuc_day');
     }
 
+    public function test_tutor_sees_parent_contact_only_after_fee_is_confirmed(): void
+    {
+        Schema::create('don_ung_tuyen', function (Blueprint $table) {
+            $table->id('ma_don_ung_tuyen');
+            $table->unsignedBigInteger('ma_lop_hoc');
+            $table->unsignedBigInteger('ma_gia_su');
+            $table->text('loi_nhan')->nullable();
+            $table->string('trang_thai');
+            $table->timestamp('ngay_tao')->nullable();
+        });
+
+        $this->parent->update(['so_dien_thoai' => '0912345678']);
+        $tutor = TaiKhoan::create([
+            'ho_ten' => 'Gia sư test',
+            'email' => 'tutor@example.test',
+            'mat_khau' => 'password',
+            'trang_thai' => TrangThaiTaiKhoan::HoatDong,
+        ]);
+        $role = VaiTro::create(['ten_vai_tro' => VaiTro::GIA_SU]);
+        $tutor->vaiTros()->attach($role->ma_vai_tro);
+
+        $lop = LopHoc::create([
+            'ma_phu_huynh' => $this->parent->mataikhoan,
+            'ma_mon_hoc' => $this->maMonHoc,
+            'ma_gia_su_duoc_giao' => $tutor->mataikhoan,
+            'tieu_de' => 'Lớp Toán 9',
+            'khoi_lop' => 'Lớp 9',
+            'hinh_thuc_day' => HinhThucDay::CaHai,
+            'quan_huyen' => 'Cầu Giấy',
+            'dia_chi_rieng_tu' => '12 Trần Thái Tông',
+            'muc_gia' => 200000,
+            'don_vi_gia' => 'theo_buoi',
+            'trang_thai' => 'cho_dong_phi',
+        ]);
+
+        foreach (['cho_dong_phi' => false, 'da_huy' => false, 'dang_day' => true, 'hoan_thanh' => true] as $status => $visible) {
+            $lop->update(['trang_thai' => $status]);
+            $response = $this->actingAs($tutor)->get(route('tutor.classes.show', $lop->ma_lop_hoc))->assertOk();
+
+            foreach (['0912345678', '12 Trần Thái Tông'] as $secret) {
+                $visible ? $response->assertSee($secret) : $response->assertDontSee($secret);
+            }
+        }
+    }
+
     private function payload(array $overrides = []): array
     {
         return array_merge([
