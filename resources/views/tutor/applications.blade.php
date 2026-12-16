@@ -39,8 +39,12 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('tutor.classes.show', $lop->ma_lop_hoc) }}"
-                                       class="btn btn-sm btn-outline-primary">Xem thông tin</a>
+                                    @if($lop->choPhepXemThongTin(auth()->user()))
+                                        <a href="{{ route('tutor.classes.show', $lop->ma_lop_hoc) }}"
+                                           class="btn btn-sm btn-outline-primary">Xem thông tin</a>
+                                    @else
+                                        <span class="text-muted small">Xem được sau khi xác nhận phí</span>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -76,10 +80,7 @@
                                 <td>#{{ $don->ma_don_ung_tuyen }}</td>
                                 <td>
                                     @if($don->lopHoc)
-                                        <a href="{{ route('tutor.classes.show', $don->ma_lop_hoc) }}"
-                                           class="text-decoration-none">
-                                            {{ $don->lopHoc->tieu_de }}
-                                        </a>
+                                        {{ $don->lopHoc->tieu_de }}
                                     @else
                                         <span class="text-muted">Lớp không tồn tại</span>
                                     @endif

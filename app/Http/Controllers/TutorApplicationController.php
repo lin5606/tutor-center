@@ -37,18 +37,14 @@ class TutorApplicationController extends Controller
             ->where('ma_lop_hoc', $id)
             ->firstOrFail();
 
-        $userId = $request->user()->mataikhoan;
-        $duocGiao = $lopHoc->ma_gia_su_duoc_giao === $userId;
-        $coDonDuocChon = DonUngTuyen::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
-            ->where('ma_gia_su', $userId)
-            ->where('trang_thai', TrangThaiUngTuyen::DuocChon)
-            ->exists();
+        // Được chọn nhưng chưa đóng phí thì chưa được xem; chỉ mở khi lớp đã sang "Đang dạy"
+        abort_unless(
+            $lopHoc->choPhepXemThongTin($request->user()),
+            403,
+            'Bạn chỉ xem được thông tin lớp học sau khi phí nhận lớp được xác nhận.'
+        );
 
-        abort_unless($duocGiao || $coDonDuocChon, 403, 'Bạn không có quyền xem thông tin lớp học này.');
-
-        $duocXemLienHe = $lopHoc->choPhepXemLienHe($request->user());
-
-        return view('tutor.class_detail', compact('lopHoc', 'duocXemLienHe'));
+        return view('tutor.class_detail', compact('lopHoc'));
     }
 
     public function store(Request $request, $id)

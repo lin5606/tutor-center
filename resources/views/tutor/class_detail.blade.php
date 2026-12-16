@@ -48,21 +48,14 @@
                     <div class="p-3 bg-light rounded">
                         <div class="small text-muted">Phụ huynh</div>
                         <div class="fw-semibold">{{ $lopHoc->phuHuynh?->ho_ten ?? '—' }}</div>
-                        @if (! $duocXemLienHe)
-                            <div class="small text-muted">Số điện thoại hiển thị sau khi phí nhận lớp được xác nhận.</div>
-                        @elseif ($lopHoc->phuHuynh?->so_dien_thoai)
+                        @if ($lopHoc->phuHuynh?->so_dien_thoai)
                             <div class="small">{{ $lopHoc->phuHuynh->so_dien_thoai }}</div>
                         @endif
                     </div>
                 </div>
             </div>
 
-            @if (! $duocXemLienHe && $lopHoc->hinh_thuc_day !== \App\Enums\HinhThucDay::TrucTuyen)
-                <div class="mb-4">
-                    <h5 class="fw-bold">Địa chỉ học</h5>
-                    <p class="mb-0 text-muted">Địa chỉ cụ thể hiển thị sau khi phí nhận lớp được xác nhận.</p>
-                </div>
-            @elseif ($duocXemLienHe && $lopHoc->dia_chi_rieng_tu)
+            @if ($lopHoc->dia_chi_rieng_tu)
                 <div class="mb-4">
                     <h5 class="fw-bold">Địa chỉ học</h5>
                     <p class="mb-0">{{ $lopHoc->dia_chi_rieng_tu }}</p>

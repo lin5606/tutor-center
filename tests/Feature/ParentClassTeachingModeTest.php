@@ -157,7 +157,7 @@ class ParentClassTeachingModeTest extends TestCase
             ->assertSessionHasErrors('hinh_thuc_day');
     }
 
-    public function test_tutor_sees_parent_contact_only_after_fee_is_confirmed(): void
+    public function test_tutor_can_open_class_info_only_after_fee_is_confirmed(): void
     {
         Schema::create('don_ung_tuyen', function (Blueprint $table) {
             $table->id('ma_don_ung_tuyen');
@@ -192,12 +192,26 @@ class ParentClassTeachingModeTest extends TestCase
             'trang_thai' => 'cho_dong_phi',
         ]);
 
+        DB::table('don_ung_tuyen')->insert([
+            'ma_lop_hoc' => $lop->ma_lop_hoc,
+            'ma_gia_su' => $tutor->mataikhoan,
+            'trang_thai' => 'duoc_chon',
+        ]);
+        $url = route('tutor.classes.show', $lop->ma_lop_hoc);
+
         foreach (['cho_dong_phi' => false, 'da_huy' => false, 'dang_day' => true, 'hoan_thanh' => true] as $status => $visible) {
             $lop->update(['trang_thai' => $status]);
-            $response = $this->actingAs($tutor)->get(route('tutor.classes.show', $lop->ma_lop_hoc))->assertOk();
+            $response = $this->actingAs($tutor)->get($url);
+            $list = $this->actingAs($tutor)->get(route('tutor.applications.index'))
+                ->assertOk()
+                ->assertSee('Lớp Toán 9');
 
-            foreach (['0912345678', '12 Trần Thái Tông'] as $secret) {
-                $visible ? $response->assertSee($secret) : $response->assertDontSee($secret);
+            if ($visible) {
+                $response->assertOk()->assertSee('0912345678')->assertSee('12 Trần Thái Tông');
+                $list->assertSee($url);
+            } else {
+                $response->assertForbidden()->assertDontSee('0912345678')->assertDontSee('12 Trần Thái Tông');
+                $list->assertDontSee($url);
             }
         }
     }
