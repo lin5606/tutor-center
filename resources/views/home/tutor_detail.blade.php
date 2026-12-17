@@ -67,8 +67,14 @@
                         </p>
 
                         <div class="tutor-detail-tags">
-                            <span><i class="bi bi-book"></i> Toán học</span>
-                            <span><i class="bi bi-laptop"></i> Vật lý</span>
+                            @forelse ($giaSu->monHocs as $monHoc)
+                                <span>
+                                    <i class="bi bi-book"></i>
+                                    {{ $monHoc->ten_mon_hoc }}
+                                </span>
+                            @empty
+                                <span>Chưa cập nhật môn học</span>
+                            @endforelse
                         </div>
                     </div>
                 </div>
