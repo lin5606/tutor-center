@@ -20,7 +20,7 @@ class ParentClassController extends Controller
     public function index($trangThai = null)
     {
         $query = Auth::user()
-    ->lopHocsPhuHuynh()
+    ->lopHocsPhuHuynh() 
     ->select('lop_hoc.*')
     ->with(['monHoc', 'giaSuDuocGiao'])
     ->addSelect([
@@ -146,26 +146,7 @@ class ParentClassController extends Controller
     }
 
 
-    public function cancel($id)
-    {
-        DB::transaction(function () use ($id) {
-            $lop = Auth::user()->lopHocsPhuHuynh()
-                ->whereNull('ma_gia_su_duoc_giao')
-                ->whereIn('trang_thai', [
-                    TrangThaiLopHoc::ChoDuyet->value,
-                    TrangThaiLopHoc::DaDang->value,
-                ])
-                ->lockForUpdate()
-                ->findOrFail($id);
-
-            $lop->trang_thai = TrangThaiLopHoc::DaHuy;
-            $lop->save();
-            $lop->delete();
-        });
-
-        return redirect()->route('parent.classes.index')
-            ->with('success', 'Đã hủy và chuyển lớp học vào thùng rác.');
-    }
+    
 
     // Hiển thị form đăng yêu cầu tìm gia sư
     public function create()
@@ -275,13 +256,17 @@ class ParentClassController extends Controller
 {
     $soLopDaXoa = Auth::user()->lopHocsPhuHuynh()
         ->where('ma_lop_hoc', $id)
-        ->where('trang_thai', TrangThaiLopHoc::ChoDuyet->value)
+        ->whereNull('ma_gia_su_duoc_giao')
+        ->whereIn('trang_thai', [
+            TrangThaiLopHoc::ChoDuyet->value,
+            TrangThaiLopHoc::DaDang->value,
+        ])
         ->delete();
 
     if ($soLopDaXoa === 0) {
         return back()->with(
             'error',
-            'Chỉ có thể xóa lớp của bạn khi lớp đang chờ duyệt.'
+            'Không thể xóa lớp học này.'
         );
     }
 

@@ -120,9 +120,6 @@ Route::prefix('phu-huynh')
         Route::put('/lop-hoc/{id}', [ParentClassController::class, 'update'])
             ->whereNumber('id')
             ->name('classes.update');
-        Route::post('/lop-hoc/{id}/huy', [ParentClassController::class, 'cancel'])
-            ->whereNumber('id')
-            ->name('classes.cancel');
             Route::delete('/lop-hoc/{id}', [ParentClassController::class, 'destroy'])
     ->whereNumber('id')
     ->name('classes.destroy');

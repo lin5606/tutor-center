@@ -176,45 +176,33 @@
                     {{-- CÁC NÚT THAO TÁC --}}
                     <div class="d-flex gap-2">
 
-                        {{-- NÚT SỬA VÀ HỦY --}}
-                        @if($chuaGhepGiaSu && in_array($status, ['cho_duyet', 'da_dang']))
+                        {{-- NÚT SỬA VÀ XÓA --}}
+@if($chuaGhepGiaSu && in_array($status, ['cho_duyet', 'da_dang']))
 
-                            <a href="{{ route('parent.classes.edit', $lop->ma_lop_hoc) }}"
-                               class="btn btn-outline-primary btn-sm">
+    <a href="{{ route('parent.classes.edit', $lop->ma_lop_hoc) }}"
+       class="btn btn-outline-primary btn-sm">
 
-                                <i class="bi bi-pencil"></i>
-                                Sửa
+        <i class="bi bi-pencil"></i>
+        Sửa
 
-                            </a>
+    </a>
 
-                            <form action="{{ route('parent.classes.cancel', $lop->ma_lop_hoc) }}"
-                                  method="POST"
-                                  onsubmit="return confirm('Bạn có chắc chắn muốn hủy lớp học này không?')">
-
-                                @csrf
-                                <button type="submit"
-                                        class="btn btn-outline-danger btn-sm">
-
-                                    <i class="bi bi-x-circle"></i>
-                                    Hủy
-
-                                </button>
-
-                            </form>
-                            @if ($status === 'cho_duyet')
     <form action="{{ route('parent.classes.destroy', $lop->ma_lop_hoc) }}"
           method="POST"
           onsubmit="return confirm('Chuyển lớp học này vào thùng rác?')">
+
         @csrf
         @method('DELETE')
 
         <button type="submit" class="btn btn-outline-danger btn-sm">
-            <i class="bi bi-trash"></i> Xóa
+            <i class="bi bi-trash"></i>
+            Xóa
         </button>
+
     </form>
 
 @endif
-                        @endif
+                      
                         @if (
     !$chuaGhepGiaSu
     && in_array($status, ['dang_day', 'hoan_thanh'], true)
