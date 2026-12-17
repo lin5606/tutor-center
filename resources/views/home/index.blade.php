@@ -278,14 +278,14 @@
 
                         <div class="tutor-profile">
                             <div class="tutor-avatar">
-                            @if ($giaSu->taiKhoan?->anh_dai_dien)
-                                <img src="{{ asset('storage/' . $giaSu->taiKhoan->anh_dai_dien) }}"
-                                    alt="Ảnh đại diện"
-                                    class="tutor-avatar-img">
-                            @else
-                                <i class="bi bi-person-fill"></i>
-                            @endif
-                        </div>
+                                @if ($giaSu->taiKhoan?->anh_dai_dien)
+                                    <img src="{{ asset('storage/' . $giaSu->taiKhoan->anh_dai_dien) }}"
+                                    alt="Ảnh gia sư {{ $giaSu->taiKhoan->ho_ten }}"
+                                    style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                                @else
+                                    <i class="bi bi-person-fill"></i>
+                                @endif
+                            </div>
 
                             <div class="tutor-basic-info">
                                 <h5>
