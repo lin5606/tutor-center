@@ -176,11 +176,13 @@ class AuthController extends Controller
         return back()->withErrors(['email' => $message]);
     }
 
+    // Giao diện Chuyển đổi tài khoản: hiển thị trang xác nhận
     public function showSwitchAccountForm()
     {
         return view('auth.switch-account');
     }
 
+    // Giao diện Chi tiết tài khoản: lấy người đang đăng nhập kèm vai trò
     public function showAccount(Request $request)
     {
         $taiKhoan = $request->user()->load('vaiTros');
@@ -188,6 +190,7 @@ class AuthController extends Controller
         return view('auth.account-detail', compact('taiKhoan'));
     }
 
+    // Lưu thay đổi ở giao diện Chi tiết tài khoản
     public function updateAccount(Request $request)
     {
         $taiKhoan = $request->user();
@@ -198,6 +201,7 @@ class AuthController extends Controller
                 'required',
                 'email',
                 'max:100',
+                // Email không được trùng người khác, bỏ qua chính tài khoản đang sửa
                 Rule::unique('tai_khoan', 'email')->ignore($taiKhoan->mataikhoan, 'mataikhoan'),
             ],
             'so_dien_thoai' => [
@@ -218,6 +222,7 @@ class AuthController extends Controller
             'anh_dai_dien.max' => 'Ảnh đại diện không được vượt quá 2MB.',
         ]);
 
+        // Nếu có chọn ảnh mới: xóa ảnh cũ rồi lưu ảnh mới vào thư mục avatars
         if ($request->hasFile('anh_dai_dien')) {
             if ($taiKhoan->anh_dai_dien) {
                 Storage::disk('public')->delete($taiKhoan->anh_dai_dien);
@@ -316,13 +321,16 @@ class AuthController extends Controller
     }
 
     // Hàm logout
+    // Dùng chung cho nút Đăng xuất và giao diện Chuyển đổi tài khoản
     public function logout(Request $request)
     {
         Auth::logout();
 
+        // Hủy phiên đăng nhập cũ và tạo lại mã CSRF mới
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        // Bấm từ trang Chuyển đổi tài khoản thì về trang đăng nhập, còn lại về trang chủ
         if ($request->boolean('switch')) {
             return redirect()->route('login');
         }

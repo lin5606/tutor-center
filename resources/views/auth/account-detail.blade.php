@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+{{-- GIAO DIỆN CHI TIẾT TÀI KHOẢN | Đường dẫn: /tai-khoan/chi-tiet | Controller: AuthController, hàm showAccount và updateAccount --}}
 @section('title', 'Chi tiết tài khoản')
 
 @section('content')
@@ -14,11 +15,13 @@
             </div>
 
             <div class="card-body p-4">
+                {{-- Form sửa thông tin, enctype cần có để gửi được ảnh, PUT nghĩa là cập nhật --}}
                 <form method="POST" action="{{ route('account.update') }}" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
 
                     <div class="d-flex align-items-center gap-3 mb-4">
+                        {{-- Có ảnh thì hiện ảnh, chưa có thì hiện chữ cái đầu của tên --}}
                         @if ($taiKhoan->anh_dai_dien)
                             <img src="{{ asset('storage/' . $taiKhoan->anh_dai_dien) }}"
                                  alt="Ảnh đại diện"
@@ -32,6 +35,7 @@
                         @endif
 
                         <div>
+                            {{-- Chọn ảnh đại diện mới --}}
                             <label for="anh_dai_dien" class="form-label fw-semibold">Ảnh đại diện</label>
                             <input type="file"
                                    id="anh_dai_dien"
@@ -46,6 +50,7 @@
 
                     <div class="row g-3">
                         <div class="col-md-6">
+                            {{-- Họ và tên --}}
                             <label for="ho_ten" class="form-label fw-semibold">Họ và tên</label>
                             <input type="text"
                                    id="ho_ten"
@@ -59,6 +64,7 @@
                         </div>
 
                         <div class="col-md-6">
+                            {{-- Email --}}
                             <label for="email" class="form-label fw-semibold">Email</label>
                             <input type="email"
                                    id="email"
@@ -72,6 +78,7 @@
                         </div>
 
                         <div class="col-md-6">
+                            {{-- Số điện thoại --}}
                             <label for="so_dien_thoai" class="form-label fw-semibold">Số điện thoại</label>
                             <input type="text"
                                    id="so_dien_thoai"
@@ -85,6 +92,7 @@
                         </div>
 
                         <div class="col-md-6">
+                            {{-- Vai trò chỉ được xem, không được sửa --}}
                             <label class="form-label fw-semibold">Vai trò</label>
                             <input type="text"
                                    class="form-control"
@@ -93,6 +101,7 @@
                         </div>
                     </div>
 
+                    {{-- Nút quay lại và nút lưu --}}
                     <div class="d-flex justify-content-end gap-2 mt-4">
                         <a href="{{ url()->previous() }}" class="btn btn-outline-secondary">Quay lại</a>
                         <button type="submit" class="btn btn-primary">

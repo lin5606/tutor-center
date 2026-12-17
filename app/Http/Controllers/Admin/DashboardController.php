@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    // Vào /admin: chuyển đến trang đầu tiên mà tài khoản có quyền xem
     public function home(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -40,6 +41,7 @@ class DashboardController extends Controller
         abort(403);
     }
 
+    // Giao diện Dashboard tổng quan: lấy toàn bộ số liệu thống kê
     public function index(): View
     {
         $thoiDiemBaoCao = now();
@@ -50,11 +52,13 @@ class DashboardController extends Controller
         $giaSuChoDuyet = HoSoGiaSu::where('trang_thai_duyet', TrangThaiDuyetHoSo::ChoDuyet)->count();
         $lopDangMo     = LopHoc::where('trang_thai', TrangThaiLopHoc::DaDang)->count();
 
+        // Doanh thu thực nhận = tổng phí đã xác nhận - tổng tiền đã hoàn
         $tongDaThu = ThanhToan::where('trang_thai', TrangThaiThanhToan::DaXacNhan)->sum('so_tien');
         $tongDaHoan = HoanPhi::where('trang_thai', TrangThaiHoanPhi::DaHoanTien)->sum('so_tien_hoan');
         $doanhThuThucNhan = (float) $tongDaThu - (float) $tongDaHoan;
 
         // 2. Doanh thu đã xác nhận theo 12 tháng của năm hiện tại
+        // Biểu đồ này chỉ tính phí đã thu, chưa trừ hoàn phí
         $theoThang = ThanhToan::where('trang_thai', TrangThaiThanhToan::DaXacNhan)
             ->whereYear('ngay_tao', $nam)
             ->selectRaw('MONTH(ngay_tao) AS thang, SUM(so_tien) AS tong')
@@ -62,6 +66,7 @@ class DashboardController extends Controller
             ->pluck('tong', 'thang');
 
         $doanhThuTheoThang = ['labels' => [], 'values' => []];
+        // Tháng không có doanh thu thì gán bằng 0 để biểu đồ đủ 12 tháng
         for ($t = 1; $t <= 12; $t++) {
             $doanhThuTheoThang['labels'][] = 'Tháng ' . $t;
             $doanhThuTheoThang['values'][] = (float) ($theoThang[$t] ?? 0);
@@ -87,12 +92,14 @@ class DashboardController extends Controller
         }
 
         // 4. Việc cần xử lý
+        // 5 lớp mới nhất đang chờ duyệt
         $lopChoDuyets = LopHoc::with('monHoc')
             ->where('trang_thai', TrangThaiLopHoc::ChoDuyet)
             ->orderByDesc('ma_lop_hoc')
             ->limit(5)
             ->get();
 
+        // 5 giao dịch mới nhất đang chờ xác nhận
         $thanhToanChoXacNhans = ThanhToan::with('giaSu')
             ->where('trang_thai', TrangThaiThanhToan::ChoXacNhan)
             ->orderByDesc('ma_thanh_toan')

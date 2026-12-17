@@ -1,11 +1,13 @@
 @extends('layouts.app')
 
+{{-- GIAO DIỆN LỚP HỌC | Đường dẫn: /lop-hoc | Controller: ClassPublicController, hàm index --}}
 @section('title', 'Danh sách lớp học tìm gia sư')
 
 @section('content')
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold mb-0">Danh sách lớp học đang tìm gia sư</h2>
+        {{-- Tổng số lớp tìm được --}}
         <span class="text-muted">Tìm thấy {{ $lopHocs->total() }} lớp</span>
     </div>
 
@@ -16,6 +18,7 @@
                 <div class="card-body">
                     <h5 class="card-title fw-bold mb-3">Bộ lọc tìm kiếm</h5>
 
+                    {{-- Dùng GET để điều kiện lọc nằm trên đường dẫn --}}
                     <form method="GET" action="{{ route('classes.index') }}">
                         {{-- Lọc theo môn học --}}
                         <div class="mb-3">
@@ -64,6 +67,7 @@
                             </select>
                         </div>
 
+                        {{-- Nút lọc và nút xóa bộ lọc --}}
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-primary">Lọc lớp học</button>
                             <a href="{{ route('classes.index') }}" class="btn btn-outline-secondary">Xóa bộ lọc</a>
@@ -76,6 +80,7 @@
         {{-- CỘT PHẢI: DANH SÁCH THẺ LỚP --}}
         <div class="col-lg-9">
             <div class="row g-3">
+                {{-- Mỗi lớp là một thẻ, không có lớp nào thì hiện thông báo ở phần empty --}}
                 @forelse ($lopHocs as $lop)
                     <div class="col-md-6">
                         <div class="card h-100 shadow-sm border-0 class-card">

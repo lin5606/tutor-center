@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+{{-- GIAO DIỆN ĐÁNH GIÁ GIA SƯ | Đường dẫn: /phu-huynh/lop-hoc/{maLopHoc}/danh-gia | Controller: ReviewController, hàm create và store --}}
 @section('title', 'Đánh giá chất lượng gia sư')
 
 @push('styles')
@@ -25,6 +26,7 @@
                         </p>
                     </div>
 
+                    {{-- Form gửi đánh giá --}}
                     <form method="POST" action="{{ route('parent.reviews.store', $lopHoc->ma_lop_hoc) }}">
                         @csrf
 
@@ -32,6 +34,7 @@
                         <div class="mb-4 text-center">
                             <label class="form-label fw-semibold d-block">Mức độ hài lòng của bạn</label>
                             @php $ratingValue = (int) old('so_sao', $danhGiaHienTai->so_sao ?? 5); @endphp
+                            {{-- Ô ẩn giữ số sao đã chọn để gửi lên máy chủ --}}
                             <input type="hidden" name="so_sao" id="rating-value" value="{{ $ratingValue }}">
 
                             <div class="star-rating fs-2" style="cursor: pointer; user-select: none;">
@@ -59,6 +62,7 @@
                             @enderror
                         </div>
 
+                        {{-- Nút quay lại và nút gửi, đã đánh giá rồi thì nút đổi thành Cập nhật --}}
                         <div class="d-flex justify-content-between">
                             <a href="{{ route('parent.classes.index') }}" class="btn btn-outline-secondary">
                                 Quay lại
@@ -83,6 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const stars = Array.from(document.querySelectorAll('.star-rating .star'));
     const labels = ['', 'Rất không hài lòng', 'Không hài lòng', 'Bình thường', 'Hài lòng', 'Rất hài lòng'];
 
+    // Tô màu các ngôi sao, lưu số sao vào ô ẩn và đổi dòng chữ mô tả
     function paint(value) {
         stars.forEach(function (star) {
             star.classList.toggle('active', Number(star.dataset.value) <= value);
@@ -92,6 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     stars.forEach(function (star) {
+        // Bấm vào ngôi sao nào thì chọn số sao đó
         star.addEventListener('click', function () {
             paint(Number(star.dataset.value));
         });

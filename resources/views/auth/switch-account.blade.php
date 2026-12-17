@@ -1,5 +1,6 @@
 @extends('layouts.auth')
 
+{{-- GIAO DIỆN CHUYỂN ĐỔI TÀI KHOẢN | Đường dẫn: /doi-tai-khoan | Controller: AuthController, hàm showSwitchAccountForm và logout --}}
 @section('title', 'Chuyển đổi tài khoản')
 
 @section('content')
@@ -10,6 +11,7 @@
 
     <x-alert />
 
+    {{-- Đăng xuất tài khoản hiện tại, switch = 1 để sau đó chuyển về trang đăng nhập --}}
     <form method="POST" action="{{ route('logout') }}">
         @csrf
         <input type="hidden" name="switch" value="1">
@@ -18,6 +20,7 @@
         </button>
     </form>
 
+    {{-- Không đổi nữa thì quay lại trang trước --}}
     <a href="{{ url()->previous() }}" class="btn btn-outline-secondary w-100 mt-2">
         Quay lại, giữ nguyên đăng nhập
     </a>

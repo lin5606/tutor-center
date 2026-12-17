@@ -39,12 +39,15 @@ Route::post('/notifications/{notificationId}/read', [NotificationController::cla
 
 // Các trang giới thiệu & chính sách
 Route::get('/gioi-thieu', [PageController::class, 'about'])->name('about');
+// Giao diện Lịch sử hình thành (trang tĩnh)
 Route::get('/lich-su-hinh-thanh', [PageController::class, 'history'])->name('history');
 Route::get('/gia-tri-cot-loi', [PageController::class, 'coreValues'])->name('core_values');
 Route::get('/chinh-sach', [PageController::class, 'policy'])->name('policy');
 
 // Danh sách & chi tiết lớp học công khai (ẩn địa chỉ riêng tư)
+// Giao diện Lớp học: danh sách và bộ lọc
 Route::get('/lop-hoc', [ClassPublicController::class, 'index'])->name('classes.index');
+// Giao diện Chi tiết lớp học: id trên đường dẫn phải là số
 Route::get('/lop-hoc/{id}', [ClassPublicController::class, 'show'])
     ->whereNumber('id')
     ->name('classes.show');
@@ -79,11 +82,13 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
+// Giao diện Chuyển đổi tài khoản (phải đăng nhập)
 Route::get('/doi-tai-khoan', [AuthController::class, 'showSwitchAccountForm'])
     ->middleware('auth')
     ->name('account.switch');
 
 Route::middleware('auth')->group(function () {
+    // Giao diện Chi tiết tài khoản: GET để xem, PUT để lưu thay đổi
     Route::get('/tai-khoan/chi-tiet', [AuthController::class, 'showAccount'])
         ->name('account.detail');
     Route::put('/tai-khoan/chi-tiet', [AuthController::class, 'updateAccount'])
@@ -94,6 +99,7 @@ Route::middleware('auth')->group(function () {
         ->name('account.password.update');
 });
 
+// Đăng xuất, dùng chung cho nút Đăng xuất và trang Chuyển đổi tài khoản
 Route::post('/dang-xuat', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
@@ -134,6 +140,7 @@ Route::patch('/lop-hoc/{id}/khoi-phuc', [ParentClassController::class, 'restore'
     ->name('classes.restore');
 
         // Đánh giá chất lượng gia sư
+        // GET: mở form đánh giá, POST: lưu đánh giá
         Route::get('/lop-hoc/{maLopHoc}/danh-gia', [ReviewController::class, 'create'])
             ->whereNumber('maLopHoc')
             ->name('reviews.create');
@@ -171,10 +178,13 @@ Route::prefix('gia-su')
         Route::get('/lop-dang-day', [TutorApplicationController::class, 'activeClasses'])->name('active_classes');
 
         // Thanh toán phí nhận lớp & xem lịch sử hoàn phí
+        // Mở trang Thanh toán & Hoàn phí
         Route::get('/thanh-toan', [TutorPaymentController::class, 'index'])->name('payments.index');
+        // Gia sư gửi mã giao dịch và ảnh biên lai (id là mã lớp học)
         Route::post('/thanh-toan/{id}/nop-minh-chung', [TutorPaymentController::class, 'submitProof'])
             ->whereNumber('id')
             ->name('payments.submit');
+        // Gia sư gửi yêu cầu hoàn phí (id là mã thanh toán)
         Route::post('/thanh-toan/{id}/yeu-cau-hoan-phi', [TutorPaymentController::class, 'requestRefund'])
             ->whereNumber('id')
             ->name('payments.refunds.store');
@@ -199,6 +209,7 @@ Route::prefix('admin')
         // Người dùng & Phân quyền RBAC
         Route::middleware(['role:Quản trị viên', 'permission:nguoi_dung.quan_ly'])->group(function () {
             Route::get('/nguoi-dung', [UserRoleController::class, 'index'])->name('users.index');
+            // Tạo tài khoản nhân viên quản lý
             Route::post('/nguoi-dung/nhan-vien-quan-ly', [UserRoleController::class, 'storeManagerAccount'])
                 ->name('users.store_manager');
             Route::delete('/nguoi-dung/{taiKhoan}', [UserRoleController::class, 'destroy'])

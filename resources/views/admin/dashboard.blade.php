@@ -1,9 +1,11 @@
 @extends('layouts.admin')
 
+{{-- GIAO DIỆN DASHBOARD TỔNG QUAN | Đường dẫn: /admin/dashboard | Controller: Admin/DashboardController, hàm index --}}
 @section('page_title', 'Dashboard Tổng quan')
 @section('page_icon', 'bi bi-speedometer2')
 
 @php
+    // Giá trị mặc định để trang không bị lỗi khi thiếu dữ liệu
     $tongNguoiDung = $tongNguoiDung ?? 0;
     $giaSuChoDuyet = $giaSuChoDuyet ?? 0;
     $lopDangMo = $lopDangMo ?? 0;
@@ -26,6 +28,7 @@
 
 @push('styles')
 <style>
+    /* CSS khi in: giấy ngang, ẩn menu và các nút bấm */
     @media print {
         @page {
             size: landscape;
@@ -80,11 +83,13 @@
 @section('content')
 <div class="container-fluid px-0 dashboard-report">
     <div class="d-flex justify-content-end mb-3 dashboard-no-print">
+        {{-- Nút in báo cáo --}}
         <button type="button" class="btn btn-primary" onclick="window.print()">
             <i class="bi bi-printer me-2"></i>In báo cáo thống kê
         </button>
     </div>
 
+    {{-- Tiêu đề chỉ hiện khi in --}}
     <div class="dashboard-print-heading d-none d-print-block mb-3">
         <h2 class="h4 fw-bold mb-1">Báo cáo thống kê tổng quan</h2>
         <p class="text-muted mb-0">
@@ -98,6 +103,7 @@
             <div class="brand-card shadow-sm p-4 h-100 border-start border-4 border-primary">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
+                        {{-- Thẻ 1: tổng người dùng --}}
                         <div class="text-muted small fw-semibold mb-1">Tổng người dùng</div>
                         <h3 class="fw-bold mb-0">{{ number_format($tongNguoiDung) }}</h3>
                     </div>
@@ -118,6 +124,7 @@
             <div class="brand-card shadow-sm p-4 h-100 border-start border-4 border-warning">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
+                        {{-- Thẻ 2: gia sư chờ duyệt --}}
                         <div class="text-muted small fw-semibold mb-1">Gia sư chờ duyệt</div>
                         <h3 class="fw-bold mb-0 text-warning-emphasis">{{ number_format($giaSuChoDuyet) }}</h3>
                     </div>
@@ -138,6 +145,7 @@
             <div class="brand-card shadow-sm p-4 h-100 border-start border-4 border-success">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
+                        {{-- Thẻ 3: lớp học đang mở --}}
                         <div class="text-muted small fw-semibold mb-1">Lớp học đang mở</div>
                         <h3 class="fw-bold mb-0 text-success">{{ number_format($lopDangMo) }}</h3>
                     </div>
@@ -158,6 +166,7 @@
             <div class="brand-card shadow-sm p-4 h-100 border-start border-4 border-info">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
+                        {{-- Thẻ 4: doanh thu thực nhận --}}
                         <div class="text-muted small fw-semibold mb-1">Doanh thu thực nhận</div>
                         <h3 class="fw-bold mb-0 text-primary">
                             {{ number_format($doanhThuThucNhan, 0, ',', '.') }} đ
@@ -188,6 +197,7 @@
                     <span class="badge bg-light text-muted border">Năm {{ date('Y') }}</span>
                 </div>
                 <div style="position: relative; height: 300px;">
+                    {{-- Biểu đồ cột: doanh thu theo tháng --}}
                     <canvas id="revenueChart"></canvas>
                 </div>
             </div>
@@ -199,6 +209,7 @@
                     <i class="bi bi-pie-chart-fill text-success me-2"></i>Tỷ lệ trạng thái lớp học
                 </h6>
                 <div style="position: relative; height: 300px;">
+                    {{-- Biểu đồ tròn: tỷ lệ trạng thái lớp --}}
                     <canvas id="classStatusChart"></canvas>
                 </div>
             </div>
@@ -327,6 +338,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.js" integrity="sha384-tgbB5AKnszdcfwcZtTfuhR3Ko1XZdlDfsLtkxiiAZiVkkXCkFmp+FQFh+V/UTo54" crossorigin="anonymous"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // Chuyển dữ liệu từ PHP sang JavaScript để vẽ biểu đồ
     const revenueData = @json($doanhThuTheoThang);
     const statusData  = @json($tyLeTrangThaiLop);
 

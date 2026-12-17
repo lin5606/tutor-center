@@ -68,9 +68,11 @@ class UserRoleController extends Controller
         ));
     }
 
+    // Giao diện Tạo tài khoản nhân viên quản lý: xử lý khi bấm nút tạo
     public function storeManagerAccount(Request $request)
     {
         $validated = $request->validate([
+            // Email và số điện thoại không được trùng, mật khẩu ít nhất 8 ký tự và phải nhập lại đúng
             'ho_ten' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100', 'unique:tai_khoan,email'],
             'so_dien_thoai' => ['required', 'regex:/^0[0-9]{9,10}$/', 'unique:tai_khoan,so_dien_thoai'],
@@ -90,6 +92,7 @@ class UserRoleController extends Controller
             'quyen_hans.required' => 'Vui lòng chọn ít nhất một quyền chức năng.',
         ]);
 
+        // Lọc ra các quyền được phép cấp, bỏ hai quyền chỉ dành cho Quản trị viên
         $selectedPermissionIds = array_map('intval', $validated['quyen_hans']);
         $allowedPermissionIds = QuyenHan::query()
             ->whereNotIn('ten_quyen', QuyenHan::ADMIN_ONLY_PERMISSIONS)
@@ -98,21 +101,25 @@ class UserRoleController extends Controller
             ->map(fn ($id) => (int) $id)
             ->all();
 
+        // Số lượng khác nhau nghĩa là có quyền không được phép cấp, báo lỗi và quay lại form
         if (count($allowedPermissionIds) !== count($selectedPermissionIds)) {
             return back()
                 ->withErrors(['quyen_hans' => 'Quyền quản lý tài khoản và phân quyền chỉ dành cho Quản trị viên.'])
                 ->withInput($request->except(['password', 'password_confirmation']));
         }
 
+        // Tạo tài khoản, vai trò và gán quyền cùng lúc, lỗi một bước thì hủy tất cả
         $taiKhoan = DB::transaction(function () use ($validated, $selectedPermissionIds) {
             $taiKhoan = TaiKhoan::create([
                 'ho_ten' => $validated['ho_ten'],
                 'email' => $validated['email'],
                 'so_dien_thoai' => $validated['so_dien_thoai'],
+                // Mật khẩu được mã hóa trước khi lưu
                 'mat_khau' => Hash::make($validated['password']),
                 'trang_thai' => TrangThaiTaiKhoan::HoatDong,
             ]);
 
+            // Mỗi nhân viên có một vai trò riêng để cấp quyền riêng cho từng người
             $vaiTro = VaiTro::create([
                 'ten_vai_tro' => 'Nhân viên #'.$taiKhoan->mataikhoan,
             ]);

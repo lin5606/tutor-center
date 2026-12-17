@@ -13,10 +13,12 @@ use Illuminate\Support\Facades\DB;
 
 class TutorPaymentController extends Controller
 {
+    // Giao diện Thanh toán & Hoàn phí của gia sư
     public function index(Request $request)
     {
         $user = $request->user();
 
+        // Lịch sử thanh toán của gia sư, tính thêm số tiền còn có thể hoàn của từng giao dịch
         $lichSuThanhToan = ThanhToan::with(['lopHoc', 'hoanPhi'])
             ->where('ma_gia_su', $user->mataikhoan)
             ->orderByDesc('ngay_tao')
@@ -33,6 +35,7 @@ class TutorPaymentController extends Controller
                 );
             });
 
+        // Các lớp đang chờ gia sư đóng phí, dùng cho form gửi thanh toán
         $lopChoDongPhi = LopHoc::where('ma_gia_su_duoc_giao', $user->mataikhoan)
             ->where('trang_thai', TrangThaiLopHoc::ChoDongPhi)
             ->get();
@@ -40,9 +43,11 @@ class TutorPaymentController extends Controller
         return view('tutor.payments', compact('lichSuThanhToan', 'lopChoDongPhi'));
     }
 
+    // Gia sư gửi thông tin thanh toán
     public function submitProof(Request $request, $id)
     {
         $request->validate([
+            // Trả tiền mặt thì không cần mã giao dịch và ảnh biên lai
             'phuong_thuc' => 'required|in:chuyen_khoan,tien_mat,vi_dien_tu',
             'ma_giao_dich' => 'nullable|required_unless:phuong_thuc,tien_mat|string|max:100',
             'anh_bien_lai' => 'required_unless:phuong_thuc,tien_mat|image|mimes:jpeg,png,jpg|max:2048',
@@ -50,11 +55,13 @@ class TutorPaymentController extends Controller
 
         $user = $request->user();
 
+        // Lớp phải được giao cho gia sư này và đang chờ đóng phí
         $lopHoc = LopHoc::where('ma_lop_hoc', $id)
             ->where('ma_gia_su_duoc_giao', $user->mataikhoan)
             ->where('trang_thai', TrangThaiLopHoc::ChoDongPhi)
             ->firstOrFail();
 
+        // Chỉ nộp được khi giao dịch chưa thanh toán hoặc đã bị từ chối
         $thanhToan = ThanhToan::where('ma_lop_hoc', $lopHoc->ma_lop_hoc)
             ->where('ma_gia_su', $user->mataikhoan)
             ->whereIn('trang_thai', [
@@ -63,10 +70,12 @@ class TutorPaymentController extends Controller
             ])
             ->firstOrFail();
 
+        // Lưu ảnh biên lai vào thư mục bien_lai
         $path = $request->hasFile('anh_bien_lai')
             ? $request->file('anh_bien_lai')->store('bien_lai', 'public')
             : null;
 
+        // Cập nhật giao dịch và chuyển sang trạng thái chờ xác nhận
         $updateData = [
             'phuong_thuc' => $request->phuong_thuc,
             'ma_giao_dich' => $request->phuong_thuc === 'tien_mat'
@@ -83,6 +92,7 @@ class TutorPaymentController extends Controller
         return redirect()->back()->with('success', 'Đã gửi thông tin thanh toán, vui lòng chờ quản trị viên xác nhận.');
     }
 
+    // Gia sư gửi yêu cầu hoàn phí
     public function requestRefund(Request $request, $id)
     {
         $validated = $request->validate([
@@ -99,7 +109,9 @@ class TutorPaymentController extends Controller
         $user = $request->user();
 
         try {
+            // Transaction: có lỗi ở bước nào thì hủy toàn bộ
             DB::transaction(function () use ($validated, $user, $id) {
+                // lockForUpdate khóa giao dịch để hai yêu cầu gửi cùng lúc không làm sai số tiền
                 $thanhToan = DB::table('thanh_toan')
                     ->where('ma_thanh_toan', $id)
                     ->where('ma_gia_su', $user->mataikhoan)
@@ -114,6 +126,7 @@ class TutorPaymentController extends Controller
                     throw new \Exception('Chỉ có thể yêu cầu hoàn phí cho giao dịch đã được xác nhận.');
                 }
 
+                // Số tiền còn lại = số tiền đã đóng - các yêu cầu hoàn trước đó (không tính yêu cầu bị từ chối)
                 $soTienDaYeuCau = DB::table('hoan_phi')
                     ->where('ma_thanh_toan', $thanhToan->ma_thanh_toan)
                     ->where('trang_thai', '!=', TrangThaiHoanPhi::TuChoi->value)
@@ -124,6 +137,7 @@ class TutorPaymentController extends Controller
                     throw new \Exception('Số tiền đề xuất vượt quá số tiền còn lại có thể hoàn.');
                 }
 
+                // Tạo yêu cầu hoàn phí ở trạng thái chờ duyệt
                 DB::table('hoan_phi')->insert([
                     'ma_thanh_toan' => $thanhToan->ma_thanh_toan,
                     'so_tien_hoan' => $validated['so_tien_hoan'],

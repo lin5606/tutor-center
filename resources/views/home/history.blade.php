@@ -1,13 +1,16 @@
 @extends('layouts.app')
 
+{{-- GIAO DIỆN LỊCH SỬ HÌNH THÀNH | Đường dẫn: /lich-su-hinh-thanh | Controller: PageController, hàm history --}}
 @section('title', 'Lịch sử hình thành - ' . config('tutor_center.site_name', 'Trung tâm Gia sư Kết Nối'))
 
 @push('styles')
 <style>
+    /* Nền chuyển màu xanh của banner */
     .history-hero {
         background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
         border-radius: 14px;
     }
+    /* Dòng thời gian: đường kẻ dọc và các chấm tròn */
     .timeline {
         position: relative;
         padding-left: 2rem;
@@ -54,6 +57,7 @@
                     học sinh và đội ngũ gia sư.
                 </p>
             </div>
+            {{-- 4 ô số liệu nổi bật --}}
             <div class="col-lg-4">
                 <div class="row g-2 text-center">
                     <div class="col-6">
@@ -116,6 +120,7 @@
                 <span class="timeline-dot"></span>
                 <div class="card shadow-sm">
                     <div class="card-body p-4">
+                        {{-- Mốc 1: năm 2019 --}}
                         <span class="badge bg-primary mb-2">2019 – Khởi đầu</span>
                         <h3 class="h5 fw-bold mb-2">Thành lập nhóm kết nối gia sư tại Hà Nội</h3>
                         <p class="text-secondary lh-lg mb-0">
@@ -130,6 +135,7 @@
                 <span class="timeline-dot"></span>
                 <div class="card shadow-sm">
                     <div class="card-body p-4">
+                        {{-- Mốc 2: năm 2021 --}}
                         <span class="badge bg-info text-dark mb-2">2021 – Mở rộng</span>
                         <h3 class="h5 fw-bold mb-2">Triển khai hình thức dạy trực tuyến song song tại nhà</h3>
                         <p class="text-secondary lh-lg mb-0">
@@ -144,6 +150,7 @@
                 <span class="timeline-dot"></span>
                 <div class="card shadow-sm">
                     <div class="card-body p-4">
+                        {{-- Mốc 3: năm 2023 --}}
                         <span class="badge bg-success mb-2">2023 – Chuẩn hóa</span>
                         <h3 class="h5 fw-bold mb-2">Áp dụng quy trình kiểm duyệt hồ sơ &amp; bảo mật địa chỉ</h3>
                         <p class="text-secondary lh-lg mb-0">
@@ -159,6 +166,7 @@
                 <span class="timeline-dot"></span>
                 <div class="card shadow-sm">
                     <div class="card-body p-4">
+                        {{-- Mốc 4: năm 2025 đến nay --}}
                         <span class="badge bg-warning text-dark mb-2">2025 – Nay</span>
                         <h3 class="h5 fw-bold mb-2">Số hóa toàn diện nền tảng quản lý &amp; ghép lớp trực tuyến</h3>
                         <p class="text-secondary lh-lg mb-0">

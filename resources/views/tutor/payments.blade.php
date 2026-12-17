@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+{{-- GIAO DIỆN THANH TOÁN & HOÀN PHÍ | Đường dẫn: /gia-su/thanh-toan | Controller: TutorPaymentController --}}
 @section('title', 'Thanh toán & Hoàn phí')
 
 @push('styles')
@@ -19,6 +20,7 @@
 <div class="container py-4">
     <h2 class="fw-bold mb-4">Thanh toán & Hoàn phí</h2>
 
+    {{-- Thông báo thành công hoặc lỗi --}}
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
@@ -57,6 +59,7 @@
                                 Phí nhận lớp đã được quản trị viên xác định khi giao lớp.
                             </p>
                             <div class="mb-3">
+                                {{-- Chọn phương thức thanh toán --}}
                                 <label class="form-label">Phương thức thanh toán</label>
                                 <select name="phuong_thuc" id="phuong_thuc"
                                         class="form-select @error('phuong_thuc') is-invalid @enderror" required>
@@ -68,6 +71,7 @@
                                 </select>
                                 @error('phuong_thuc') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
+                            {{-- Mã giao dịch và ảnh biên lai, tự ẩn khi chọn tiền mặt --}}
                             <div id="payment-proof-fields">
                                 <div class="mb-3" id="ma-giao-dich-group">
                                     <label class="form-label">Mã giao dịch</label>
@@ -130,6 +134,7 @@
                                         </td>
                                         <td class="text-nowrap">{{ $tt->ngay_tao?->format('d/m/Y') }}</td>
                                         <td>
+                                            {{-- Các yêu cầu hoàn phí đã gửi của giao dịch này --}}
                                             @forelse($tt->hoanPhi as $hoanPhi)
                                                 <div class="small mb-1 text-nowrap">
                                                     {{ number_format($hoanPhi->so_tien_hoan, 0, ',', '.') }} đ
@@ -147,6 +152,7 @@
                                                 <span class="text-muted">—</span>
                                             @endforelse
 
+                                            {{-- Nút yêu cầu hoàn phí chỉ hiện khi giao dịch đã xác nhận và còn tiền để hoàn --}}
                                             @if ($tt->trang_thai === \App\Enums\TrangThaiThanhToan::DaXacNhan
                                                 && $tt->so_tien_con_lai_hoan_phi > 0)
                                                 <button type="button"
@@ -191,6 +197,7 @@
     </div>
 </div>
 
+{{-- HỘP YÊU CẦU HOÀN PHÍ: nhập số tiền và lý do, gửi cho quản trị viên duyệt --}}
 <div class="modal fade" id="requestRefundModal" tabindex="-1" aria-labelledby="requestRefundModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -257,6 +264,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const proofFields = document.getElementById('payment-proof-fields');
     const receipt = document.getElementById('anh_bien_lai');
 
+    // Chọn tiền mặt thì ẩn và không bắt buộc nhập mã giao dịch, ảnh biên lai
     function toggleProofFields() {
         if (!paymentMethod || !transactionCode || !transactionGroup || !proofFields || !receipt) return;
         const isCash = paymentMethod.value === 'tien_mat';
@@ -276,6 +284,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const remaining = document.getElementById('refundRemaining');
     const actionTemplate = @json(route('tutor.payments.refunds.store', ['id' => '__PAYMENT_ID__']));
 
+    // Đưa thông tin giao dịch được chọn vào hộp hoàn phí và giới hạn số tiền tối đa
     function selectPayment(button, preserveValues) {
         const id = button.dataset.paymentId;
         const maxAmount = button.dataset.remaining;
@@ -298,6 +307,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // Nhập sai thì sau khi tải lại trang sẽ tự mở lại hộp hoàn phí
     const oldPaymentId = @json(old('refund_payment_id'));
     if (oldPaymentId) {
         const button = Array.from(document.querySelectorAll('[data-bs-toggle="modal"][data-payment-id]'))
@@ -316,6 +326,7 @@ document.addEventListener('DOMContentLoaded', function () {
 @if($lopChoDongPhi->count() > 1)
 @push('scripts')
 <script>
+    // Đổi lớp thì đổi địa chỉ gửi của form theo mã lớp đó
     document.getElementById('chon-lop')?.addEventListener('change', function () {
         const form = document.getElementById('form-thanh-toan');
         const maLop = this.value;

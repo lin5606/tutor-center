@@ -15,6 +15,7 @@ class PageController extends Controller
         return view('home.core_values');
     }
 
+    // Giao diện Lịch sử hình thành: trang tĩnh, không lấy dữ liệu từ database
     public function history()
     {
         return view('home.history');

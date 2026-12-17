@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+{{-- GIAO DIỆN CHI TIẾT LỚP HỌC | Đường dẫn: /lop-hoc/{id} | Controller: ClassPublicController, hàm show --}}
 @section('title', $lopHoc->tieu_de)
 
 @section('content')
@@ -126,6 +127,7 @@
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3">Ứng tuyển nhận lớp</h5>
 
+                    {{-- Chưa đăng nhập: hiện nút đăng nhập --}}
                     @guest
                         <p class="text-muted small">
                             Bạn cần đăng nhập bằng tài khoản <strong>Gia sư</strong> (có hồ sơ đã duyệt) để ứng tuyển lớp học này.
@@ -140,7 +142,9 @@
                             </button>
                         @endif
                     @else
+                        {{-- Đã đăng nhập: chỉ gia sư mới thấy phần ứng tuyển --}}
                         @if (method_exists(auth()->user(), 'hasRole') && auth()->user()->hasRole('Gia sư'))
+                            {{-- Đã gửi đơn thì hiện thông báo, chưa gửi thì hiện form --}}
                             @if ($daUngTuyen)
                                 <div class="alert alert-success small mb-0">
                                     Bạn đã gửi đơn ứng tuyển cho lớp học này. Vui lòng chờ quản trị viên xét duyệt.

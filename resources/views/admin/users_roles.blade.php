@@ -60,6 +60,7 @@
         {{-- TAB 1: DANH SÁCH TÀI KHOẢN --}}
         <div class="tab-pane fade {{ $showTrash ? '' : 'show active' }}" id="tabAdminUsers">
             <div class="brand-card shadow-sm p-4">
+                {{-- GIAO DIỆN TẠO TÀI KHOẢN NHÂN VIÊN QUẢN LÝ | Đường dẫn: /admin/nguoi-dung | Controller: Admin/UserRoleController, hàm storeManagerAccount --}}
                 <div class="border rounded-3 p-3 p-md-4 mb-4 bg-light">
                     <h5 class="fw-bold mb-1">Tạo tài khoản nhân viên quản lý</h5>
                     <p class="text-muted small mb-3">
@@ -71,18 +72,21 @@
                         @csrf
                         <div class="row g-3">
                             <div class="col-md-6">
+                                {{-- Họ tên --}}
                                 <label for="manager-name" class="form-label">Họ tên</label>
                                 <input id="manager-name" name="ho_ten" value="{{ old('ho_ten') }}"
                                        class="form-control @error('ho_ten') is-invalid @enderror" required maxlength="100">
                                 @error('ho_ten') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
+                                {{-- Email dùng để đăng nhập --}}
                                 <label for="manager-email" class="form-label">Email đăng nhập</label>
                                 <input id="manager-email" type="email" name="email" value="{{ old('email') }}"
                                        class="form-control @error('email') is-invalid @enderror" required maxlength="100">
                                 @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
+                                {{-- Số điện thoại --}}
                                 <label for="manager-phone" class="form-label">Số điện thoại</label>
                                 <input id="manager-phone" name="so_dien_thoai" value="{{ old('so_dien_thoai') }}"
                                        class="form-control @error('so_dien_thoai') is-invalid @enderror"
@@ -90,6 +94,7 @@
                                 @error('so_dien_thoai') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-12">
+                                {{-- Các ô chọn quyền, chia theo nhóm chức năng --}}
                                 <label class="form-label">Quyền được giao</label>
                                 <div class="row g-2">
                                     @php($selectedPermissions = array_map('strval', (array) old('quyen_hans', [])))
@@ -119,6 +124,7 @@
                                 @error('quyen_hans') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
+                                {{-- Mật khẩu ban đầu --}}
                                 <label for="manager-password" class="form-label">Mật khẩu khởi tạo</label>
                                 <input id="manager-password" type="password" name="password"
                                        class="form-control @error('password') is-invalid @enderror" required minlength="8"
@@ -126,11 +132,13 @@
                                 @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <div class="col-md-6">
+                                {{-- Nhập lại mật khẩu --}}
                                 <label for="manager-password-confirmation" class="form-label">Xác nhận mật khẩu</label>
                                 <input id="manager-password-confirmation" type="password" name="password_confirmation"
                                        class="form-control" required minlength="8" autocomplete="new-password">
                             </div>
                         </div>
+                        {{-- Nút tạo tài khoản --}}
                         <button type="submit" class="btn btn-brand mt-3">
                             <i class="bi bi-person-plus-fill me-1"></i>Tạo tài khoản quản lý
                         </button>
